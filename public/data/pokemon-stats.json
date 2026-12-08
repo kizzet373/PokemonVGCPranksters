@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T14:58:49.760Z",
+  "generatedAt": "2026-12-08T15:20:49.952Z",
   "source": {
     "usageFile": "public/data/usage-stats/pokemon/full.json",
     "standingsIndexFile": "public/data/standings-index.json",
-    "pokemonCount": 416,
-    "fetchedCount": 416,
+    "pokemonCount": 420,
+    "fetchedCount": 419,
     "overrideCount": 0,
     "reusedCount": 0,
-    "missingCount": 0,
+    "missingCount": 1,
     "api": "https://pokeapi.co/api/v2/pokemon",
     "overridesFile": "scripts/pokemon-stats-overrides.json"
   },
@@ -12216,6 +12216,30 @@
       }
     },
     {
+      "name": "cobalion",
+      "pokeApiId": 638,
+      "pokeApiName": "cobalion",
+      "typing": [
+        "steel",
+        "fighting"
+      ],
+      "abilities": [
+        {
+          "name": "justified",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 91,
+        "attack": 90,
+        "defense": 129,
+        "specialAttack": 90,
+        "specialDefense": 72,
+        "speed": 108
+      }
+    },
+    {
       "name": "cramorant",
       "pokeApiId": 845,
       "pokeApiName": "cramorant",
@@ -12344,6 +12368,34 @@
       }
     },
     {
+      "name": "regirock",
+      "pokeApiId": 377,
+      "pokeApiName": "regirock",
+      "typing": [
+        "rock"
+      ],
+      "abilities": [
+        {
+          "name": "clear-body",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "sturdy",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 200,
+        "specialAttack": 50,
+        "specialDefense": 100,
+        "speed": 50
+      }
+    },
+    {
       "name": "tornadus [therian forme]",
       "pokeApiId": 10019,
       "pokeApiName": "tornadus-therian",
@@ -12364,6 +12416,30 @@
         "specialAttack": 110,
         "specialDefense": 90,
         "speed": 121
+      }
+    },
+    {
+      "name": "virizion",
+      "pokeApiId": 640,
+      "pokeApiName": "virizion",
+      "typing": [
+        "grass",
+        "fighting"
+      ],
+      "abilities": [
+        {
+          "name": "justified",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 91,
+        "attack": 90,
+        "defense": 72,
+        "specialAttack": 90,
+        "specialDefense": 129,
+        "speed": 108
       }
     }
   ]
