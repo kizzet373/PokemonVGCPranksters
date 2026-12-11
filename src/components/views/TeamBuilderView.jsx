@@ -1,0 +1,301 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronLeft, ChevronRight, Copy, LayoutGrid, Plus, Search, Shield, Trash2, X } from 'lucide-react';
+import { toID } from '@smogon/calc';
+import { defaultMetaScope } from '../../data/metaScopes';
+import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { spreadStats } from '../../data/championsSpreads';
+import {
+  buildTeamCatalog, exportShowdown, generation, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
+  natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
+} from '../../data/teamBuilder';
+import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
+
+async function loadCatalog() {
+  const index = await loadUsageIndex();
+  const scope = defaultMetaScope(index.scopes);
+  const full = index.scopes.find((entry) => entry.id === 'full') ?? scope;
+  const [learnsets, usage, itemUsage, moveUsage, spreads, pokemon, mega] = await Promise.all([
+    loadRawDocument('champions_learnsets'), loadUsageReport(scope, 'pokemon', { separateMegas: true }),
+    loadUsageReport(full, 'items'), loadRawDocument('calc_move_usage').catch(() => null),
+    loadChampionsSpreads(scope).catch(() => null), loadRawDocument('pokemon_stats'), loadRawDocument('champions_mega_metadata'),
+  ]);
+  return buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage: moveUsage?.scopeId === scope.id ? moveUsage : null,
+    spreads, pokemonStats: { ...pokemon, mega }, metaScope: scope });
+}
+
+function initialLibrary() {
+  try {
+    const saved = readLibrary(window.localStorage);
+    if (saved) return saved;
+  } catch {
+    const team = makeTeam();
+    return { teams: [team], active: team.id, storageBlocked: true };
+  }
+  const team = makeTeam();
+  return { teams: [team], active: team.id };
+}
+
+function TypeIcon({ type }) {
+  return <img className="tb-type" src={getTypeIcon(type)} alt={type} title={type} />;
+}
+
+function Sprite({ species }) {
+  const src = getPokemonSprite(species?.showdownName) ?? getPokemonSprite(species?.report?.id);
+  return src ? <img className="tb-sprite" src={src} alt="" loading="lazy" /> : <span className="tb-sprite" aria-hidden="true" />;
+}
+
+function Dialog({ title, onClose, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="tb-dialog" aria-label={title} onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) onClose(); } }}>
+      <header><h2>{title}</h2><button type="button" className="tb-icon" title="Close" aria-label="Close" onClick={onClose}><X size={18} /></button></header>
+      {children}
+    </dialog>
+  );
+}
+
+function PokemonPicker({ catalog, occupied, onPick, onClose }) {
+  const [query, setQuery] = useState('');
+  const search = toID(query);
+  const matches = catalog.species.filter((species) => !occupied.has(species.speciesClauseId)
+    && (!search || toID(species.name).includes(search) || species.id.includes(search)));
+  return <Dialog title="Choose a Pokemon" onClose={onClose}>
+    <label className="tb-search"><Search size={16} /><input type="search" autoFocus aria-label="Search Pokemon" placeholder="Search Pokemon" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <div className="tb-pokemon-results">
+      {matches.map((species) => <button key={species.id} type="button" onClick={() => onPick(species)}>
+        <Sprite species={species} /><strong>{species.name}</strong><span className="tb-types">{species.types.map((type) => <TypeIcon key={type} type={type} />)}</span>
+        {species.report?.usagePercent != null ? <small>{species.report.usagePercent.toFixed(1)}%</small> : null}
+      </button>)}
+      {!matches.length && <p className="tb-muted">No Pokemon found.</p>}
+    </div>
+  </Dialog>;
+}
+
+function TransferDialog({ mode, team, teams, catalog, onClose, onImport }) {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [format, setFormat] = useState(team.slots.some(Boolean) ? 'showdown' : 'team');
+  const importing = mode === 'import';
+  const output = importing ? '' : format === 'showdown' ? exportShowdown(team, catalog) : teamBackup(format === 'all' ? teams : [team]);
+  const filename = `${format === 'all' ? 'vgc-pranksters-teams' : team.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'team'}.${format === 'showdown' ? 'txt' : 'json'}`;
+
+  function submit(event) {
+    event.preventDefault();
+    try { onImport(importTeams(value, catalog)); }
+    catch (err) { setError(err instanceof SyntaxError ? 'This JSON file could not be read.' : err.message); }
+  }
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([output], { type: format === 'showdown' ? 'text/plain' : 'application/json' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return <Dialog title={importing ? 'Import teams' : 'Export teams'} onClose={onClose}>
+    <form className="tb-transfer" onSubmit={submit}>
+      {importing ? <label className="tb-field">Team file<input type="file" accept=".json,.txt,text/plain,application/json" onChange={async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 2_000_000) { setError('Choose a file up to 2 MB.'); return; }
+        try { setValue(await file.text()); setError(''); } catch { setError('This file could not be read.'); }
+      }} /></label> : <label className="tb-field">Format<select value={format} onChange={(event) => { setFormat(event.target.value); setCopied(false); }}>
+        <option value="showdown" disabled={!team.slots.some(Boolean)}>Showdown text</option><option value="team">Current team (.json)</option><option value="all">All saved teams (.json)</option>
+      </select></label>}
+      <label className="tb-field">{importing ? 'Showdown text or JSON' : 'Team export'}
+        <textarea autoFocus={importing} rows={9} readOnly={!importing} value={importing ? value : output} onChange={(event) => { setValue(event.target.value); setError(''); }} />
+      </label>
+      {error && <p className="tb-error" role="alert">{error}</p>}
+      <div className="tb-actions">
+        {importing ? <button className="tb-button tb-primary" type="submit"><ArrowUpFromLine size={16} />Import</button> : <>
+          <button className="tb-button" type="button" onClick={async () => {
+            try { await navigator.clipboard.writeText(output); setCopied(true); setError(''); }
+            catch { setError('Clipboard unavailable. Select the text or download the file.'); }
+          }}><Copy size={16} />{copied ? 'Copied' : 'Copy'}</button>
+          <button className="tb-button tb-primary" type="button" onClick={download}><ArrowDownToLine size={16} />Download</button>
+        </>}
+      </div>
+    </form>
+  </Dialog>;
+}
+
+function FieldSelect({ label, value, options, onChange, empty = 'None', disabled }) {
+  return <label className="tb-field">{label}<select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled}>
+    <option value="">{empty}</option>
+    {value && !options.includes(value) && <option value={value}>{value} (unavailable)</option>}
+    {options.map((option) => <option key={option} value={option}>{option}</option>)}
+  </select></label>;
+}
+
+function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, onRemove }) {
+  const moves = useMemo(() => moveOptions(catalog, species), [catalog, species]);
+  const points = totalPoints(member.points);
+  const nature = natures.find((entry) => entry.name === member.nature);
+  const topItems = (species?.report?.topItems ?? []).map(({ item }) => catalog.items.find((name) => toID(name) === toID(item))).filter(Boolean);
+  const items = species?.mega ? [species.mega.item] : [...new Set([...topItems, ...catalog.items])];
+
+  return <section className="tb-editor" aria-label="Pokemon set">
+    <header className="tb-editor-head">
+      <Sprite species={species} />
+      <div><small>Slot {slot + 1}</small><h2>{species?.name ?? member.species}</h2><span className="tb-types">{species?.types.map((type) => <TypeIcon key={type} type={type} />)}</span></div>
+      <div className="tb-actions tb-editor-actions">
+        <button type="button" className="tb-icon" title="Move slot left" aria-label="Move slot left" disabled={slot === 0} onClick={() => onMove(-1)}><ChevronLeft size={17} /></button>
+        <button type="button" className="tb-icon" title="Move slot right" aria-label="Move slot right" disabled={slot === 5} onClick={() => onMove(1)}><ChevronRight size={17} /></button>
+        <button type="button" className="tb-button" onClick={onPick}>Replace</button>
+        <button type="button" className="tb-icon tb-danger" title="Remove Pokemon" aria-label="Remove Pokemon" onClick={onRemove}><Trash2 size={16} /></button>
+      </div>
+    </header>
+    <div className="tb-editor-fields">
+      <label className="tb-field">Nickname<input value={member.nickname} maxLength={32} placeholder={species?.name} onChange={(event) => onEdit({ nickname: event.target.value })} /></label>
+      <FieldSelect label={species?.mega ? 'Base ability' : 'Ability'} value={member.ability} options={species?.abilities ?? []} onChange={(ability) => onEdit({ ability })} />
+      <FieldSelect label="Item" value={member.item} options={items} disabled={Boolean(species?.mega)} onChange={(item) => onEdit({ item })} />
+      <FieldSelect label="Nature" value={member.nature} options={natures.map(({ name }) => name)} onChange={(nextNature) => onEdit({ nature: nextNature })} />
+    </div>
+    {species?.megaAbility && <p className="tb-mega-ability">Mega ability <strong>{species.megaAbility}</strong></p>}
+    <div className="tb-editor-section"><h3>Moves</h3>
+      <div className="tb-editor-fields">{member.moves.map((selected, index) => {
+        const available = moves.filter((move) => move.name === selected || !member.moves.includes(move.name));
+        const display = (popular) => available.filter((move) => Boolean(move.isPopular) === popular).map((move) => <option key={move.id} value={move.name}>{move.name}</option>);
+        const type = generation.moves.get(toID(selected))?.type;
+        return <label key={index} className="tb-move" aria-label={`Move ${index + 1}`}>
+          {type ? <TypeIcon type={type} /> : <span className="tb-type" aria-hidden="true" />}
+          <select aria-label={`Move ${index + 1}`} value={selected} onChange={(event) => onEdit({ moves: member.moves.map((move, i) => i === index ? event.target.value : move) })}>
+            <option value="">Move {index + 1}</option>
+            {selected && !available.some((move) => move.name === selected) && <option value={selected}>{selected} (unavailable)</option>}
+            {available.some((move) => move.isPopular) && <optgroup label="Most played">{display(true)}</optgroup>}
+            <optgroup label="All other moves">{display(false)}</optgroup>
+          </select>
+        </label>;
+      })}</div>
+    </div>
+    <div className="tb-editor-section"><header><h3>Stat points</h3><output>{points} / {maxPoints}</output></header>
+      <div className="tb-points">{spreadStats.map((stat, index) => <label className="tb-field" key={stat}>
+        <span className={nature?.plus !== nature?.minus ? nature?.plus === stat ? 'tb-positive' : nature?.minus === stat ? 'tb-negative' : '' : ''}>{statLabels[index]}</span>
+        <select aria-label={`${statLabels[index]} stat points`} value={member.points[stat]} onChange={(event) => onEdit({ points: { ...member.points, [stat]: Number(event.target.value) } })}>
+          {Array.from({ length: Math.min(maxPerStat, maxPoints - points + member.points[stat]) + 1 }, (_, value) => <option key={value} value={value}>{value}</option>)}
+        </select>
+      </label>)}</div>
+    </div>
+  </section>;
+}
+
+function Coverage({ slots, catalog }) {
+  const [mode, setMode] = useState('defense');
+  const data = useMemo(() => teamCoverage(slots, catalog), [slots, catalog]);
+  return <section className="tb-coverage" aria-label="Type coverage">
+    <header><h2><Shield size={16} />Type Coverage</h2></header>
+    <div className="tb-segment" aria-label="Coverage mode">
+      <button type="button" aria-pressed={mode === 'defense'} onClick={() => setMode('defense')}>Defense</button>
+      <button type="button" aria-pressed={mode === 'offense'} onClick={() => setMode('offense')}>Offense</button>
+    </div>
+    <table><thead><tr><th scope="col">Type</th>{mode === 'defense' ? <><th scope="col">Weak</th><th scope="col">Resist / Immune</th></> : <th scope="col">Super Effective</th>}</tr></thead>
+      <tbody>{data.map(({ name, weak, resist, hits }) => <tr key={name}><th scope="row"><span><TypeIcon type={name} />{name}</span></th>
+        {mode === 'defense' ? <><td className={weak ? 'tb-negative' : ''}>{weak || '-'}</td><td className={resist ? 'tb-positive' : ''}>{resist || '-'}</td></> : <td className={hits ? 'tb-positive' : ''}>{hits || '-'}</td>}
+      </tr>)}</tbody>
+    </table>
+  </section>;
+}
+
+export function TeamBuilderView() {
+  const [library, setLibrary] = useState(initialLibrary);
+  const [storageError, setStorageError] = useState(false);
+  const [catalog, setCatalog] = useState(null);
+  const [catalogError, setCatalogError] = useState(false);
+  const [slot, setSlot] = useState(0);
+  const [dialog, setDialog] = useState('');
+  const team = library.teams.find(({ id }) => id === library.active) ?? library.teams[0];
+  const member = team.slots[slot];
+  const species = catalog?.byId.get(member?.species);
+  const filled = team.slots.filter(Boolean).length;
+
+  useEffect(() => {
+    let ignore = false;
+    loadCatalog().then((data) => { if (!ignore) setCatalog(data); }).catch(() => { if (!ignore) setCatalogError(true); });
+    return () => { ignore = true; };
+  }, []);
+
+  useEffect(() => {
+    if (library.storageBlocked) return;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({ version: 1, teams: library.teams, active: library.active }));
+      setStorageError(false);
+    } catch { setStorageError(true); }
+  }, [library]);
+
+  function editTeam(update) {
+    setLibrary((state) => ({ ...state, teams: state.teams.map((entry) => entry.id === team.id ? { ...entry, ...update(entry) } : entry) }));
+  }
+  function writeSlot(next) { editTeam((entry) => ({ slots: entry.slots.map((value, index) => index === slot ? next : value) })); }
+  function addTeams(teams) {
+    setLibrary((state) => ({ ...state, teams: [...state.teams, ...teams], active: teams[0].id }));
+    setSlot(teams[0].slots.findIndex(Boolean) > -1 ? teams[0].slots.findIndex(Boolean) : 0);
+    setDialog('');
+  }
+  function moveSlot(direction) {
+    const target = slot + direction;
+    editTeam((entry) => ({ slots: entry.slots.map((value, index) => index === target ? entry.slots[slot] : index === slot ? entry.slots[target] : value) }));
+    setSlot(target);
+  }
+  function deleteTeam() {
+    setLibrary((state) => {
+      const remaining = state.teams.filter(({ id }) => id !== team.id);
+      const teams = remaining.length ? remaining : [makeTeam()];
+      return { ...state, teams, active: teams[0].id };
+    });
+    setSlot(0);
+    setDialog('');
+  }
+
+  const occupied = new Set(team.slots.flatMap((entry, index) => entry && index !== slot ? [catalog?.byId.get(entry.species)?.speciesClauseId] : []));
+  const repeatedItems = team.slots.filter((entry, index) => entry?.item && team.slots.findIndex((other) => toID(other?.item) === toID(entry.item)) !== index).map(({ item }) => item);
+  const repeatedSpecies = catalog && new Set(team.slots.filter(Boolean).map((entry) => catalog.byId.get(entry.species)?.speciesClauseId ?? entry.species)).size < filled;
+
+  return <section className="workspace team-builder" aria-labelledby="tb-title">
+    <header className="tb-heading"><div><h1 id="tb-title"><LayoutGrid size={25} />Team Builder</h1><span>Champions Doubles{catalog?.metaScope?.format ? ` / Reg ${catalog.metaScope.format.toUpperCase()}` : ''}</span></div>
+      <div className="tb-actions">
+        <button type="button" className="tb-button" disabled={!catalog} onClick={() => setDialog('import')}><ArrowUpFromLine size={16} />Import</button>
+        <button type="button" className="tb-button" disabled={!catalog} onClick={() => setDialog('export')}><ArrowDownToLine size={16} />Export</button>
+        <button type="button" className="tb-button tb-primary" onClick={() => addTeams([makeTeam()])}><Plus size={17} />New Team</button>
+      </div>
+    </header>
+    <div className="tb-library">
+      <label className="tb-field">Saved teams<select value={team.id} onChange={(event) => { setLibrary({ ...library, active: event.target.value }); setSlot(0); }}>
+        {library.teams.map(({ id, name, slots }) => <option value={id} key={id}>{name || 'Untitled Team'} ({slots.filter(Boolean).length}/6)</option>)}
+      </select></label>
+      <label className="tb-field">Team name<input value={team.name} onChange={(event) => editTeam(() => ({ name: event.target.value }))} maxLength={64} /></label>
+      <div className="tb-actions">
+        <button type="button" className="tb-icon" aria-label="Duplicate team" title="Duplicate team" onClick={() => addTeams([makeTeam(`${team.name.slice(0, 57)} (copy)`, team.slots)])}><Copy size={17} /></button>
+        <button type="button" className="tb-icon tb-danger" aria-label="Delete team" title="Delete team" onClick={() => setDialog('delete')}><Trash2 size={17} /></button>
+      </div>
+    </div>
+    <div className="tb-status" role="status">{library.storageBlocked || storageError ? <span className="tb-error">Local storage unavailable. Export to keep your changes.</span> : <><Check size={14} />Saved on this device</>}</div>
+    <section className="tb-roster" aria-label="Team roster"><header><h2>Roster</h2><span>{filled} / 6</span></header>
+      <div className="tb-slots">{team.slots.map((entry, index) => {
+        const found = catalog?.byId.get(entry?.species);
+        return <button className="tb-slot" key={index} type="button" aria-pressed={index === slot} aria-label={`Slot ${index + 1}: ${found?.name ?? entry?.species ?? 'Add Pokemon'}`} onClick={() => { setSlot(index); if (!entry && catalog) setDialog('pokemon'); }}>
+          <small>{index + 1}</small>{entry ? <><Sprite species={found} /><strong>{found?.name ?? entry.species}</strong></> : <><Plus size={21} /><strong>Add Pokemon</strong></>}
+        </button>;
+      })}</div>
+      {(repeatedItems.length > 0 || repeatedSpecies) && <p className="tb-error">{repeatedSpecies ? 'Duplicate species. ' : ''}{repeatedItems.length ? `Duplicate held items: ${[...new Set(repeatedItems)].join(', ')}.` : ''}</p>}
+    </section>
+    {catalog ? <div className="tb-workbench">
+      {member ? <MemberEditor member={member} species={species} catalog={catalog} slot={slot} onEdit={(patch) => writeSlot({ ...member, ...patch })}
+        onPick={() => setDialog('pokemon')} onMove={moveSlot} onRemove={() => writeSlot(null)} /> : <section className="tb-editor tb-empty">
+        <header><h2>Slot {slot + 1}</h2><button className="tb-button tb-primary" type="button" onClick={() => setDialog('pokemon')}><Plus size={16} />Add Pokemon</button></header>
+        <h3>Popular picks</h3><div className="tb-quick-picks">{catalog.species.filter((entry) => !occupied.has(entry.speciesClauseId)).slice(0, 6).map((entry) =>
+          <button key={entry.id} type="button" onClick={() => writeSlot(makeMember(catalog, entry))}><Sprite species={entry} /><strong>{entry.name}</strong></button>)}</div>
+      </section>}
+      {filled > 0 && <Coverage slots={team.slots} catalog={catalog} />}
+    </div> : <p className="tb-muted" role="status">{catalogError ? 'Could not load the Champions roster. Refresh to try again.' : 'Loading Champions roster...'}</p>}
+    {catalog && dialog === 'pokemon' && <PokemonPicker catalog={catalog} occupied={occupied} onClose={() => setDialog('')} onPick={(entry) => { writeSlot(makeMember(catalog, entry)); setDialog(''); }} />}
+    {catalog && ['import', 'export'].includes(dialog) && <TransferDialog mode={dialog} team={team} teams={library.teams} catalog={catalog} onClose={() => setDialog('')} onImport={addTeams} />}
+    {dialog === 'delete' && <Dialog title="Delete team?" onClose={() => setDialog('')}><p className="tb-delete-name">{team.name || 'Untitled Team'}</p><div className="tb-actions"><button type="button" className="tb-button" onClick={() => setDialog('')}>Cancel</button><button type="button" className="tb-button tb-danger" onClick={deleteTeam}><Trash2 size={16} />Delete</button></div></Dialog>}
+  </section>;
+}

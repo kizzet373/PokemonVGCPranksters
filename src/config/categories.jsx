@@ -1,4 +1,4 @@
-import { Briefcase, Calculator, CalendarDays, Gauge, ListOrdered, Sparkles, Swords, Trophy, UsersRound } from 'lucide-react';
+import { Briefcase, Calculator, CalendarDays, Gauge, LayoutGrid, ListOrdered, Sparkles, Swords, Trophy, UsersRound } from 'lucide-react';
 import { PokeballIcon } from '../components/icons/PokeballIcon';
 import { TypeCheckIcon } from '../components/icons/TypeCheckIcon';
 
@@ -59,6 +59,10 @@ export const categoryConfig = {
     icon: ListOrdered,
     dataKey: 'speed-tiers',
     empty: 'No speed tiers found',
+  },
+  'team-builder': {
+    label: 'Team Builder',
+    icon: LayoutGrid,
   },
   teams: {
     label: 'Teams',

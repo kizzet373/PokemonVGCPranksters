@@ -1,0 +1,170 @@
+import { Sets, Teams } from '@pkmn/sets';
+import { Generations, toID } from '@smogon/calc';
+import { getLearnsetMoveIds } from './championsLearnsets.js';
+import { getObservedSpread, spreadStats } from './championsSpreads.js';
+import { rankCalcMoveOptions } from './calcMoveOptions.js';
+
+export const slotCount = 6;
+export const storageKey = 'vgc-pranksters:teams:v1';
+export const maxPoints = 66;
+export const maxPerStat = 32;
+export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+export const generation = Generations.get(9);
+export const natures = [...generation.natures].sort((a, b) => a.name.localeCompare(b.name));
+const blankPoints = () => Object.fromEntries(spreadStats.map((stat) => [stat, 0]));
+const asText = (value, max = 100) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+const makeId = () => globalThis.crypto.randomUUID?.() ?? Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16)).join('-');
+
+export function makeTeam(name = 'Untitled Team', slots = []) {
+  return { id: makeId(), name, slots: Array.from({ length: slotCount }, (_, index) => slots[index] ?? null) };
+}
+
+function cleanMember(member) {
+  if (!member || !asText(member.species) || !Array.isArray(member.moves ?? [])) throw new Error('A team member has invalid data.');
+  const points = { ...blankPoints(), ...Object.fromEntries(spreadStats.filter((key) => member.points?.[key] != null).map((key) => [key, member.points[key]])) };
+  if (Object.values(points).some((value) => !Number.isInteger(value) || value < 0 || value > maxPerStat)
+    || totalPoints(points) > maxPoints) throw new Error(`${member.species} exceeds the Champions stat-point limits (32 per stat, 66 total).`);
+  if (member.moves?.length > 4) throw new Error(`${member.species} has more than four moves.`);
+
+  return {
+    species: asText(member.species), nickname: asText(member.nickname, 32), item: asText(member.item), ability: asText(member.ability),
+    nature: asText(member.nature), moves: Array.from({ length: 4 }, (_, index) => asText(member.moves?.[index])), points,
+  };
+}
+
+function cleanTeam(team, id) {
+  if (!Array.isArray(team?.slots) || team.slots.length > slotCount) throw new Error('Each team must have up to six slots.');
+  return { ...makeTeam(asText(team.name, 64) || 'Untitled Team', team.slots.map((slot) => slot == null ? null : cleanMember(slot))), ...(id ? { id } : {}) };
+}
+
+export function readLibrary(storage) {
+  const raw = storage.getItem(storageKey);
+  if (!raw) return null;
+  const saved = JSON.parse(raw);
+  if (saved.version !== 1 || !Array.isArray(saved.teams) || !saved.teams.length) throw new Error('Saved teams could not be read.');
+  return { teams: saved.teams.map((team) => cleanTeam(team, asText(team.id))), active: asText(saved.active) };
+}
+
+export function totalPoints(points) {
+  return spreadStats.reduce((sum, key) => sum + (points?.[key] ?? 0), 0);
+}
+
+export function buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage, spreads, pokemonStats, metaScope }) {
+  const megaById = new Map();
+  for (const item of generation.items) {
+    for (const [base, mega] of Object.entries(item.megaStone ?? {})) megaById.set(toID(mega), { base, item: item.name });
+  }
+  const megaAbilities = new Map((pokemonStats.mega?.pokemon ?? [])
+    .filter((entry) => entry.ability && entry.verificationStatus !== 'pending-authoritative-source')
+    .map((entry) => [toID(entry.id), generation.abilities.get(toID(entry.ability))?.name ?? entry.ability]));
+  const entries = new Map((usage.pokemon ?? []).map((entry) => [toID(entry.id ?? entry.name), entry]));
+  const speciesStats = new Map((pokemonStats.pokemon ?? []).map((entry) => [toID(entry.pokeApiName ?? entry.name), entry]));
+  const species = [...generation.species].filter((entry) => !entry.isNonstandard && Object.hasOwn(learnsets.species, entry.id))
+    .map((entry) => {
+      const mega = megaById.get(entry.id);
+      const base = mega ? generation.species.get(toID(mega.base)) : entry;
+      const report = entries.get(entry.id);
+      const abilityNames = [...new Set([
+        ...Object.values(base?.abilities ?? {}),
+        ...(speciesStats.get(base?.id)?.abilities ?? []).map(({ name }) => name.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())),
+        ...(mega ? report?.baseAbilities ?? [] : report?.topAbilities ?? []).map(({ ability }) => generation.abilities.get(toID(ability))?.name),
+      ].filter(Boolean))];
+      const byId = new Map(abilityNames.map((ability) => [toID(ability), ability]));
+      const abilities = [...byId.values()];
+      const name = mega ? `Mega ${entry.name.replace(/-Mega(?=-|$)/, '').replaceAll('-', ' ')}` : entry.name;
+      return { ...entry, name, showdownName: entry.name, report, mega, abilities, speciesClauseId: toID(base?.baseSpecies ?? base?.name ?? entry.name),
+        megaAbility: mega ? megaAbilities.get(entry.id) ?? Object.values(entry.abilities ?? {})[0] : null };
+    }).sort((a, b) => (b.report?.count ?? 0) - (a.report?.count ?? 0) || a.name.localeCompare(b.name));
+  const byId = new Map(species.map((entry) => [entry.id, entry]));
+  const lookup = new Map(species.flatMap((entry) => [[entry.id, entry], [toID(entry.name), entry]]));
+  const items = [...new Set((itemUsage.items ?? []).map(({ name }) => generation.items.get(toID(name)))
+    .filter((item) => item && !item.isNonstandard && !item.megaStone).map(({ name }) => name))].sort((a, b) => a.localeCompare(b));
+
+  return { species, byId, lookup, items, learnsets, moveUsage: moveUsage?.species ?? {}, spreads, metaScope };
+}
+
+export function moveOptions(catalog, species) {
+  if (!species) return [];
+  const moves = getLearnsetMoveIds(catalog.learnsets, species.id).map((id) => generation.moves.get(id)).filter(Boolean);
+  return rankCalcMoveOptions(moves, catalog.moveUsage[species.id]);
+}
+
+export function makeMember(catalog, species) {
+  const report = species.report;
+  const top = report?.topSets?.[0];
+  const rankedMoves = moveOptions(catalog, species);
+  const moves = [...new Set([...(top?.attacks ?? []).map((name) => rankedMoves.find((move) => move.id === toID(name))?.name).filter(Boolean),
+    ...rankedMoves.filter((move) => move.isPopular).map((move) => move.name)])].slice(0, 4);
+  const spread = getObservedSpread(catalog.spreads, report ?? species, [species.id]);
+  const ability = species.abilities.find((name) => toID(name) === toID(species.mega ? report?.baseAbilities?.[0]?.ability : top?.ability));
+  return cleanMember({
+    species: species.id, ability: ability ?? species.abilities[0], item: species.mega?.item ?? catalog.items.find((name) => toID(name) === toID(top?.item)),
+    nature: natures.find((nature) => nature.id === toID(spread?.nature))?.name ?? 'Serious', moves,
+    points: spread?.points ? Object.fromEntries(spreadStats.map((stat, index) => [stat, spread.points[index]])) : blankPoints(),
+  });
+}
+
+export function exportShowdown(team, catalog) {
+  return team.slots.filter(Boolean).map((member) => {
+    const species = catalog.byId.get(member.species);
+    return Sets.exportSet({
+      species: species?.mega?.base ?? species?.showdownName ?? member.species, name: member.nickname,
+      level: 50, item: member.item, ability: member.ability, nature: member.nature,
+      moves: member.moves.filter(Boolean), evs: member.points,
+    }).trimEnd();
+  }).join('\n\n');
+}
+
+export function teamBackup(teams) {
+  return JSON.stringify({ version: 1, teams: teams.map(({ name, slots }) => ({ name, slots })) }, null, 2);
+}
+
+export function importTeams(text, catalog) {
+  const input = text.trim();
+  if (!input || input.length > 2_000_000) throw new Error('Choose a team file or paste team text (up to 2 MB).');
+  if (input.startsWith('{')) {
+    const backup = JSON.parse(input);
+    if (backup.version !== 1 || !Array.isArray(backup.teams) || !backup.teams.length) throw new Error('This is not a Team Builder backup.');
+    return backup.teams.map(cleanTeam);
+  }
+
+  const parsed = Teams.importTeams(input.replace(/^(?:Stat Points|SPs?):/gim, 'EVs:'));
+  if (!parsed.length) throw new Error('No Showdown teams found.');
+  return parsed.map(({ name, team }) => {
+    if (!team.length || team.length > slotCount) throw new Error('Each team needs one to six Pokemon.');
+    return makeTeam(asText(name, 64) || 'Imported Team', team.map((set) => {
+      const genderedId = set.gender === 'F' ? `${toID(set.species)}f` : '';
+      const original = catalog.lookup.get(genderedId) ?? catalog.lookup.get(toID(set.species));
+      if (!original) throw new Error(`Pokemon not found in the Champions roster: ${set.species || 'unknown'}.`);
+      const item = generation.items.get(toID(set.item));
+      const mega = Object.entries(item?.megaStone ?? {}).find(([base]) => toID(base) === original.id);
+      const species = catalog.byId.get(toID(mega?.[1])) ?? original;
+      const ability = species.abilities.find((name) => toID(name) === toID(set.ability));
+      return cleanMember({
+        species: species.id, nickname: set.name, item: item?.name ?? (set.item || species.mega?.item),
+        ability: ability ?? (species.mega && toID(set.ability) === toID(species.megaAbility) ? species.abilities[0] : set.ability),
+        nature: generation.natures.get(toID(set.nature))?.name ?? set.nature,
+        moves: set.moves?.map((move) => generation.moves.get(toID(move))?.name ?? move), points: set.evs,
+      });
+    }));
+  });
+}
+
+export function teamCoverage(slots, catalog) {
+  const members = slots.filter(Boolean).map((member) => ({ member, species: catalog.byId.get(member.species) })).filter(({ species }) => species);
+  return [...generation.types].filter(({ name }) => name !== '???' && name !== 'Stellar').map(({ name, effectiveness }) => {
+    let weak = 0;
+    let resist = 0;
+    let hits = 0;
+    for (const { member, species } of members) {
+      const multiplier = species.types.reduce((power, type) => power * (effectiveness[type] ?? 1), 1);
+      if (multiplier > 1) weak += 1;
+      if (multiplier < 1) resist += 1;
+      if (member.moves.some((moveName) => {
+        const move = generation.moves.get(toID(moveName));
+        return move && move.category !== 'Status' && (generation.types.get(toID(move.type))?.effectiveness[name] ?? 1) > 1;
+      })) hits += 1;
+    }
+    return { name, weak, resist, hits };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}

@@ -20,6 +20,9 @@ const SpeedTiersView = lazy(() => import('./components/views/SpeedTiersView').th
 const TeamsView = lazy(() => import('./components/views/TeamsView').then((module) => ({
   default: module.TeamsView,
 })));
+const TeamBuilderView = lazy(() => import('./components/views/TeamBuilderView').then((module) => ({
+  default: module.TeamBuilderView,
+})));
 
 export function App() {
   return (
@@ -56,6 +59,7 @@ export function App() {
           )}
         />
         <Route path="/speed-check" element={<SpeedCheckView />} />
+        <Route path="/team-builder" element={<Suspense fallback={<div className="empty-state">Loading Team Builder...</div>}><TeamBuilderView /></Suspense>} />
         <Route path="/type-check" element={<TypeCheckView />} />
         <Route path="*" element={<Navigate to="/pokemon" replace />} />
       </Routes>
