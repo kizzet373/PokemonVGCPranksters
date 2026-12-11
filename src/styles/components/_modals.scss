@@ -44,14 +44,12 @@
   white-space: normal;
 }
 
-.pokemon-sets-modal .pokemon-breakdown {
-  min-height: 0;
-  overflow: visible;
-  padding-right: 0;
-}
-
 .pokemon-sets-modal {
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: none;
+  align-content: start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .tournament-modal {

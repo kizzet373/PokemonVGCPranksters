@@ -215,7 +215,7 @@
 }
 
 // Region: Scroll Containers
-@each $selector in '.desktop-table', '.mobile-list', '.side-rail', '.pokemon-set-breakdown', '.pokemon-breakdown',
+@each $selector in '.desktop-table', '.mobile-list', '.side-rail',
   '.usage-detail-list', '.player-breakdown', '.tournament-standings'
 {
   #{$selector} {
