@@ -11,6 +11,7 @@ import {
 } from '@smogon/calc';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
+import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
@@ -72,7 +73,6 @@ let pokemonUsageStats = null;
 let recentPokemonEntries = [];
 let recentPokemonById = new Map();
 let pokemonStatsEntries = [];
-let globalMoveUsageById = new Map();
 let speciesOptions = [];
 let championsLearnsets;
 let championsSpreads;
@@ -91,15 +91,14 @@ const customNatureNames = new Set(customNatureOptions.map((nature) => nature.nam
 const natureNames = natureOptions.map((nature) => nature.name);
 const statPointOptions = Array.from({ length: CHAMPIONS_MAX_STAT_POINTS + 1 }, (_, index) => index);
 const statStageOptions = Array.from({ length: 13 }, (_, index) => index - 6);
-let moveUsageByPokemonId = new Map();
+let rankedMovesBySpecies = {};
 
 function initializeDamageCalcData({
   fullItemUsageStats,
-  fullMoveUsageStats,
   fullPokemonUsageStats,
-  recentMoveStats,
   recentPokemonStats,
   pokemonStatsData,
+  moveUsage,
   learnsets,
   spreads,
 }) {
@@ -111,7 +110,7 @@ function initializeDamageCalcData({
   recentPokemonEntries = recentPokemonUsageStats?.pokemon ?? [];
   recentPokemonById = new Map(recentPokemonEntries.map((pokemon) => [toID(pokemon.id ?? pokemon.name), pokemon]));
   pokemonStatsEntries = pokemonStatsData.pokemon ?? [];
-  globalMoveUsageById = new Map((recentMoveStats.moves ?? fullMoveUsageStats.moves ?? []).map((move) => [toID(move.name), move.count ?? 0]));
+  rankedMovesBySpecies = moveUsage;
   speciesOptions = uniqueSpeciesOptions([
     ...pokemonStatsEntries.map((pokemon) => makeSiteSpeciesOption(pokemon)),
     ...(recentPokemonUsageStats?.pokemon ?? []).map((pokemon) => makeSiteSpeciesOption(pokemon)),
@@ -137,18 +136,6 @@ function initializeDamageCalcData({
     .filter(Boolean)
     .map((move) => [move.id, move]));
   itemById = new Map(itemOptions.map((item) => [item.id, item]));
-  moveUsageByPokemonId = new Map((recentPokemonEntries.length ? recentPokemonEntries : pokemonUsageStats?.pokemon ?? []).map((pokemon) => {
-    const usage = new Map();
-
-    for (const set of pokemon.topSets ?? []) {
-      for (const attack of set.attacks ?? []) {
-        const moveId = toID(attack);
-        usage.set(moveId, (usage.get(moveId) ?? 0) + (set.count ?? 0));
-      }
-    }
-
-    return [toID(pokemon.id ?? pokemon.name), usage];
-  }));
 }
 
 async function loadDamageCalcData() {
@@ -157,31 +144,28 @@ async function loadDamageCalcData() {
   const fullScope = usageIndex.scopes.find((scope) => scope.id === 'full') ?? defaultScope;
   const [
     fullItemUsageStats,
-    fullMoveUsageStats,
     fullPokemonUsageStats,
-    recentMoveStats,
     recentPokemonStats,
     pokemonStatsData,
+    moveUsage,
     learnsets,
     spreads,
   ] = await Promise.all([
     loadUsageReport(fullScope, 'items'),
-    loadUsageReport(fullScope, 'moves'),
     loadUsageReport(fullScope, 'pokemon', { separateMegas: true }),
-    loadUsageReport(defaultScope, 'moves'),
     loadUsageReport(defaultScope, 'pokemon', { separateMegas: true }),
     loadRawDocument('pokemon_stats'),
+    loadRawDocument('calc_move_usage').catch(() => null),
     loadRawDocument('champions_learnsets'),
     loadChampionsSpreads(defaultScope).catch(() => null),
   ]);
 
   initializeDamageCalcData({
     fullItemUsageStats,
-    fullMoveUsageStats,
     fullPokemonUsageStats,
-    recentMoveStats,
     recentPokemonStats,
     pokemonStatsData,
+    moveUsage: moveUsage?.scopeId === defaultScope.id ? moveUsage.species : {},
     learnsets,
     spreads,
   });
@@ -481,37 +465,12 @@ function getItemOptionsForSpecies(name) {
   return ['', ...sortedItems];
 }
 
-function getMoveUsageForSpecies(name, moveName) {
-  const species = getSpeciesRecord(name);
-  const aliases = species?.usageAliases ?? [toID(name)];
-
-  for (const alias of aliases) {
-    const usage = moveUsageByPokemonId.get(alias)?.get(toID(moveName));
-
-    if (usage) {
-      return usage;
-    }
-  }
-
-  return 0;
-}
-
 function getMoveOptionsForSpecies(name) {
-  return getLearnableMoves(name).sort((a, b) => {
-    const usageDifference = getMoveUsageForSpecies(name, b.name) - getMoveUsageForSpecies(name, a.name);
+  const species = getSpeciesRecord(name);
+  const rankedIds = rankedMovesBySpecies[toID(species?.calcName)]
+    ?? species?.usageAliases.map((id) => rankedMovesBySpecies[id]).find(Boolean);
 
-    if (usageDifference !== 0) {
-      return usageDifference;
-    }
-
-    const globalUsageDifference = (globalMoveUsageById.get(b.id) ?? 0) - (globalMoveUsageById.get(a.id) ?? 0);
-
-    if (globalUsageDifference !== 0) {
-      return globalUsageDifference;
-    }
-
-    return a.name.localeCompare(b.name);
-  });
+  return rankCalcMoveOptions(getLearnableMoves(name), rankedIds);
 }
 
 function getLearnableMoves(name) {
@@ -1162,6 +1121,7 @@ function normalizeSearchOption(option, getOptionLabel, getOptionValue) {
     id: toID(value || label || 'none'),
     label: label || 'None',
     value: value ?? '',
+    isPopular: option?.isPopular,
   };
 }
 
@@ -1290,7 +1250,7 @@ function SearchableField({
         <div className="damage-calc-search-options" id={`${id}-options`} role="listbox">
           {filteredOptions.length ? filteredOptions.map((option) => (
             <button
-              className="damage-calc-search-option"
+              className={option.isPopular ? 'damage-calc-search-option damage-calc-search-option--popular' : 'damage-calc-search-option'}
               key={`${option.id}-${option.value || 'none'}`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => handleOptionSelect(option)}

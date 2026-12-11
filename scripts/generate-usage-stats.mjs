@@ -6,6 +6,7 @@ import { Generations, toID } from '@smogon/calc';
 import { filterMetricEligibleStandings, metricEligibilityNote, metricExclusionCounts } from './metric-filters.mjs';
 import { normalizeDataText, normalizePokemon } from './pokemon-normalization.mjs';
 import { spreadSpeciesId, topSetSpreadKey } from '../src/data/championsSpreads.js';
+import { defaultMetaScope } from '../src/data/metaScopes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -787,6 +788,26 @@ async function writeTournamentNatures(scopeStats, ...reports) {
   await writeFile(path.join(tournamentSpreadsDir, `${id}.json`), `${JSON.stringify({ type: 'tournament', month, format, species })}\n`);
 }
 
+async function writeCalcMoveUsage(scope, accumulator) {
+  const bySpecies = new Map();
+
+  for (const move of accumulator.moves.values()) {
+    const moveId = toID(move.name);
+    if (!moveId) continue;
+
+    for (const pokemon of move.pokemon.values()) {
+      const counts = ensureMapEntry(bySpecies, toID(pokemon.id), () => new Map());
+      counts.set(moveId, (counts.get(moveId) ?? 0) + pokemon.count);
+    }
+  }
+
+  const species = Object.fromEntries([...bySpecies].sort(([a], [b]) => a.localeCompare(b)).map(([id, counts]) => [
+    id,
+    [...counts].sort(([a, aCount], [b, bCount]) => bCount - aCount || a.localeCompare(b)).map(([move]) => move),
+  ]));
+  await writeFile(path.join(statsDir, 'calc-moves.json'), `${JSON.stringify({ scopeId: scope.id, species })}\n`);
+}
+
 async function main() {
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
@@ -972,6 +993,8 @@ async function main() {
   };
 
   await writeFile(path.join(statsDir, 'index.json'), `${JSON.stringify(statsIndex, null, 2)}\n`, 'utf8');
+  const calcScope = defaultMetaScope(statsIndex.scopes);
+  await writeCalcMoveUsage(calcScope, scopedSeparateMegaAccumulators.get(calcScope.id)?.accumulator ?? fullSeparateMegas);
   console.log(`Generated full usage stats and ${scopeEntries.length} monthly regulation stats files.`);
 }
 
