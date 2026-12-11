@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { loadRawDocument } from '../../data/reportDataClient';
+import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
+import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
 import {
   championStatLabels,
   championStatOrder,
+  calcStatToChampionStat,
   getAdjustedChampionStats,
   getChampionStatMaxima,
   toId,
@@ -52,6 +54,58 @@ function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById }) {
   );
 }
 
+function ObservedSpreadStrip({ pokemon, scope }) {
+  const [reports, setReports] = useState();
+
+  useEffect(() => {
+    let ignored = false;
+    loadChampionsSpreads(scope).catch(() => null).then((data) => {
+      if (!ignored) setReports(data);
+    });
+    return () => { ignored = true; };
+  }, [scope]);
+
+  const observed = getObservedSpread(reports, pokemon);
+  if (!observed) return null;
+
+  const { nature, naturePercent, natureSource, points, source, spreadPercent } = observed;
+  const paired = source.type === 'showdown';
+  const percent = (value) => Number.isFinite(value) ? ` (${value}%)` : '';
+
+  return (
+    <section className="pokemon-champion-stats pokemon-observed-spread" aria-label="Most common stat spread">
+      <header>
+        <span>{points ? 'Most Common Stat Spread' : 'Most Common Nature'}</span>
+        {nature ? <strong>{formatPascalCase(nature)}{percent(naturePercent)}</strong> : null}
+      </header>
+      {points ? (
+        <div className="pokemon-observed-spread__points" aria-label="Stat points">
+          {spreadStats.map((stat, index) => (
+            <div key={stat}>
+              <small>{championStatLabels[calcStatToChampionStat[stat]]}</small>
+              <strong>{points[index]}</strong>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <small className="pokemon-observed-spread__source">
+        {paired ? (
+          <><a href={source.url} target="_blank" rel="noreferrer">Showdown {source.url.includes('bo3-') ? 'BO3' : 'BO1'}</a> · {source.month} Reg {source.format.toUpperCase()} · Pair usage{percent(spreadPercent)}</>
+        ) : (
+          <>
+            {natureSource?.type === 'tournament' ? 'Nature from tournament top set' : null}
+            {natureSource?.type === 'tournament' && points ? ' · ' : null}
+            {source.type === 'ladder' ? (
+              <><a href={source.url} target="_blank" rel="noreferrer">MetaRoll</a> · Ranked Doubles {source.season.toUpperCase()}{points ? ` · Spread usage${percent(spreadPercent)}` : ''}{nature && points ? ' · Nature and spread counted separately' : ''}</>
+            ) : null}
+            {' · '}{source.month} Reg {source.format.toUpperCase()}
+          </>
+        )}
+      </small>
+    </section>
+  );
+}
+
 export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const pokemonStatsById = useMemo(
@@ -92,6 +146,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
       ]}
     >
       <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
+      <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
       <PokemonSetBreakdown pokemon={pokemon} />
     </ModalShell>
   );

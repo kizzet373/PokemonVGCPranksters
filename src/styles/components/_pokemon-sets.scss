@@ -130,6 +130,32 @@
   gap: 7px;
 }
 
+.pokemon-observed-spread__points {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+
+  div {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 4px 0;
+    border-top: 1px solid #263f5f;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pokemon-observed-spread__points small,
+.pokemon-observed-spread__source {
+  color: #a9bfd8;
+  font-size: 0.72rem;
+}
+
+.pokemon-observed-spread__source a {
+  color: #b8dcff;
+  text-decoration: underline;
+}
+
 .pokemon-champion-stats__item {
   display: grid;
   align-items: center;

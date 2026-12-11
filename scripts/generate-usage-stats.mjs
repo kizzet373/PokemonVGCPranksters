@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Generations, toID } from '@smogon/calc';
 import { filterMetricEligibleStandings, metricEligibilityNote, metricExclusionCounts } from './metric-filters.mjs';
 import { normalizeDataText, normalizePokemon } from './pokemon-normalization.mjs';
+import { spreadSpeciesId, topSetSpreadKey } from '../src/data/championsSpreads.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -21,9 +22,11 @@ const categoryDirs = {
 };
 const teamsDir = path.join(statsDir, 'teams');
 const pokemonSeparateMegasDir = path.join(statsDir, 'pokemon-separate-megas');
+const tournamentSpreadsDir = path.join(dataDir, 'champions-spreads', 'tournament');
 const minDetailUsagePercent = 1;
 const teamComboLimit = 200;
 const generation = Generations.get(9);
+const validNatures = new Set([...generation.natures].map(({ id }) => id));
 const megaStoneAliases = new Map([
   ['charizarditex', ['charizard x', 'mega stone x']],
   ['charizarditey', ['charizard y', 'mega stone y']],
@@ -376,7 +379,7 @@ function addTeamComboUsage(accumulator, team, record) {
   }
 }
 
-function addTournamentToAccumulator(accumulator, tournamentStandings, { separateMegas = false } = {}) {
+function addTournamentToAccumulator(accumulator, tournamentStandings, { separateMegas = false, trackNatures = false } = {}) {
   accumulator.totals.tournaments += 1;
   const standings = tournamentStandings.standings ?? [];
   const metricStandings = filterMetricEligibleStandings(standings);
@@ -436,6 +439,11 @@ function addTournamentToAccumulator(accumulator, tournamentStandings, { separate
 
       setEntry.count += 1;
       addRecord(setEntry.record, record);
+      const nature = trackNatures ? toID(teamMember.nature) : '';
+      if (validNatures.has(nature)) {
+        const natures = setEntry.natures ??= new Map();
+        natures.set(nature, (natures.get(nature) ?? 0) + 1);
+      }
 
       const abilityItemEntry = ensureMapEntry(pokemonEntry.abilityItems, abilityItemKey(teamMember), () => ({
         ability: teamMember.ability ?? null,
@@ -757,6 +765,28 @@ async function writeTeamStats(stats) {
   await writeFile(path.join(teamsDir, statsFileName(stats.scope.id)), `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
 }
 
+async function writeTournamentNatures(scopeStats, ...reports) {
+  const { id, month, format } = scopeStats.scope;
+  if (!month || !format) return;
+
+  const species = {};
+
+  for (const [stats, accumulator] of reports) {
+    for (const pokemon of stats.pokemon) {
+      const topSet = pokemon.topSets[0];
+      const natures = topSet && accumulator.pokemon.get(pokemon.id)?.sets.get(setKey(topSet))?.natures;
+      if (!natures?.size) continue;
+
+      const [[nature, count]] = [...natures].sort(([a, ac], [b, bc]) => bc - ac || a.localeCompare(b));
+      const total = [...natures.values()].reduce((sum, value) => sum + value, 0);
+      const sets = species[spreadSpeciesId(pokemon.id)] ??= {};
+      sets[topSetSpreadKey(topSet)] = [nature, Number((100 * count / total).toFixed(1))];
+    }
+  }
+
+  await writeFile(path.join(tournamentSpreadsDir, `${id}.json`), `${JSON.stringify({ type: 'tournament', month, format, species })}\n`);
+}
+
 async function main() {
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
@@ -780,11 +810,12 @@ async function main() {
     addTournamentToAccumulator(
       ensureScopedAccumulator(scopedAccumulators, scope),
       tournamentStandings,
+      { trackNatures: true },
     );
     addTournamentToAccumulator(
       ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope),
       tournamentStandings,
-      { separateMegas: true },
+      { separateMegas: true, trackNatures: true },
     );
   }
 
@@ -792,12 +823,14 @@ async function main() {
     mkdir(statsDir, { recursive: true }),
     mkdir(pokemonSeparateMegasDir, { recursive: true }),
     mkdir(teamsDir, { recursive: true }),
+    mkdir(tournamentSpreadsDir, { recursive: true }),
     ...Object.values(categoryDirs).map((dir) => mkdir(dir, { recursive: true })),
   ]);
 
   const scopeEntries = [...scopedAccumulators.values()].sort((a, b) => a.scope.id.localeCompare(b.scope.id));
   await Promise.all([
     removeJsonFiles(pokemonSeparateMegasDir),
+    removeJsonFiles(tournamentSpreadsDir),
     removeJsonFiles(teamsDir),
     ...Object.values(categoryDirs).map((dir) => removeJsonFiles(dir)),
   ]);
@@ -870,6 +903,8 @@ async function main() {
         separateMegas: 'Pokemon holding a real mega stone are reported as their matching Mega species in this file.',
       },
     });
+    await writeTournamentNatures(scopeStats.pokemon,
+      [scopeStats.pokemon, accumulator], [separatedMonthStats.pokemon, separateMegaEntry.accumulator]);
     await writeTeamStats(serializeTeamStats({
       accumulator: separateMegaEntry.accumulator,
       generatedAt,

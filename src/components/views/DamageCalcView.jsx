@@ -11,7 +11,8 @@ import {
 } from '@smogon/calc';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
-import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
+import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
@@ -24,7 +25,7 @@ const CHAMPIONS_MAX_STAT_POINTS = 32;
 const CHAMPIONS_TOTAL_STAT_POINTS = 66;
 const LAST_RESPECTS_REPORTING_BASE_POWER = 100;
 const generation = Generations.get(GEN);
-const stats = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const stats = spreadStats;
 const boostStats = ['atk', 'def', 'spa', 'spd', 'spe'];
 const statLabels = {
   hp: 'HP',
@@ -74,6 +75,7 @@ let pokemonStatsEntries = [];
 let globalMoveUsageById = new Map();
 let speciesOptions = [];
 let championsLearnsets;
+let championsSpreads;
 let itemOptions = [];
 const customNatureOptions = [
   { id: 'hpplusatkminus', name: 'HP+/Atk-', plus: 'hp', minus: 'atk' },
@@ -99,10 +101,12 @@ function initializeDamageCalcData({
   recentPokemonStats,
   pokemonStatsData,
   learnsets,
+  spreads,
 }) {
   championItemIds = new Set((fullItemUsageStats.items ?? []).map((item) => toID(item.name)));
   recentPokemonUsageStats = recentPokemonStats;
   championsLearnsets = learnsets;
+  championsSpreads = spreads;
   pokemonUsageStats = fullPokemonUsageStats ?? recentPokemonUsageStats;
   recentPokemonEntries = recentPokemonUsageStats?.pokemon ?? [];
   recentPokemonById = new Map(recentPokemonEntries.map((pokemon) => [toID(pokemon.id ?? pokemon.name), pokemon]));
@@ -159,6 +163,7 @@ async function loadDamageCalcData() {
     recentPokemonStats,
     pokemonStatsData,
     learnsets,
+    spreads,
   ] = await Promise.all([
     loadUsageReport(fullScope, 'items'),
     loadUsageReport(fullScope, 'moves'),
@@ -167,6 +172,7 @@ async function loadDamageCalcData() {
     loadUsageReport(defaultScope, 'pokemon', { separateMegas: true }),
     loadRawDocument('pokemon_stats'),
     loadRawDocument('champions_learnsets'),
+    loadChampionsSpreads(defaultScope).catch(() => null),
   ]);
 
   initializeDamageCalcData({
@@ -177,6 +183,7 @@ async function loadDamageCalcData() {
     recentPokemonStats,
     pokemonStatsData,
     learnsets,
+    spreads,
   });
 }
 
@@ -543,10 +550,6 @@ function getCanonicalAbilityName(speciesName, abilityName) {
   return matchingAbility ?? formatPascalCase(abilityName);
 }
 
-function getTopSetForSpecies(name) {
-  return getPokemonUsageRecord(name)?.topSets?.[0] ?? null;
-}
-
 function getHigherBaseStat(baseStats, first, second) {
   return (baseStats?.[first] ?? 0) >= (baseStats?.[second] ?? 0) ? first : second;
 }
@@ -648,8 +651,9 @@ function getDefaultSpreadForSpecies(speciesName, moves, itemName = '') {
 }
 
 function makePokemonConfigFromUsage(pokemon) {
-  const species = getSpeciesRecord(pokemon?.name ?? pokemon?.id)?.name ?? formatSitePokemonName(pokemon?.name ?? pokemon?.id);
-  const topSet = getTopSetForSpecies(species);
+  const speciesRecord = getSpeciesRecord(pokemon?.id ?? pokemon?.name);
+  const species = speciesRecord?.name ?? formatSitePokemonName(pokemon?.name ?? pokemon?.id);
+  const topSet = pokemon?.topSets?.[0];
   const item = getCanonicalItemName(topSet?.item);
   const learnedMovesById = new Map(getLearnableMoves(species).map((move) => [move.id, move.name]));
   const moves = (topSet?.attacks ?? [])
@@ -662,14 +666,16 @@ function makePokemonConfigFromUsage(pokemon) {
   }
 
   const defaultSpread = getDefaultSpreadForSpecies(species, moves, item);
+  const observed = getObservedSpread(championsSpreads, pokemon, [speciesRecord?.calcName, ...(speciesRecord?.usageAliases ?? [])]);
+  const nature = natureNames.find((name) => name.toLowerCase() === observed?.nature);
 
   return {
     species,
     ability: getCanonicalAbilityName(species, topSet?.ability),
     item,
     moves,
-    nature: defaultSpread.nature,
-    statPoints: defaultSpread.statPoints,
+    nature: nature ?? defaultSpread.nature,
+    statPoints: observed?.points ? Object.fromEntries(stats.map((stat, index) => [stat, observed.points[index]])) : defaultSpread.statPoints,
     boosts: { ...defaultBoosts },
     battleModifiers: { ...defaultBattleModifiers },
   };

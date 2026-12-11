@@ -4,6 +4,8 @@ import typeMatchups from './type-matchups.json';
 import countryNames from './country-names.json';
 import { publicDataUrl } from './publicDataUrl';
 import { normalizeDataValues } from '../utils/dataNormalization';
+import { spreadSourcesForScope } from './championsSpreads';
+import { defaultMetaScope, isFullScope } from './metaScopes';
 
 const jsonCache = new Map();
 
@@ -29,6 +31,23 @@ async function fetchJson(pathname, label = pathname) {
 
 export async function loadUsageIndex() {
   return fetchJson('usage-stats/index.json', 'usage index');
+}
+
+export async function loadChampionsSpreads(scope) {
+  const activeScope = isFullScope(scope) ? defaultMetaScope((await loadUsageIndex()).scopes) : scope;
+  if (!activeScope?.format) return {};
+
+  const { sources } = await fetchJson('champions-spreads/index.json', 'Champions spread index');
+  const candidates = spreadSourcesForScope(sources, activeScope);
+  const paths = {
+    showdown: candidates.showdown?.path,
+    ladder: candidates.ladder?.path,
+    tournament: `tournament/${activeScope.id}.json`,
+  };
+  return Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([type, path]) => [
+    type,
+    path ? await fetchJson(`champions-spreads/${path}`).catch(() => null) : null,
+  ])));
 }
 
 export async function loadUsageReport(scope, category, { separateMegas = false } = {}) {
