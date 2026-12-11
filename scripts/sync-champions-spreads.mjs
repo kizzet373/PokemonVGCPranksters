@@ -1,12 +1,14 @@
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
-import { Generations } from '@smogon/calc';
+import { gunzipSync } from 'node:zlib';
 import { spreadSpeciesId, spreadStats } from '../src/data/championsSpreads.js';
+import { collectSharedSpreads, inferMegaSpread, megaIdForSet, natureIds, roundPercent, validPoints } from './champions-spread-sources.mjs';
 
 const outputDir = new URL('../public/data/champions-spreads/', import.meta.url);
-const natureIds = new Set([...Generations.get(9).natures].map(({ id }) => id));
 const monthFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' });
 const currentMonth = monthFormatter.format(new Date());
 const showdownMonths = new Map();
+const reportTypes = ['showdown', 'ladder', 'community'];
+const communityFeed = 'https://raw.githubusercontent.com/PizzaTimeJoshua/munchstats/teams-data/app/';
 
 async function fetchSource(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
@@ -14,14 +16,8 @@ async function fetchSource(url) {
   return response.ok ? response : null;
 }
 
-function validPoints(points) {
-  return points.length === spreadStats.length
-    && points.every((value) => Number.isInteger(value) && value >= 0 && value <= 32)
-    && points.reduce((total, value) => total + value, 0) <= 66;
-}
-
-function roundPercent(percent) {
-  return Number(percent.toFixed(1));
+function readReport(file) {
+  return readFile(new URL(file, outputDir), 'utf8').then(JSON.parse, () => null);
 }
 
 async function store(file, report) {
@@ -35,7 +31,7 @@ async function store(file, report) {
 
 async function syncShowdown({ month, format }) {
   const file = `showdown/${month}-${format}.json`;
-  const current = await readFile(new URL(file, outputDir), 'utf8').then(JSON.parse, () => null);
+  const current = await readReport(file);
   if (current?.url?.endsWith('bo3-1630.json')) return;
 
   const directory = `https://www.smogon.com/stats/${month}/chaos/`;
@@ -89,17 +85,20 @@ async function syncLadder() {
 
   const month = monthFormatter.format(new Date(capturedAt));
   const file = `ladder/${month}-${format}.json`;
-  const current = await readFile(new URL(file, outputDir), 'utf8').then(JSON.parse, () => null);
-  if (current?.capturedAt >= capturedAt) return;
+  const current = await readReport(file);
+  if (current?.capturedAt > capturedAt || (current?.capturedAt === capturedAt && current.megaSpecies)) return;
 
   const species = {};
+  const spreadsById = new Map();
   for (const { id, natures, spreads } of entries) {
     if (!id) continue;
 
     const nature = [...(natures ?? [])].sort((a, b) => b.percent - a.percent)
       .find(({ name, percent }) => natureIds.has(name?.toLowerCase()) && Number.isFinite(percent) && percent > 0);
-    const spread = [...(spreads ?? [])].sort((a, b) => b.percent - a.percent)
-      .find(({ statPoints, percent }) => validPoints(spreadStats.map((stat) => statPoints?.[stat])) && Number.isFinite(percent) && percent > 0);
+    const rankedSpreads = [...(spreads ?? [])].filter(({ percent }) => Number.isFinite(percent) && percent >= 0)
+      .sort((a, b) => b.percent - a.percent);
+    const spread = rankedSpreads.find(({ statPoints, percent }) => percent > 0 && validPoints(spreadStats.map((stat) => statPoints?.[stat])));
+    spreadsById.set(id, rankedSpreads);
 
     if (nature || spread) {
       species[spreadSpeciesId(id)] = [
@@ -109,11 +108,61 @@ async function syncLadder() {
     }
   }
 
-  await store(file, { type: 'ladder', month, format, season, capturedAt, url: 'https://metaroll.app/', species });
+  let megaSpecies;
+  await refreshSource(async () => {
+    const response = await fetchSource('https://metaroll.app/api/v1/megas.json');
+    const megas = await response?.json();
+    if (megas?.capturedAt !== capturedAt || megas?.season !== season || !Array.isArray(megas?.entries)) {
+      throw new Error('Mega stone usage was not from the same capture');
+    }
+    megaSpecies = {};
+    for (const { id, stone, percent } of megas.entries) {
+      const mega = megaIdForSet(id, stone);
+      const inferred = inferMegaSpread(spreadsById.get(id) ?? [], percent);
+      const points = spreadStats.map((stat) => inferred?.[stat]);
+      if (mega && validPoints(points) && points.some(Boolean)) megaSpecies[mega] = points;
+    }
+  }, 'matching MetaRoll Mega stone usage');
+
+  await store(file, { type: 'ladder', month, format, season, capturedAt, url: 'https://metaroll.app/', species,
+    megaSpecies: megaSpecies ?? (current?.capturedAt === capturedAt ? current.megaSpecies : undefined) });
+}
+
+async function syncCommunity(scopes) {
+  const manifest = await fetchSource(`${communityFeed}index.json`);
+  const index = await manifest?.json();
+  if (index?.api_version !== 1 || !Array.isArray(index?.repos)) throw new Error('Unexpected MunchStats team index');
+
+  for (const { reg, format: gameFormat, file, revision } of index.repos) {
+    if (!/^m[a-z]$/.test(reg) || !/^champions-m[a-z]\.json\.gz$/.test(file) || !revision
+        || !new RegExp(`^gen9championsvgc\\d{4}reg${reg}$`).test(gameFormat)) continue;
+    const format = `m-${reg[1]}`;
+    const months = [...new Set(scopes.filter((scope) => scope.format?.toLowerCase() === format).map(({ month }) => month))];
+    await refreshSource(async () => {
+      const pending = [];
+      for (const month of months) {
+        const target = `community/${month}-${format}.json`;
+        if ((await readReport(target))?.revision !== revision) pending.push({ month, target });
+      }
+      if (!pending.length) return;
+
+      const response = await fetchSource(`${communityFeed}${file}`);
+      if (!response) throw new Error(`Missing ${file}`);
+      const data = JSON.parse(gunzipSync(Buffer.from(await response.arrayBuffer())));
+      if (data.api_version !== 1 || data.stat_label !== 'SP' || data.format !== gameFormat || !Array.isArray(data.teams)) {
+        throw new Error(`Unexpected team data in ${file}`);
+      }
+      for (const { month, target } of pending) {
+        const species = collectSharedSpreads(data.teams, month);
+        if (Object.keys(species).length) await store(target, { type: 'community', month, format, revision,
+          url: 'https://www.munchstats.com/teams/', species });
+      }
+    }, `shared builds for Reg ${format.toUpperCase()}`);
+  }
 }
 
 const usageIndex = JSON.parse(await readFile(new URL('../usage-stats/index.json', outputDir), 'utf8'));
-for (const type of ['showdown', 'ladder']) await mkdir(new URL(`${type}/`, outputDir), { recursive: true });
+for (const type of reportTypes) await mkdir(new URL(`${type}/`, outputDir), { recursive: true });
 
 async function refreshSource(refresh, label) {
   try {
@@ -124,13 +173,14 @@ async function refreshSource(refresh, label) {
 }
 
 await refreshSource(syncLadder, 'MetaRoll');
+await refreshSource(() => syncCommunity(usageIndex.scopes), 'VGCPastes team data from MunchStats');
 for (const { month, format } of usageIndex.scopes) {
   if (!month || month >= currentMonth || !/^m-[a-z]$/i.test(format)) continue;
   await refreshSource(() => syncShowdown({ month, format: format.toLowerCase() }), `Showdown ${month} ${format}`);
 }
 
 const sources = [];
-for (const type of ['showdown', 'ladder']) {
+for (const type of reportTypes) {
   const reports = await readdir(new URL(`${type}/`, outputDir));
   for (const file of reports.filter((name) => name.endsWith('.json')).sort()) {
     const path = `${type}/${file}`;

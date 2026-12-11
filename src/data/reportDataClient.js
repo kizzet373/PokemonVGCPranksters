@@ -42,6 +42,7 @@ export async function loadChampionsSpreads(scope) {
   const paths = {
     showdown: candidates.showdown?.path,
     ladder: candidates.ladder?.path,
+    community: candidates.community?.path,
     tournament: `tournament/${activeScope.id}.json`,
   };
   return Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([type, path]) => [

@@ -69,14 +69,16 @@ function ObservedSpreadStrip({ pokemon, scope }) {
   const observed = getObservedSpread(reports, pokemon);
   if (!observed) return null;
 
-  const { nature, naturePercent, natureSource, points, source, spreadPercent } = observed;
+  const { inferredMega, nature, naturePercent, natureSource, points, sampleCount, sampleTotal, source, spreadPercent } = observed;
   const paired = source.type === 'showdown';
+  const shared = source.type === 'community';
+  const title = shared && sampleCount === 1 ? 'Shared Stat Spread' : points ? 'Most Common Stat Spread' : 'Most Common Nature';
   const percent = (value) => Number.isFinite(value) ? ` (${value}%)` : '';
 
   return (
-    <section className="pokemon-champion-stats pokemon-observed-spread" aria-label="Most common stat spread">
+    <section className="pokemon-champion-stats pokemon-observed-spread" aria-label={title}>
       <header>
-        <span>{points ? 'Most Common Stat Spread' : 'Most Common Nature'}</span>
+        <span>{title}</span>
         {nature ? <strong>{formatPascalCase(nature)}{percent(naturePercent)}</strong> : null}
       </header>
       {points ? (
@@ -92,12 +94,14 @@ function ObservedSpreadStrip({ pokemon, scope }) {
       <small className="pokemon-observed-spread__source">
         {paired ? (
           <><a href={source.url} target="_blank" rel="noreferrer">Showdown {source.url.includes('bo3-') ? 'BO3' : 'BO1'}</a> · {source.month} Reg {source.format.toUpperCase()} · Pair usage{percent(spreadPercent)}</>
+        ) : shared ? (
+          <><a href={source.url} target="_blank" rel="noreferrer">VGCPastes via MunchStats</a> · Reg {source.format.toUpperCase()} · {sampleCount} of {sampleTotal} shared {sampleTotal === 1 ? 'build' : 'builds'}</>
         ) : (
           <>
             {natureSource?.type === 'tournament' ? 'Nature from tournament top set' : null}
-            {natureSource?.type === 'tournament' && points ? ' · ' : null}
+            {natureSource?.type === 'tournament' && source.type === 'ladder' ? ' · ' : null}
             {source.type === 'ladder' ? (
-              <><a href={source.url} target="_blank" rel="noreferrer">MetaRoll</a> · Ranked Doubles {source.season.toUpperCase()}{points ? ` · Spread usage${percent(spreadPercent)}` : ''}{nature && points ? ' · Nature and spread counted separately' : ''}</>
+              <><a href={source.url} target="_blank" rel="noreferrer">MetaRoll</a> · Ranked Doubles {source.season.toUpperCase()}{inferredMega ? ' · Top Mega spread inferred from ladder usage' : points ? ` · Spread usage${percent(spreadPercent)}` : ''}{nature && points ? ' · Nature and spread counted separately' : ''}</>
             ) : null}
             {' · '}{source.month} Reg {source.format.toUpperCase()}
           </>
