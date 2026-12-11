@@ -1,24 +1,18 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T00:42:33.393Z",
+  "generatedAt": "2026-12-11T20:40:31.032Z",
   "source": {
     "usageFile": "public/data/usage-stats/pokemon/full.json",
     "standingsIndexFile": "public/data/standings-index.json",
-    "pokemonCount": 437
+    "pokemonCount": 438
   },
   "summary": {
     "fetched": 433,
     "overrides": 0,
     "reusedPrevious": 0,
-    "missing": 4
+    "missing": 5
   },
   "entries": [
-    {
-      "name": "gourgeist [super size]",
-      "status": "missing",
-      "error": "Failed gourgeist [super size] (gourgeist-[super-size]): 403",
-      "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
-    },
     {
       "name": "tatsugiri",
       "status": "missing",
@@ -29,6 +23,18 @@
       "name": "tatsugiri stretchy form",
       "status": "missing",
       "error": "Failed tatsugiri stretchy form (tatsugiri-stretchy-form): 404",
+      "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
+    },
+    {
+      "name": "gourgeist [super size]",
+      "status": "missing",
+      "error": "Failed gourgeist [super size] (gourgeist-[super-size]): 403",
+      "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
+    },
+    {
+      "name": "gigantamax gengar",
+      "status": "missing",
+      "error": "Failed gigantamax gengar (gigantamax-gengar): 404",
       "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
     },
     {
