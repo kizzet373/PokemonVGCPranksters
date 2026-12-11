@@ -53,6 +53,11 @@ jobs:
           fi
 
   deploy:
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -84,9 +89,17 @@ jobs:
         run: npm run build
 
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Wait for Pages artifact
+        timeout-minutes: 2
+        run: node scripts/wait-for-pages-artifact.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
 
       - name: Deploy to GitHub Pages
         id: deployment

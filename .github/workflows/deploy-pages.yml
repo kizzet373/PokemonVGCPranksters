@@ -17,6 +17,10 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      actions: read
+      contents: read
+      pages: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,9 +42,17 @@ jobs:
         run: npm run build
 
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Wait for Pages artifact
+        timeout-minutes: 2
+        run: node scripts/wait-for-pages-artifact.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
 
   deploy:
     environment:
