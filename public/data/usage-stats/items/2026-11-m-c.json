@@ -1,0 +1,7510 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T00:42:39.781Z",
+  "scope": {
+    "id": "2026-11-m-c",
+    "label": "November 2026 Reg M-C",
+    "type": "month",
+    "month": "2026-11",
+    "format": "M-C"
+  },
+  "category": {
+    "id": "items",
+    "label": "items"
+  },
+  "source": {
+    "standingsIndex": "standings-index.json",
+    "standingsDirectory": "standings"
+  },
+  "notes": {
+    "winRate": "Wins divided by wins plus losses; ties are tracked but excluded from win-rate denominator.",
+    "metricEligibility": "Metric calculations exclude standings marked invalid because required data could not be resolved, plus standings where the player dropped on game 1.",
+    "usagePercent": "Player records with the item divided by player records with public teams in this stats file scope.",
+    "detailMinimum": "Top Pokemon detail lists only include entries with at least 1% usage within their modal detail context."
+  },
+  "totals": {
+    "tournaments": 148,
+    "standings": 6449,
+    "excludedGameOneDrops": 547,
+    "excludedInvalidStandings": 73,
+    "recordsWithTeams": 6449,
+    "totalGamesPlayed": 38604,
+    "pokemonSets": 38693,
+    "indexedTournaments": 1007,
+    "indexedStandings": 63405
+  },
+  "items": [
+    {
+      "name": "focus sash",
+      "count": 4410,
+      "usagePercent": 68.3827,
+      "record": {
+        "wins": 13398,
+        "losses": 13111,
+        "ties": 15,
+        "games": 26524,
+        "winRate": 50.5413
+      },
+      "topPokemon": [
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 785,
+          "usagePercent": 17.7843,
+          "record": {
+            "wins": 2309,
+            "losses": 2283,
+            "ties": 3,
+            "games": 4595,
+            "winRate": 50.2831
+          }
+        },
+        {
+          "id": "arcanine-hisui",
+          "name": "hisuian arcanine",
+          "count": 545,
+          "usagePercent": 12.3471,
+          "record": {
+            "wins": 1828,
+            "losses": 1641,
+            "ties": 2,
+            "games": 3471,
+            "winRate": 52.6953
+          }
+        },
+        {
+          "id": "excadrill",
+          "name": "excadrill",
+          "count": 521,
+          "usagePercent": 11.8034,
+          "record": {
+            "wins": 1589,
+            "losses": 1586,
+            "ties": 1,
+            "games": 3176,
+            "winRate": 50.0472
+          }
+        },
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 387,
+          "usagePercent": 8.7676,
+          "record": {
+            "wins": 1275,
+            "losses": 1145,
+            "ties": 1,
+            "games": 2421,
+            "winRate": 52.686
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 328,
+          "usagePercent": 7.4309,
+          "record": {
+            "wins": 1041,
+            "losses": 984,
+            "ties": 1,
+            "games": 2026,
+            "winRate": 51.4074
+          }
+        }
+      ]
+    },
+    {
+      "name": "life orb",
+      "count": 4339,
+      "usagePercent": 67.2817,
+      "record": {
+        "wins": 13362,
+        "losses": 12843,
+        "ties": 9,
+        "games": 26214,
+        "winRate": 50.9903
+      },
+      "topPokemon": [
+        {
+          "id": "gholdengo",
+          "name": "gholdengo",
+          "count": 939,
+          "usagePercent": 21.631,
+          "record": {
+            "wins": 2916,
+            "losses": 2884,
+            "ties": 0,
+            "games": 5800,
+            "winRate": 50.2759
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 809,
+          "usagePercent": 18.6363,
+          "record": {
+            "wins": 2677,
+            "losses": 2385,
+            "ties": 1,
+            "games": 5063,
+            "winRate": 52.8842
+          }
+        },
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 716,
+          "usagePercent": 16.4939,
+          "record": {
+            "wins": 2480,
+            "losses": 2112,
+            "ties": 2,
+            "games": 4594,
+            "winRate": 54.007
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 458,
+          "usagePercent": 10.5506,
+          "record": {
+            "wins": 1401,
+            "losses": 1363,
+            "ties": 2,
+            "games": 2766,
+            "winRate": 50.6874
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 377,
+          "usagePercent": 8.6846,
+          "record": {
+            "wins": 1197,
+            "losses": 1101,
+            "ties": 3,
+            "games": 2301,
+            "winRate": 52.0888
+          }
+        }
+      ]
+    },
+    {
+      "name": "sitrus berry",
+      "count": 3521,
+      "usagePercent": 54.5976,
+      "record": {
+        "wins": 10486,
+        "losses": 10505,
+        "ties": 11,
+        "games": 21002,
+        "winRate": 49.9547
+      },
+      "topPokemon": [
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 1360,
+          "usagePercent": 38.6035,
+          "record": {
+            "wins": 4033,
+            "losses": 4110,
+            "ties": 4,
+            "games": 8147,
+            "winRate": 49.5272
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 792,
+          "usagePercent": 22.4808,
+          "record": {
+            "wins": 2455,
+            "losses": 2296,
+            "ties": 3,
+            "games": 4754,
+            "winRate": 51.6733
+          }
+        },
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 368,
+          "usagePercent": 10.4456,
+          "record": {
+            "wins": 1179,
+            "losses": 1129,
+            "ties": 0,
+            "games": 2308,
+            "winRate": 51.0832
+          }
+        },
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 236,
+          "usagePercent": 6.6988,
+          "record": {
+            "wins": 718,
+            "losses": 744,
+            "ties": 0,
+            "games": 1462,
+            "winRate": 49.1108
+          }
+        },
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 135,
+          "usagePercent": 3.832,
+          "record": {
+            "wins": 384,
+            "losses": 399,
+            "ties": 0,
+            "games": 783,
+            "winRate": 49.0421
+          }
+        }
+      ]
+    },
+    {
+      "name": "leftovers",
+      "count": 2384,
+      "usagePercent": 36.967,
+      "record": {
+        "wins": 6975,
+        "losses": 7133,
+        "ties": 6,
+        "games": 14114,
+        "winRate": 49.44
+      },
+      "topPokemon": [
+        {
+          "id": "archaludon",
+          "name": "archaludon",
+          "count": 847,
+          "usagePercent": 35.5136,
+          "record": {
+            "wins": 2564,
+            "losses": 2592,
+            "ties": 2,
+            "games": 5158,
+            "winRate": 49.7285
+          }
+        },
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 414,
+          "usagePercent": 17.3585,
+          "record": {
+            "wins": 1245,
+            "losses": 1244,
+            "ties": 0,
+            "games": 2489,
+            "winRate": 50.0201
+          }
+        },
+        {
+          "id": "primarina",
+          "name": "primarina",
+          "count": 402,
+          "usagePercent": 16.8553,
+          "record": {
+            "wins": 1272,
+            "losses": 1162,
+            "ties": 1,
+            "games": 2435,
+            "winRate": 52.2597
+          }
+        },
+        {
+          "id": "toxapex",
+          "name": "toxapex",
+          "count": 121,
+          "usagePercent": 5.0734,
+          "record": {
+            "wins": 349,
+            "losses": 370,
+            "ties": 0,
+            "games": 719,
+            "winRate": 48.5396
+          }
+        },
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 107,
+          "usagePercent": 4.4864,
+          "record": {
+            "wins": 335,
+            "losses": 316,
+            "ties": 1,
+            "games": 652,
+            "winRate": 51.4593
+          }
+        }
+      ]
+    },
+    {
+      "name": "white herb",
+      "count": 1535,
+      "usagePercent": 23.8021,
+      "record": {
+        "wins": 4743,
+        "losses": 4559,
+        "ties": 5,
+        "games": 9307,
+        "winRate": 50.989
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 1318,
+          "usagePercent": 85.8632,
+          "record": {
+            "wins": 4119,
+            "losses": 3947,
+            "ties": 5,
+            "games": 8071,
+            "winRate": 51.0662
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 178,
+          "usagePercent": 11.5961,
+          "record": {
+            "wins": 541,
+            "losses": 503,
+            "ties": 0,
+            "games": 1044,
+            "winRate": 51.8199
+          }
+        }
+      ]
+    },
+    {
+      "name": "choice scarf",
+      "count": 1528,
+      "usagePercent": 23.6936,
+      "record": {
+        "wins": 4652,
+        "losses": 4455,
+        "ties": 7,
+        "games": 9114,
+        "winRate": 51.0816
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 578,
+          "usagePercent": 37.7778,
+          "record": {
+            "wins": 1824,
+            "losses": 1719,
+            "ties": 1,
+            "games": 3544,
+            "winRate": 51.4818
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 411,
+          "usagePercent": 26.8627,
+          "record": {
+            "wins": 1368,
+            "losses": 1245,
+            "ties": 1,
+            "games": 2614,
+            "winRate": 52.3536
+          }
+        },
+        {
+          "id": "annihilape",
+          "name": "annihilape",
+          "count": 93,
+          "usagePercent": 6.0784,
+          "record": {
+            "wins": 343,
+            "losses": 256,
+            "ties": 0,
+            "games": 599,
+            "winRate": 57.2621
+          }
+        },
+        {
+          "id": "hydreigon",
+          "name": "hydreigon",
+          "count": 56,
+          "usagePercent": 3.6601,
+          "record": {
+            "wins": 146,
+            "losses": 146,
+            "ties": 1,
+            "games": 293,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "indeedee",
+          "name": "indeedee",
+          "count": 45,
+          "usagePercent": 2.9412,
+          "record": {
+            "wins": 99,
+            "losses": 119,
+            "ties": 1,
+            "games": 219,
+            "winRate": 45.4128
+          }
+        }
+      ]
+    },
+    {
+      "name": "miracle seed",
+      "count": 1510,
+      "usagePercent": 23.4145,
+      "record": {
+        "wins": 4550,
+        "losses": 4559,
+        "ties": 3,
+        "games": 9112,
+        "winRate": 49.9506
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 1502,
+          "usagePercent": 99.4702,
+          "record": {
+            "wins": 4543,
+            "losses": 4530,
+            "ties": 3,
+            "games": 9076,
+            "winRate": 50.0716
+          }
+        }
+      ]
+    },
+    {
+      "name": "raichunite y",
+      "count": 1357,
+      "usagePercent": 21.042,
+      "record": {
+        "wins": 4283,
+        "losses": 4083,
+        "ties": 2,
+        "games": 8368,
+        "winRate": 51.1953
+      },
+      "topPokemon": [
+        {
+          "id": "raichu",
+          "name": "raichu",
+          "count": 1357,
+          "usagePercent": 100,
+          "record": {
+            "wins": 4283,
+            "losses": 4083,
+            "ties": 2,
+            "games": 8368,
+            "winRate": 51.1953
+          }
+        }
+      ]
+    },
+    {
+      "name": "charizardite y",
+      "count": 1288,
+      "usagePercent": 19.9721,
+      "record": {
+        "wins": 4123,
+        "losses": 3801,
+        "ties": 4,
+        "games": 7928,
+        "winRate": 52.0318
+      },
+      "topPokemon": [
+        {
+          "id": "charizard",
+          "name": "charizard",
+          "count": 1288,
+          "usagePercent": 100,
+          "record": {
+            "wins": 4123,
+            "losses": 3801,
+            "ties": 4,
+            "games": 7928,
+            "winRate": 52.0318
+          }
+        }
+      ]
+    },
+    {
+      "name": "chople berry",
+      "count": 1061,
+      "usagePercent": 16.4522,
+      "record": {
+        "wins": 3270,
+        "losses": 3125,
+        "ties": 5,
+        "games": 6400,
+        "winRate": 51.1337
+      },
+      "topPokemon": [
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 675,
+          "usagePercent": 63.6192,
+          "record": {
+            "wins": 2104,
+            "losses": 1983,
+            "ties": 4,
+            "games": 4091,
+            "winRate": 51.4803
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 302,
+          "usagePercent": 28.4637,
+          "record": {
+            "wins": 972,
+            "losses": 904,
+            "ties": 0,
+            "games": 1876,
+            "winRate": 51.8124
+          }
+        },
+        {
+          "id": "maushold",
+          "name": "maushold",
+          "count": 23,
+          "usagePercent": 2.1678,
+          "record": {
+            "wins": 56,
+            "losses": 61,
+            "ties": 1,
+            "games": 118,
+            "winRate": 47.8632
+          }
+        },
+        {
+          "id": "tyranitar",
+          "name": "tyranitar",
+          "count": 20,
+          "usagePercent": 1.885,
+          "record": {
+            "wins": 51,
+            "losses": 51,
+            "ties": 0,
+            "games": 102,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "scrafty",
+          "name": "scrafty",
+          "count": 14,
+          "usagePercent": 1.3195,
+          "record": {
+            "wins": 27,
+            "losses": 37,
+            "ties": 0,
+            "games": 64,
+            "winRate": 42.1875
+          }
+        }
+      ]
+    },
+    {
+      "name": "salamencite",
+      "count": 1024,
+      "usagePercent": 15.8784,
+      "record": {
+        "wins": 3330,
+        "losses": 3081,
+        "ties": 4,
+        "games": 6415,
+        "winRate": 51.942
+      },
+      "topPokemon": [
+        {
+          "id": "salamence",
+          "name": "salamence",
+          "count": 1023,
+          "usagePercent": 99.9023,
+          "record": {
+            "wins": 3329,
+            "losses": 3075,
+            "ties": 4,
+            "games": 6408,
+            "winRate": 51.9831
+          }
+        }
+      ]
+    },
+    {
+      "name": "staraptite",
+      "count": 981,
+      "usagePercent": 15.2117,
+      "record": {
+        "wins": 3052,
+        "losses": 2948,
+        "ties": 1,
+        "games": 6001,
+        "winRate": 50.8667
+      },
+      "topPokemon": [
+        {
+          "id": "staraptor",
+          "name": "staraptor",
+          "count": 981,
+          "usagePercent": 100,
+          "record": {
+            "wins": 3052,
+            "losses": 2948,
+            "ties": 1,
+            "games": 6001,
+            "winRate": 50.8667
+          }
+        }
+      ]
+    },
+    {
+      "name": "floettite",
+      "count": 979,
+      "usagePercent": 15.1806,
+      "record": {
+        "wins": 3179,
+        "losses": 2879,
+        "ties": 1,
+        "games": 6059,
+        "winRate": 52.4761
+      },
+      "topPokemon": [
+        {
+          "id": "floette-eternal",
+          "name": "eternal flower floette",
+          "count": 979,
+          "usagePercent": 100,
+          "record": {
+            "wins": 3179,
+            "losses": 2879,
+            "ties": 1,
+            "games": 6059,
+            "winRate": 52.4761
+          }
+        }
+      ]
+    },
+    {
+      "name": "rocky helmet",
+      "count": 851,
+      "usagePercent": 13.1958,
+      "record": {
+        "wins": 2496,
+        "losses": 2611,
+        "ties": 2,
+        "games": 5109,
+        "winRate": 48.8741
+      },
+      "topPokemon": [
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 273,
+          "usagePercent": 32.0799,
+          "record": {
+            "wins": 732,
+            "losses": 738,
+            "ties": 2,
+            "games": 1472,
+            "winRate": 49.7959
+          }
+        },
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 272,
+          "usagePercent": 31.9624,
+          "record": {
+            "wins": 870,
+            "losses": 824,
+            "ties": 0,
+            "games": 1694,
+            "winRate": 51.3577
+          }
+        },
+        {
+          "id": "indeedee-female",
+          "name": "indeedee ♀",
+          "count": 103,
+          "usagePercent": 12.1034,
+          "record": {
+            "wins": 447,
+            "losses": 422,
+            "ties": 0,
+            "games": 869,
+            "winRate": 51.4384
+          }
+        },
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 88,
+          "usagePercent": 10.3408,
+          "record": {
+            "wins": 191,
+            "losses": 290,
+            "ties": 0,
+            "games": 481,
+            "winRate": 39.7089
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 34,
+          "usagePercent": 3.9953,
+          "record": {
+            "wins": 80,
+            "losses": 96,
+            "ties": 0,
+            "games": 176,
+            "winRate": 45.4545
+          }
+        }
+      ]
+    },
+    {
+      "name": "fairy feather",
+      "count": 632,
+      "usagePercent": 9.8,
+      "record": {
+        "wins": 1860,
+        "losses": 1944,
+        "ties": 2,
+        "games": 3806,
+        "winRate": 48.8959
+      },
+      "topPokemon": [
+        {
+          "id": "sylveon",
+          "name": "sylveon",
+          "count": 574,
+          "usagePercent": 90.8228,
+          "record": {
+            "wins": 1695,
+            "losses": 1770,
+            "ties": 2,
+            "games": 3467,
+            "winRate": 48.9177
+          }
+        },
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 47,
+          "usagePercent": 7.4367,
+          "record": {
+            "wins": 118,
+            "losses": 138,
+            "ties": 0,
+            "games": 256,
+            "winRate": 46.0938
+          }
+        },
+        {
+          "id": "primarina",
+          "name": "primarina",
+          "count": 7,
+          "usagePercent": 1.1076,
+          "record": {
+            "wins": 39,
+            "losses": 20,
+            "ties": 0,
+            "games": 59,
+            "winRate": 66.1017
+          }
+        }
+      ]
+    },
+    {
+      "name": "grassy seed",
+      "count": 623,
+      "usagePercent": 9.6604,
+      "record": {
+        "wins": 1958,
+        "losses": 1848,
+        "ties": 3,
+        "games": 3809,
+        "winRate": 51.4451
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 236,
+          "usagePercent": 37.8812,
+          "record": {
+            "wins": 724,
+            "losses": 705,
+            "ties": 0,
+            "games": 1429,
+            "winRate": 50.6648
+          }
+        },
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 219,
+          "usagePercent": 35.1525,
+          "record": {
+            "wins": 729,
+            "losses": 632,
+            "ties": 2,
+            "games": 1363,
+            "winRate": 53.5636
+          }
+        },
+        {
+          "id": "ceruledge",
+          "name": "ceruledge",
+          "count": 26,
+          "usagePercent": 4.1734,
+          "record": {
+            "wins": 82,
+            "losses": 89,
+            "ties": 0,
+            "games": 171,
+            "winRate": 47.9532
+          }
+        },
+        {
+          "id": "primarina",
+          "name": "primarina",
+          "count": 25,
+          "usagePercent": 4.0128,
+          "record": {
+            "wins": 91,
+            "losses": 76,
+            "ties": 0,
+            "games": 167,
+            "winRate": 54.491
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 25,
+          "usagePercent": 4.0128,
+          "record": {
+            "wins": 70,
+            "losses": 65,
+            "ties": 0,
+            "games": 135,
+            "winRate": 51.8519
+          }
+        }
+      ]
+    },
+    {
+      "name": "tyranitarite",
+      "count": 578,
+      "usagePercent": 8.9626,
+      "record": {
+        "wins": 1712,
+        "losses": 1751,
+        "ties": 1,
+        "games": 3464,
+        "winRate": 49.4369
+      },
+      "topPokemon": [
+        {
+          "id": "tyranitar",
+          "name": "tyranitar",
+          "count": 578,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1712,
+            "losses": 1751,
+            "ties": 1,
+            "games": 3464,
+            "winRate": 49.4369
+          }
+        }
+      ]
+    },
+    {
+      "name": "psychic seed",
+      "count": 555,
+      "usagePercent": 8.606,
+      "record": {
+        "wins": 1549,
+        "losses": 1700,
+        "ties": 1,
+        "games": 3250,
+        "winRate": 47.6762
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 297,
+          "usagePercent": 53.5135,
+          "record": {
+            "wins": 886,
+            "losses": 882,
+            "ties": 1,
+            "games": 1769,
+            "winRate": 50.1131
+          }
+        },
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 93,
+          "usagePercent": 16.7568,
+          "record": {
+            "wins": 192,
+            "losses": 271,
+            "ties": 0,
+            "games": 463,
+            "winRate": 41.4687
+          }
+        },
+        {
+          "id": "indeedee-female",
+          "name": "indeedee ♀",
+          "count": 29,
+          "usagePercent": 5.2252,
+          "record": {
+            "wins": 117,
+            "losses": 127,
+            "ties": 0,
+            "games": 244,
+            "winRate": 47.9508
+          }
+        },
+        {
+          "id": "indeedee",
+          "name": "indeedee",
+          "count": 28,
+          "usagePercent": 5.045,
+          "record": {
+            "wins": 41,
+            "losses": 94,
+            "ties": 0,
+            "games": 135,
+            "winRate": 30.3704
+          }
+        },
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 22,
+          "usagePercent": 3.964,
+          "record": {
+            "wins": 59,
+            "losses": 77,
+            "ties": 0,
+            "games": 136,
+            "winRate": 43.3824
+          }
+        }
+      ]
+    },
+    {
+      "name": "froslassite",
+      "count": 521,
+      "usagePercent": 8.0788,
+      "record": {
+        "wins": 1766,
+        "losses": 1557,
+        "ties": 3,
+        "games": 3326,
+        "winRate": 53.1447
+      },
+      "topPokemon": [
+        {
+          "id": "froslass",
+          "name": "froslass",
+          "count": 521,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1766,
+            "losses": 1557,
+            "ties": 3,
+            "games": 3326,
+            "winRate": 53.1447
+          }
+        }
+      ]
+    },
+    {
+      "name": "garchompite z",
+      "count": 465,
+      "usagePercent": 7.2104,
+      "record": {
+        "wins": 1370,
+        "losses": 1432,
+        "ties": 1,
+        "games": 2803,
+        "winRate": 48.8936
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 465,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1370,
+            "losses": 1432,
+            "ties": 1,
+            "games": 2803,
+            "winRate": 48.8936
+          }
+        }
+      ]
+    },
+    {
+      "name": "golisopite",
+      "count": 449,
+      "usagePercent": 6.9623,
+      "record": {
+        "wins": 1254,
+        "losses": 1348,
+        "ties": 1,
+        "games": 2603,
+        "winRate": 48.1937
+      },
+      "topPokemon": [
+        {
+          "id": "golisopod",
+          "name": "golisopod",
+          "count": 449,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1254,
+            "losses": 1348,
+            "ties": 1,
+            "games": 2603,
+            "winRate": 48.1937
+          }
+        }
+      ]
+    },
+    {
+      "name": "colbur berry",
+      "count": 431,
+      "usagePercent": 6.6832,
+      "record": {
+        "wins": 1084,
+        "losses": 1282,
+        "ties": 0,
+        "games": 2366,
+        "winRate": 45.8157
+      },
+      "topPokemon": [
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 177,
+          "usagePercent": 40.9722,
+          "record": {
+            "wins": 517,
+            "losses": 529,
+            "ties": 0,
+            "games": 1046,
+            "winRate": 49.4264
+          }
+        },
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 93,
+          "usagePercent": 21.5278,
+          "record": {
+            "wins": 186,
+            "losses": 246,
+            "ties": 0,
+            "games": 432,
+            "winRate": 43.0556
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 71,
+          "usagePercent": 16.4352,
+          "record": {
+            "wins": 139,
+            "losses": 218,
+            "ties": 0,
+            "games": 357,
+            "winRate": 38.9356
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 36,
+          "usagePercent": 8.3333,
+          "record": {
+            "wins": 114,
+            "losses": 95,
+            "ties": 0,
+            "games": 209,
+            "winRate": 54.5455
+          }
+        },
+        {
+          "id": "indeedee-female",
+          "name": "indeedee ♀",
+          "count": 18,
+          "usagePercent": 4.1667,
+          "record": {
+            "wins": 42,
+            "losses": 85,
+            "ties": 0,
+            "games": 127,
+            "winRate": 33.0709
+          }
+        }
+      ]
+    },
+    {
+      "name": "light clay",
+      "count": 402,
+      "usagePercent": 6.2335,
+      "record": {
+        "wins": 1280,
+        "losses": 1235,
+        "ties": 1,
+        "games": 2516,
+        "winRate": 50.8946
+      },
+      "topPokemon": [
+        {
+          "id": "grimmsnarl",
+          "name": "grimmsnarl",
+          "count": 325,
+          "usagePercent": 80.8458,
+          "record": {
+            "wins": 1098,
+            "losses": 998,
+            "ties": 0,
+            "games": 2096,
+            "winRate": 52.3855
+          }
+        },
+        {
+          "id": "ninetales-alola",
+          "name": "alolan ninetales",
+          "count": 36,
+          "usagePercent": 8.9552,
+          "record": {
+            "wins": 72,
+            "losses": 112,
+            "ties": 1,
+            "games": 185,
+            "winRate": 39.1304
+          }
+        },
+        {
+          "id": "sableye",
+          "name": "sableye",
+          "count": 33,
+          "usagePercent": 8.209,
+          "record": {
+            "wins": 96,
+            "losses": 96,
+            "ties": 0,
+            "games": 192,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "klefki",
+          "name": "klefki",
+          "count": 5,
+          "usagePercent": 1.2438,
+          "record": {
+            "wins": 8,
+            "losses": 16,
+            "ties": 0,
+            "games": 24,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "mystic water",
+      "count": 392,
+      "usagePercent": 6.0785,
+      "record": {
+        "wins": 1289,
+        "losses": 1196,
+        "ties": 1,
+        "games": 2486,
+        "winRate": 51.8712
+      },
+      "topPokemon": [
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 260,
+          "usagePercent": 66.3265,
+          "record": {
+            "wins": 905,
+            "losses": 790,
+            "ties": 1,
+            "games": 1696,
+            "winRate": 53.3923
+          }
+        },
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 70,
+          "usagePercent": 17.8571,
+          "record": {
+            "wins": 246,
+            "losses": 224,
+            "ties": 0,
+            "games": 470,
+            "winRate": 52.3404
+          }
+        },
+        {
+          "id": "primarina",
+          "name": "primarina",
+          "count": 24,
+          "usagePercent": 6.1224,
+          "record": {
+            "wins": 59,
+            "losses": 76,
+            "ties": 0,
+            "games": 135,
+            "winRate": 43.7037
+          }
+        },
+        {
+          "id": "araquanid",
+          "name": "araquanid",
+          "count": 12,
+          "usagePercent": 3.0612,
+          "record": {
+            "wins": 28,
+            "losses": 30,
+            "ties": 0,
+            "games": 58,
+            "winRate": 48.2759
+          }
+        },
+        {
+          "id": "palafin",
+          "name": "palafin",
+          "count": 9,
+          "usagePercent": 2.2959,
+          "record": {
+            "wins": 17,
+            "losses": 24,
+            "ties": 0,
+            "games": 41,
+            "winRate": 41.4634
+          }
+        }
+      ]
+    },
+    {
+      "name": "occa berry",
+      "count": 391,
+      "usagePercent": 6.063,
+      "record": {
+        "wins": 1168,
+        "losses": 1136,
+        "ties": 0,
+        "games": 2304,
+        "winRate": 50.6944
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 159,
+          "usagePercent": 40.665,
+          "record": {
+            "wins": 488,
+            "losses": 454,
+            "ties": 0,
+            "games": 942,
+            "winRate": 51.8047
+          }
+        },
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 77,
+          "usagePercent": 19.6931,
+          "record": {
+            "wins": 261,
+            "losses": 208,
+            "ties": 0,
+            "games": 469,
+            "winRate": 55.6503
+          }
+        },
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 77,
+          "usagePercent": 19.6931,
+          "record": {
+            "wins": 206,
+            "losses": 243,
+            "ties": 0,
+            "games": 449,
+            "winRate": 45.8797
+          }
+        },
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 61,
+          "usagePercent": 15.601,
+          "record": {
+            "wins": 170,
+            "losses": 187,
+            "ties": 0,
+            "games": 357,
+            "winRate": 47.619
+          }
+        },
+        {
+          "id": "corviknight",
+          "name": "corviknight",
+          "count": 6,
+          "usagePercent": 1.5345,
+          "record": {
+            "wins": 21,
+            "losses": 20,
+            "ties": 0,
+            "games": 41,
+            "winRate": 51.2195
+          }
+        }
+      ]
+    },
+    {
+      "name": "delphoxite",
+      "count": 372,
+      "usagePercent": 5.7683,
+      "record": {
+        "wins": 1136,
+        "losses": 1070,
+        "ties": 0,
+        "games": 2206,
+        "winRate": 51.4959
+      },
+      "topPokemon": [
+        {
+          "id": "delphox",
+          "name": "delphox",
+          "count": 372,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1136,
+            "losses": 1070,
+            "ties": 0,
+            "games": 2206,
+            "winRate": 51.4959
+          }
+        }
+      ]
+    },
+    {
+      "name": "gengarite",
+      "count": 347,
+      "usagePercent": 5.3807,
+      "record": {
+        "wins": 1013,
+        "losses": 1005,
+        "ties": 1,
+        "games": 2019,
+        "winRate": 50.1982
+      },
+      "topPokemon": [
+        {
+          "id": "gengar",
+          "name": "gengar",
+          "count": 347,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1013,
+            "losses": 1005,
+            "ties": 1,
+            "games": 2019,
+            "winRate": 50.1982
+          }
+        }
+      ]
+    },
+    {
+      "name": "cameruptite",
+      "count": 342,
+      "usagePercent": 5.3031,
+      "record": {
+        "wins": 1036,
+        "losses": 961,
+        "ties": 0,
+        "games": 1997,
+        "winRate": 51.8778
+      },
+      "topPokemon": [
+        {
+          "id": "camerupt",
+          "name": "camerupt",
+          "count": 342,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1036,
+            "losses": 961,
+            "ties": 0,
+            "games": 1997,
+            "winRate": 51.8778
+          }
+        }
+      ]
+    },
+    {
+      "name": "gardevoirite",
+      "count": 314,
+      "usagePercent": 4.869,
+      "record": {
+        "wins": 915,
+        "losses": 961,
+        "ties": 1,
+        "games": 1877,
+        "winRate": 48.774
+      },
+      "topPokemon": [
+        {
+          "id": "gardevoir",
+          "name": "gardevoir",
+          "count": 314,
+          "usagePercent": 100,
+          "record": {
+            "wins": 915,
+            "losses": 961,
+            "ties": 1,
+            "games": 1877,
+            "winRate": 48.774
+          }
+        }
+      ]
+    },
+    {
+      "name": "raichunite x",
+      "count": 310,
+      "usagePercent": 4.8069,
+      "record": {
+        "wins": 893,
+        "losses": 946,
+        "ties": 3,
+        "games": 1842,
+        "winRate": 48.559
+      },
+      "topPokemon": [
+        {
+          "id": "raichu",
+          "name": "raichu",
+          "count": 310,
+          "usagePercent": 100,
+          "record": {
+            "wins": 893,
+            "losses": 946,
+            "ties": 3,
+            "games": 1842,
+            "winRate": 48.559
+          }
+        }
+      ]
+    },
+    {
+      "name": "charcoal",
+      "count": 291,
+      "usagePercent": 4.5123,
+      "record": {
+        "wins": 818,
+        "losses": 861,
+        "ties": 1,
+        "games": 1680,
+        "winRate": 48.7195
+      },
+      "topPokemon": [
+        {
+          "id": "torkoal",
+          "name": "torkoal",
+          "count": 204,
+          "usagePercent": 70.1031,
+          "record": {
+            "wins": 508,
+            "losses": 606,
+            "ties": 1,
+            "games": 1115,
+            "winRate": 45.6014
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 77,
+          "usagePercent": 26.4605,
+          "record": {
+            "wins": 290,
+            "losses": 226,
+            "ties": 0,
+            "games": 516,
+            "winRate": 56.2016
+          }
+        },
+        {
+          "id": "typhlosion",
+          "name": "typhlosion",
+          "count": 3,
+          "usagePercent": 1.0309,
+          "record": {
+            "wins": 6,
+            "losses": 8,
+            "ties": 0,
+            "games": 14,
+            "winRate": 42.8571
+          }
+        }
+      ]
+    },
+    {
+      "name": "dragoninite",
+      "count": 262,
+      "usagePercent": 4.0626,
+      "record": {
+        "wins": 918,
+        "losses": 796,
+        "ties": 0,
+        "games": 1714,
+        "winRate": 53.5589
+      },
+      "topPokemon": [
+        {
+          "id": "dragonite",
+          "name": "dragonite",
+          "count": 262,
+          "usagePercent": 100,
+          "record": {
+            "wins": 918,
+            "losses": 796,
+            "ties": 0,
+            "games": 1714,
+            "winRate": 53.5589
+          }
+        }
+      ]
+    },
+    {
+      "name": "swampertite",
+      "count": 250,
+      "usagePercent": 3.8766,
+      "record": {
+        "wins": 766,
+        "losses": 753,
+        "ties": 0,
+        "games": 1519,
+        "winRate": 50.4279
+      },
+      "topPokemon": [
+        {
+          "id": "swampert",
+          "name": "swampert",
+          "count": 250,
+          "usagePercent": 100,
+          "record": {
+            "wins": 766,
+            "losses": 753,
+            "ties": 0,
+            "games": 1519,
+            "winRate": 50.4279
+          }
+        }
+      ]
+    },
+    {
+      "name": "electric seed",
+      "count": 247,
+      "usagePercent": 3.8301,
+      "record": {
+        "wins": 702,
+        "losses": 764,
+        "ties": 2,
+        "games": 1468,
+        "winRate": 47.8854
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 213,
+          "usagePercent": 86.2348,
+          "record": {
+            "wins": 608,
+            "losses": 649,
+            "ties": 1,
+            "games": 1258,
+            "winRate": 48.3691
+          }
+        },
+        {
+          "id": "espathra",
+          "name": "espathra",
+          "count": 16,
+          "usagePercent": 6.4777,
+          "record": {
+            "wins": 56,
+            "losses": 60,
+            "ties": 0,
+            "games": 116,
+            "winRate": 48.2759
+          }
+        },
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 6,
+          "usagePercent": 2.4291,
+          "record": {
+            "wins": 12,
+            "losses": 22,
+            "ties": 1,
+            "games": 35,
+            "winRate": 35.2941
+          }
+        },
+        {
+          "id": "hawlucha",
+          "name": "hawlucha",
+          "count": 5,
+          "usagePercent": 2.0243,
+          "record": {
+            "wins": 15,
+            "losses": 12,
+            "ties": 0,
+            "games": 27,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 4,
+          "usagePercent": 1.6194,
+          "record": {
+            "wins": 5,
+            "losses": 13,
+            "ties": 0,
+            "games": 18,
+            "winRate": 27.7778
+          }
+        }
+      ]
+    },
+    {
+      "name": "damp rock",
+      "count": 240,
+      "usagePercent": 3.7215,
+      "record": {
+        "wins": 709,
+        "losses": 715,
+        "ties": 0,
+        "games": 1424,
+        "winRate": 49.7893
+      },
+      "topPokemon": [
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 233,
+          "usagePercent": 97.0833,
+          "record": {
+            "wins": 687,
+            "losses": 695,
+            "ties": 0,
+            "games": 1382,
+            "winRate": 49.7106
+          }
+        },
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 5,
+          "usagePercent": 2.0833,
+          "record": {
+            "wins": 15,
+            "losses": 15,
+            "ties": 0,
+            "games": 30,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "black glasses",
+      "count": 230,
+      "usagePercent": 3.5664,
+      "record": {
+        "wins": 730,
+        "losses": 681,
+        "ties": 0,
+        "games": 1411,
+        "winRate": 51.7364
+      },
+      "topPokemon": [
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 226,
+          "usagePercent": 98.2609,
+          "record": {
+            "wins": 715,
+            "losses": 670,
+            "ties": 0,
+            "games": 1385,
+            "winRate": 51.6245
+          }
+        }
+      ]
+    },
+    {
+      "name": "glimmoranite",
+      "count": 191,
+      "usagePercent": 2.9617,
+      "record": {
+        "wins": 560,
+        "losses": 536,
+        "ties": 0,
+        "games": 1096,
+        "winRate": 51.0949
+      },
+      "topPokemon": [
+        {
+          "id": "glimmora",
+          "name": "glimmora",
+          "count": 191,
+          "usagePercent": 100,
+          "record": {
+            "wins": 560,
+            "losses": 536,
+            "ties": 0,
+            "games": 1096,
+            "winRate": 51.0949
+          }
+        }
+      ]
+    },
+    {
+      "name": "metagrossite",
+      "count": 152,
+      "usagePercent": 2.357,
+      "record": {
+        "wins": 426,
+        "losses": 448,
+        "ties": 0,
+        "games": 874,
+        "winRate": 48.7414
+      },
+      "topPokemon": [
+        {
+          "id": "metagross",
+          "name": "metagross",
+          "count": 152,
+          "usagePercent": 100,
+          "record": {
+            "wins": 426,
+            "losses": 448,
+            "ties": 0,
+            "games": 874,
+            "winRate": 48.7414
+          }
+        }
+      ]
+    },
+    {
+      "name": "eject button",
+      "count": 120,
+      "usagePercent": 1.8608,
+      "record": {
+        "wins": 314,
+        "losses": 322,
+        "ties": 3,
+        "games": 639,
+        "winRate": 49.3711
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 89,
+          "usagePercent": 74.1667,
+          "record": {
+            "wins": 224,
+            "losses": 240,
+            "ties": 2,
+            "games": 466,
+            "winRate": 48.2759
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 13,
+          "usagePercent": 10.8333,
+          "record": {
+            "wins": 36,
+            "losses": 33,
+            "ties": 0,
+            "games": 69,
+            "winRate": 52.1739
+          }
+        },
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 5,
+          "usagePercent": 4.1667,
+          "record": {
+            "wins": 15,
+            "losses": 12,
+            "ties": 0,
+            "games": 27,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 4,
+          "usagePercent": 3.3333,
+          "record": {
+            "wins": 11,
+            "losses": 10,
+            "ties": 1,
+            "games": 22,
+            "winRate": 52.381
+          }
+        },
+        {
+          "id": "persian-alola",
+          "name": "alolan persian",
+          "count": 2,
+          "usagePercent": 1.6667,
+          "record": {
+            "wins": 5,
+            "losses": 5,
+            "ties": 0,
+            "games": 10,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "aerodactylite",
+      "count": 114,
+      "usagePercent": 1.7677,
+      "record": {
+        "wins": 357,
+        "losses": 317,
+        "ties": 1,
+        "games": 675,
+        "winRate": 52.9674
+      },
+      "topPokemon": [
+        {
+          "id": "aerodactyl",
+          "name": "aerodactyl",
+          "count": 114,
+          "usagePercent": 100,
+          "record": {
+            "wins": 357,
+            "losses": 317,
+            "ties": 1,
+            "games": 675,
+            "winRate": 52.9674
+          }
+        }
+      ]
+    },
+    {
+      "name": "blastoisinite",
+      "count": 111,
+      "usagePercent": 1.7212,
+      "record": {
+        "wins": 296,
+        "losses": 366,
+        "ties": 1,
+        "games": 663,
+        "winRate": 44.713
+      },
+      "topPokemon": [
+        {
+          "id": "blastoise",
+          "name": "blastoise",
+          "count": 111,
+          "usagePercent": 100,
+          "record": {
+            "wins": 296,
+            "losses": 366,
+            "ties": 1,
+            "games": 663,
+            "winRate": 44.713
+          }
+        }
+      ]
+    },
+    {
+      "name": "baxcalibrite",
+      "count": 97,
+      "usagePercent": 1.5041,
+      "record": {
+        "wins": 234,
+        "losses": 286,
+        "ties": 0,
+        "games": 520,
+        "winRate": 45
+      },
+      "topPokemon": [
+        {
+          "id": "baxcalibur",
+          "name": "baxcalibur",
+          "count": 97,
+          "usagePercent": 100,
+          "record": {
+            "wins": 234,
+            "losses": 286,
+            "ties": 0,
+            "games": 520,
+            "winRate": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "blazikenite",
+      "count": 96,
+      "usagePercent": 1.4886,
+      "record": {
+        "wins": 283,
+        "losses": 267,
+        "ties": 1,
+        "games": 551,
+        "winRate": 51.4545
+      },
+      "topPokemon": [
+        {
+          "id": "blaziken",
+          "name": "blaziken",
+          "count": 96,
+          "usagePercent": 100,
+          "record": {
+            "wins": 283,
+            "losses": 267,
+            "ties": 1,
+            "games": 551,
+            "winRate": 51.4545
+          }
+        }
+      ]
+    },
+    {
+      "name": "expert belt",
+      "count": 96,
+      "usagePercent": 1.4886,
+      "record": {
+        "wins": 240,
+        "losses": 276,
+        "ties": 0,
+        "games": 516,
+        "winRate": 46.5116
+      },
+      "topPokemon": [
+        {
+          "id": "drampa",
+          "name": "drampa",
+          "count": 25,
+          "usagePercent": 26.0417,
+          "record": {
+            "wins": 75,
+            "losses": 70,
+            "ties": 0,
+            "games": 145,
+            "winRate": 51.7241
+          }
+        },
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 16,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 48,
+            "losses": 36,
+            "ties": 0,
+            "games": 84,
+            "winRate": 57.1429
+          }
+        },
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 7,
+          "usagePercent": 7.2917,
+          "record": {
+            "wins": 20,
+            "losses": 17,
+            "ties": 0,
+            "games": 37,
+            "winRate": 54.0541
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 7,
+          "usagePercent": 7.2917,
+          "record": {
+            "wins": 7,
+            "losses": 29,
+            "ties": 0,
+            "games": 36,
+            "winRate": 19.4444
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 5,
+          "usagePercent": 5.2083,
+          "record": {
+            "wins": 13,
+            "losses": 12,
+            "ties": 0,
+            "games": 25,
+            "winRate": 52
+          }
+        }
+      ]
+    },
+    {
+      "name": "venusaurite",
+      "count": 90,
+      "usagePercent": 1.3956,
+      "record": {
+        "wins": 322,
+        "losses": 251,
+        "ties": 0,
+        "games": 573,
+        "winRate": 56.1955
+      },
+      "topPokemon": [
+        {
+          "id": "venusaur",
+          "name": "venusaur",
+          "count": 90,
+          "usagePercent": 100,
+          "record": {
+            "wins": 322,
+            "losses": 251,
+            "ties": 0,
+            "games": 573,
+            "winRate": 56.1955
+          }
+        }
+      ]
+    },
+    {
+      "name": "absolite z",
+      "count": 84,
+      "usagePercent": 1.3025,
+      "record": {
+        "wins": 216,
+        "losses": 238,
+        "ties": 0,
+        "games": 454,
+        "winRate": 47.5771
+      },
+      "topPokemon": [
+        {
+          "id": "absol",
+          "name": "absol",
+          "count": 84,
+          "usagePercent": 100,
+          "record": {
+            "wins": 216,
+            "losses": 238,
+            "ties": 0,
+            "games": 454,
+            "winRate": 47.5771
+          }
+        }
+      ]
+    },
+    {
+      "name": "scovillainite",
+      "count": 84,
+      "usagePercent": 1.3025,
+      "record": {
+        "wins": 252,
+        "losses": 228,
+        "ties": 1,
+        "games": 481,
+        "winRate": 52.5
+      },
+      "topPokemon": [
+        {
+          "id": "scovillain",
+          "name": "scovillain",
+          "count": 84,
+          "usagePercent": 100,
+          "record": {
+            "wins": 252,
+            "losses": 228,
+            "ties": 1,
+            "games": 481,
+            "winRate": 52.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "lucarionite z",
+      "count": 70,
+      "usagePercent": 1.0854,
+      "record": {
+        "wins": 167,
+        "losses": 214,
+        "ties": 0,
+        "games": 381,
+        "winRate": 43.832
+      },
+      "topPokemon": [
+        {
+          "id": "lucario",
+          "name": "lucario",
+          "count": 70,
+          "usagePercent": 100,
+          "record": {
+            "wins": 167,
+            "losses": 214,
+            "ties": 0,
+            "games": 381,
+            "winRate": 43.832
+          }
+        }
+      ]
+    },
+    {
+      "name": "garchompite",
+      "count": 68,
+      "usagePercent": 1.0544,
+      "record": {
+        "wins": 183,
+        "losses": 188,
+        "ties": 0,
+        "games": 371,
+        "winRate": 49.3261
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 68,
+          "usagePercent": 100,
+          "record": {
+            "wins": 183,
+            "losses": 188,
+            "ties": 0,
+            "games": 371,
+            "winRate": 49.3261
+          }
+        }
+      ]
+    },
+    {
+      "name": "wide lens",
+      "count": 68,
+      "usagePercent": 1.0544,
+      "record": {
+        "wins": 156,
+        "losses": 192,
+        "ties": 0,
+        "games": 348,
+        "winRate": 44.8276
+      },
+      "topPokemon": [
+        {
+          "id": "tsareena",
+          "name": "tsareena",
+          "count": 21,
+          "usagePercent": 30.8824,
+          "record": {
+            "wins": 55,
+            "losses": 63,
+            "ties": 0,
+            "games": 118,
+            "winRate": 46.6102
+          }
+        },
+        {
+          "id": "maushold",
+          "name": "maushold",
+          "count": 16,
+          "usagePercent": 23.5294,
+          "record": {
+            "wins": 26,
+            "losses": 39,
+            "ties": 0,
+            "games": 65,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "venusaur",
+          "name": "venusaur",
+          "count": 14,
+          "usagePercent": 20.5882,
+          "record": {
+            "wins": 51,
+            "losses": 34,
+            "ties": 0,
+            "games": 85,
+            "winRate": 60
+          }
+        },
+        {
+          "id": "weavile",
+          "name": "weavile",
+          "count": 7,
+          "usagePercent": 10.2941,
+          "record": {
+            "wins": 8,
+            "losses": 19,
+            "ties": 0,
+            "games": 27,
+            "winRate": 29.6296
+          }
+        },
+        {
+          "id": "mamoswine",
+          "name": "mamoswine",
+          "count": 2,
+          "usagePercent": 2.9412,
+          "record": {
+            "wins": 4,
+            "losses": 6,
+            "ties": 0,
+            "games": 10,
+            "winRate": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "mawilite",
+      "count": 64,
+      "usagePercent": 0.9924,
+      "record": {
+        "wins": 162,
+        "losses": 183,
+        "ties": 1,
+        "games": 346,
+        "winRate": 46.9565
+      },
+      "topPokemon": [
+        {
+          "id": "mawile",
+          "name": "mawile",
+          "count": 64,
+          "usagePercent": 100,
+          "record": {
+            "wins": 162,
+            "losses": 183,
+            "ties": 1,
+            "games": 346,
+            "winRate": 46.9565
+          }
+        }
+      ]
+    },
+    {
+      "name": "kasib berry",
+      "count": 62,
+      "usagePercent": 0.9614,
+      "record": {
+        "wins": 212,
+        "losses": 172,
+        "ties": 1,
+        "games": 385,
+        "winRate": 55.2083
+      },
+      "topPokemon": [
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 41,
+          "usagePercent": 66.129,
+          "record": {
+            "wins": 147,
+            "losses": 108,
+            "ties": 0,
+            "games": 255,
+            "winRate": 57.6471
+          }
+        },
+        {
+          "id": "basculegion-f",
+          "name": "basculegion ♀",
+          "count": 6,
+          "usagePercent": 9.6774,
+          "record": {
+            "wins": 19,
+            "losses": 19,
+            "ties": 1,
+            "games": 39,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "annihilape",
+          "name": "annihilape",
+          "count": 3,
+          "usagePercent": 4.8387,
+          "record": {
+            "wins": 14,
+            "losses": 8,
+            "ties": 0,
+            "games": 22,
+            "winRate": 63.6364
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 3,
+          "usagePercent": 4.8387,
+          "record": {
+            "wins": 10,
+            "losses": 11,
+            "ties": 0,
+            "games": 21,
+            "winRate": 47.619
+          }
+        },
+        {
+          "id": "aegislash",
+          "name": "aegislash",
+          "count": 3,
+          "usagePercent": 4.8387,
+          "record": {
+            "wins": 6,
+            "losses": 8,
+            "ties": 0,
+            "games": 14,
+            "winRate": 42.8571
+          }
+        }
+      ]
+    },
+    {
+      "name": "passho berry",
+      "count": 60,
+      "usagePercent": 0.9304,
+      "record": {
+        "wins": 150,
+        "losses": 179,
+        "ties": 0,
+        "games": 329,
+        "winRate": 45.5927
+      },
+      "topPokemon": [
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 53,
+          "usagePercent": 88.3333,
+          "record": {
+            "wins": 130,
+            "losses": 158,
+            "ties": 0,
+            "games": 288,
+            "winRate": 45.1389
+          }
+        },
+        {
+          "id": "arcanine-hisui",
+          "name": "hisuian arcanine",
+          "count": 2,
+          "usagePercent": 3.3333,
+          "record": {
+            "wins": 7,
+            "losses": 5,
+            "ties": 0,
+            "games": 12,
+            "winRate": 58.3333
+          }
+        },
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 2,
+          "usagePercent": 3.3333,
+          "record": {
+            "wins": 9,
+            "losses": 7,
+            "ties": 0,
+            "games": 16,
+            "winRate": 56.25
+          }
+        },
+        {
+          "id": "tyranitar",
+          "name": "tyranitar",
+          "count": 2,
+          "usagePercent": 3.3333,
+          "record": {
+            "wins": 2,
+            "losses": 7,
+            "ties": 0,
+            "games": 9,
+            "winRate": 22.2222
+          }
+        },
+        {
+          "id": "arcanine",
+          "name": "arcanine",
+          "count": 1,
+          "usagePercent": 1.6667,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "charti berry",
+      "count": 59,
+      "usagePercent": 0.9149,
+      "record": {
+        "wins": 188,
+        "losses": 180,
+        "ties": 0,
+        "games": 368,
+        "winRate": 51.087
+      },
+      "topPokemon": [
+        {
+          "id": "volcarona",
+          "name": "volcarona",
+          "count": 56,
+          "usagePercent": 94.9153,
+          "record": {
+            "wins": 183,
+            "losses": 169,
+            "ties": 0,
+            "games": 352,
+            "winRate": 51.9886
+          }
+        },
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 1,
+          "usagePercent": 1.6949,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 1,
+          "usagePercent": 1.6949,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "talonflame",
+          "name": "talonflame",
+          "count": 1,
+          "usagePercent": 1.6949,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "mental herb",
+      "count": 59,
+      "usagePercent": 0.9149,
+      "record": {
+        "wins": 106,
+        "losses": 168,
+        "ties": 0,
+        "games": 274,
+        "winRate": 38.6861
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 12,
+          "usagePercent": 20.339,
+          "record": {
+            "wins": 30,
+            "losses": 36,
+            "ties": 0,
+            "games": 66,
+            "winRate": 45.4545
+          }
+        },
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 10,
+          "usagePercent": 16.9492,
+          "record": {
+            "wins": 14,
+            "losses": 28,
+            "ties": 0,
+            "games": 42,
+            "winRate": 33.3333
+          }
+        },
+        {
+          "id": "mimikyu",
+          "name": "mimikyu",
+          "count": 8,
+          "usagePercent": 13.5593,
+          "record": {
+            "wins": 13,
+            "losses": 21,
+            "ties": 0,
+            "games": 34,
+            "winRate": 38.2353
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 7,
+          "usagePercent": 11.8644,
+          "record": {
+            "wins": 13,
+            "losses": 21,
+            "ties": 0,
+            "games": 34,
+            "winRate": 38.2353
+          }
+        },
+        {
+          "id": "oranguru",
+          "name": "oranguru",
+          "count": 3,
+          "usagePercent": 5.0847,
+          "record": {
+            "wins": 4,
+            "losses": 10,
+            "ties": 0,
+            "games": 14,
+            "winRate": 28.5714
+          }
+        }
+      ]
+    },
+    {
+      "name": "sceptilite",
+      "count": 55,
+      "usagePercent": 0.8528,
+      "record": {
+        "wins": 108,
+        "losses": 186,
+        "ties": 0,
+        "games": 294,
+        "winRate": 36.7347
+      },
+      "topPokemon": [
+        {
+          "id": "sceptile",
+          "name": "sceptile",
+          "count": 55,
+          "usagePercent": 100,
+          "record": {
+            "wins": 108,
+            "losses": 186,
+            "ties": 0,
+            "games": 294,
+            "winRate": 36.7347
+          }
+        }
+      ]
+    },
+    {
+      "name": "rindo berry",
+      "count": 54,
+      "usagePercent": 0.8373,
+      "record": {
+        "wins": 179,
+        "losses": 154,
+        "ties": 0,
+        "games": 333,
+        "winRate": 53.7538
+      },
+      "topPokemon": [
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 42,
+          "usagePercent": 77.7778,
+          "record": {
+            "wins": 134,
+            "losses": 127,
+            "ties": 0,
+            "games": 261,
+            "winRate": 51.341
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 7,
+          "usagePercent": 12.963,
+          "record": {
+            "wins": 22,
+            "losses": 15,
+            "ties": 0,
+            "games": 37,
+            "winRate": 59.4595
+          }
+        },
+        {
+          "id": "mudsdale",
+          "name": "mudsdale",
+          "count": 3,
+          "usagePercent": 5.5556,
+          "record": {
+            "wins": 11,
+            "losses": 9,
+            "ties": 0,
+            "games": 20,
+            "winRate": 55
+          }
+        },
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 1,
+          "usagePercent": 1.8519,
+          "record": {
+            "wins": 7,
+            "losses": 1,
+            "ties": 0,
+            "games": 8,
+            "winRate": 87.5
+          }
+        },
+        {
+          "id": "swampert",
+          "name": "swampert",
+          "count": 1,
+          "usagePercent": 1.8519,
+          "record": {
+            "wins": 5,
+            "losses": 2,
+            "ties": 0,
+            "games": 7,
+            "winRate": 71.4286
+          }
+        }
+      ]
+    },
+    {
+      "name": "pyroarite",
+      "count": 50,
+      "usagePercent": 0.7753,
+      "record": {
+        "wins": 128,
+        "losses": 147,
+        "ties": 0,
+        "games": 275,
+        "winRate": 46.5455
+      },
+      "topPokemon": [
+        {
+          "id": "pyroar",
+          "name": "pyroar",
+          "count": 50,
+          "usagePercent": 100,
+          "record": {
+            "wins": 128,
+            "losses": 147,
+            "ties": 0,
+            "games": 275,
+            "winRate": 46.5455
+          }
+        }
+      ]
+    },
+    {
+      "name": "meganiumite",
+      "count": 49,
+      "usagePercent": 0.7598,
+      "record": {
+        "wins": 109,
+        "losses": 137,
+        "ties": 0,
+        "games": 246,
+        "winRate": 44.3089
+      },
+      "topPokemon": [
+        {
+          "id": "meganium",
+          "name": "meganium",
+          "count": 49,
+          "usagePercent": 100,
+          "record": {
+            "wins": 109,
+            "losses": 137,
+            "ties": 0,
+            "games": 246,
+            "winRate": 44.3089
+          }
+        }
+      ]
+    },
+    {
+      "name": "bright powder",
+      "count": 46,
+      "usagePercent": 0.7133,
+      "record": {
+        "wins": 116,
+        "losses": 126,
+        "ties": 0,
+        "games": 242,
+        "winRate": 47.9339
+      },
+      "topPokemon": [
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 11,
+          "usagePercent": 23.913,
+          "record": {
+            "wins": 48,
+            "losses": 26,
+            "ties": 0,
+            "games": 74,
+            "winRate": 64.8649
+          }
+        },
+        {
+          "id": "glaceon",
+          "name": "glaceon",
+          "count": 5,
+          "usagePercent": 10.8696,
+          "record": {
+            "wins": 15,
+            "losses": 14,
+            "ties": 0,
+            "games": 29,
+            "winRate": 51.7241
+          }
+        },
+        {
+          "id": "mimikyu",
+          "name": "mimikyu",
+          "count": 4,
+          "usagePercent": 8.6957,
+          "record": {
+            "wins": 6,
+            "losses": 11,
+            "ties": 0,
+            "games": 17,
+            "winRate": 35.2941
+          }
+        },
+        {
+          "id": "ninetales-alola",
+          "name": "alolan ninetales",
+          "count": 3,
+          "usagePercent": 6.5217,
+          "record": {
+            "wins": 8,
+            "losses": 8,
+            "ties": 0,
+            "games": 16,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "sandaconda",
+          "name": "sandaconda",
+          "count": 3,
+          "usagePercent": 6.5217,
+          "record": {
+            "wins": 4,
+            "losses": 7,
+            "ties": 0,
+            "games": 11,
+            "winRate": 36.3636
+          }
+        }
+      ]
+    },
+    {
+      "name": "coba berry",
+      "count": 45,
+      "usagePercent": 0.6978,
+      "record": {
+        "wins": 156,
+        "losses": 124,
+        "ties": 0,
+        "games": 280,
+        "winRate": 55.7143
+      },
+      "topPokemon": [
+        {
+          "id": "sinistcha",
+          "name": "sinistcha",
+          "count": 38,
+          "usagePercent": 84.4444,
+          "record": {
+            "wins": 133,
+            "losses": 107,
+            "ties": 0,
+            "games": 240,
+            "winRate": 55.4167
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 3,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 8,
+            "losses": 6,
+            "ties": 0,
+            "games": 14,
+            "winRate": 57.1429
+          }
+        },
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 3,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 10,
+            "losses": 8,
+            "ties": 0,
+            "games": 18,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "conkeldurr",
+          "name": "conkeldurr",
+          "count": 1,
+          "usagePercent": 2.2222,
+          "record": {
+            "wins": 5,
+            "losses": 3,
+            "ties": 0,
+            "games": 8,
+            "winRate": 62.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "charizardite x",
+      "count": 40,
+      "usagePercent": 0.6203,
+      "record": {
+        "wins": 64,
+        "losses": 116,
+        "ties": 0,
+        "games": 180,
+        "winRate": 35.5556
+      },
+      "topPokemon": [
+        {
+          "id": "charizard",
+          "name": "charizard",
+          "count": 40,
+          "usagePercent": 100,
+          "record": {
+            "wins": 64,
+            "losses": 116,
+            "ties": 0,
+            "games": 180,
+            "winRate": 35.5556
+          }
+        }
+      ]
+    },
+    {
+      "name": "scope lens",
+      "count": 39,
+      "usagePercent": 0.6047,
+      "record": {
+        "wins": 58,
+        "losses": 117,
+        "ties": 0,
+        "games": 175,
+        "winRate": 33.1429
+      },
+      "topPokemon": [
+        {
+          "id": "inteleon",
+          "name": "inteleon",
+          "count": 25,
+          "usagePercent": 64.1026,
+          "record": {
+            "wins": 30,
+            "losses": 79,
+            "ties": 0,
+            "games": 109,
+            "winRate": 27.5229
+          }
+        },
+        {
+          "id": "decidueye-hisui",
+          "name": "hisuian decidueye",
+          "count": 8,
+          "usagePercent": 20.5128,
+          "record": {
+            "wins": 19,
+            "losses": 21,
+            "ties": 0,
+            "games": 40,
+            "winRate": 47.5
+          }
+        },
+        {
+          "id": "samurott-hisui",
+          "name": "hisuian samurott",
+          "count": 3,
+          "usagePercent": 7.6923,
+          "record": {
+            "wins": 4,
+            "losses": 6,
+            "ties": 0,
+            "games": 10,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "gallade",
+          "name": "gallade",
+          "count": 2,
+          "usagePercent": 5.1282,
+          "record": {
+            "wins": 2,
+            "losses": 8,
+            "ties": 0,
+            "games": 10,
+            "winRate": 20
+          }
+        },
+        {
+          "id": "machamp",
+          "name": "machamp",
+          "count": 1,
+          "usagePercent": 2.5641,
+          "record": {
+            "wins": 3,
+            "losses": 3,
+            "ties": 0,
+            "games": 6,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "roseli berry",
+      "count": 38,
+      "usagePercent": 0.5892,
+      "record": {
+        "wins": 86,
+        "losses": 112,
+        "ties": 0,
+        "games": 198,
+        "winRate": 43.4343
+      },
+      "topPokemon": [
+        {
+          "id": "sableye",
+          "name": "sableye",
+          "count": 18,
+          "usagePercent": 47.3684,
+          "record": {
+            "wins": 34,
+            "losses": 57,
+            "ties": 0,
+            "games": 91,
+            "winRate": 37.3626
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 9,
+          "usagePercent": 23.6842,
+          "record": {
+            "wins": 29,
+            "losses": 25,
+            "ties": 0,
+            "games": 54,
+            "winRate": 53.7037
+          }
+        },
+        {
+          "id": "grimmsnarl",
+          "name": "grimmsnarl",
+          "count": 4,
+          "usagePercent": 10.5263,
+          "record": {
+            "wins": 9,
+            "losses": 9,
+            "ties": 0,
+            "games": 18,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "spiritomb",
+          "name": "spiritomb",
+          "count": 3,
+          "usagePercent": 7.8947,
+          "record": {
+            "wins": 6,
+            "losses": 10,
+            "ties": 0,
+            "games": 16,
+            "winRate": 37.5
+          }
+        },
+        {
+          "id": "persian-alola",
+          "name": "alolan persian",
+          "count": 2,
+          "usagePercent": 5.2632,
+          "record": {
+            "wins": 5,
+            "losses": 6,
+            "ties": 0,
+            "games": 11,
+            "winRate": 45.4545
+          }
+        }
+      ]
+    },
+    {
+      "name": "never-melt ice",
+      "count": 35,
+      "usagePercent": 0.5427,
+      "record": {
+        "wins": 90,
+        "losses": 104,
+        "ties": 0,
+        "games": 194,
+        "winRate": 46.3918
+      },
+      "topPokemon": [
+        {
+          "id": "ninetales-alola",
+          "name": "alolan ninetales",
+          "count": 22,
+          "usagePercent": 62.8571,
+          "record": {
+            "wins": 68,
+            "losses": 60,
+            "ties": 0,
+            "games": 128,
+            "winRate": 53.125
+          }
+        },
+        {
+          "id": "vanilluxe",
+          "name": "vanilluxe",
+          "count": 5,
+          "usagePercent": 14.2857,
+          "record": {
+            "wins": 7,
+            "losses": 13,
+            "ties": 0,
+            "games": 20,
+            "winRate": 35
+          }
+        },
+        {
+          "id": "baxcalibur",
+          "name": "baxcalibur",
+          "count": 3,
+          "usagePercent": 8.5714,
+          "record": {
+            "wins": 11,
+            "losses": 13,
+            "ties": 0,
+            "games": 24,
+            "winRate": 45.8333
+          }
+        },
+        {
+          "id": "mr-rime",
+          "name": "mr. rime",
+          "count": 2,
+          "usagePercent": 5.7143,
+          "record": {
+            "wins": 4,
+            "losses": 7,
+            "ties": 0,
+            "games": 11,
+            "winRate": 36.3636
+          }
+        },
+        {
+          "id": "aurorus",
+          "name": "aurorus",
+          "count": 2,
+          "usagePercent": 5.7143,
+          "record": {
+            "wins": 0,
+            "losses": 5,
+            "ties": 0,
+            "games": 5,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "alakazite",
+      "count": 34,
+      "usagePercent": 0.5272,
+      "record": {
+        "wins": 106,
+        "losses": 107,
+        "ties": 0,
+        "games": 213,
+        "winRate": 49.7653
+      },
+      "topPokemon": [
+        {
+          "id": "alakazam",
+          "name": "alakazam",
+          "count": 34,
+          "usagePercent": 100,
+          "record": {
+            "wins": 106,
+            "losses": 107,
+            "ties": 0,
+            "games": 213,
+            "winRate": 49.7653
+          }
+        }
+      ]
+    },
+    {
+      "name": "drampanite",
+      "count": 34,
+      "usagePercent": 0.5272,
+      "record": {
+        "wins": 84,
+        "losses": 98,
+        "ties": 0,
+        "games": 182,
+        "winRate": 46.1538
+      },
+      "topPokemon": [
+        {
+          "id": "drampa",
+          "name": "drampa",
+          "count": 34,
+          "usagePercent": 100,
+          "record": {
+            "wins": 84,
+            "losses": 98,
+            "ties": 0,
+            "games": 182,
+            "winRate": 46.1538
+          }
+        }
+      ]
+    },
+    {
+      "name": "haban berry",
+      "count": 33,
+      "usagePercent": 0.5117,
+      "record": {
+        "wins": 89,
+        "losses": 107,
+        "ties": 0,
+        "games": 196,
+        "winRate": 45.4082
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 14,
+          "usagePercent": 42.4242,
+          "record": {
+            "wins": 37,
+            "losses": 42,
+            "ties": 0,
+            "games": 79,
+            "winRate": 46.8354
+          }
+        },
+        {
+          "id": "altaria",
+          "name": "altaria",
+          "count": 7,
+          "usagePercent": 21.2121,
+          "record": {
+            "wins": 24,
+            "losses": 30,
+            "ties": 0,
+            "games": 54,
+            "winRate": 44.4444
+          }
+        },
+        {
+          "id": "dragapult",
+          "name": "dragapult",
+          "count": 4,
+          "usagePercent": 12.1212,
+          "record": {
+            "wins": 10,
+            "losses": 8,
+            "ties": 0,
+            "games": 18,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "salamence",
+          "name": "salamence",
+          "count": 3,
+          "usagePercent": 9.0909,
+          "record": {
+            "wins": 4,
+            "losses": 10,
+            "ties": 0,
+            "games": 14,
+            "winRate": 28.5714
+          }
+        },
+        {
+          "id": "drampa",
+          "name": "drampa",
+          "count": 2,
+          "usagePercent": 6.0606,
+          "record": {
+            "wins": 5,
+            "losses": 7,
+            "ties": 0,
+            "games": 12,
+            "winRate": 41.6667
+          }
+        }
+      ]
+    },
+    {
+      "name": "quick claw",
+      "count": 32,
+      "usagePercent": 0.4962,
+      "record": {
+        "wins": 54,
+        "losses": 101,
+        "ties": 0,
+        "games": 155,
+        "winRate": 34.8387
+      },
+      "topPokemon": [
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 5,
+          "usagePercent": 15.625,
+          "record": {
+            "wins": 4,
+            "losses": 13,
+            "ties": 0,
+            "games": 17,
+            "winRate": 23.5294
+          }
+        },
+        {
+          "id": "archaludon",
+          "name": "archaludon",
+          "count": 4,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 19,
+            "losses": 10,
+            "ties": 0,
+            "games": 29,
+            "winRate": 65.5172
+          }
+        },
+        {
+          "id": "aurorus",
+          "name": "aurorus",
+          "count": 3,
+          "usagePercent": 9.375,
+          "record": {
+            "wins": 9,
+            "losses": 8,
+            "ties": 0,
+            "games": 17,
+            "winRate": 52.9412
+          }
+        },
+        {
+          "id": "ditto",
+          "name": "ditto",
+          "count": 3,
+          "usagePercent": 9.375,
+          "record": {
+            "wins": 4,
+            "losses": 14,
+            "ties": 0,
+            "games": 18,
+            "winRate": 22.2222
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 2,
+          "usagePercent": 6.25,
+          "record": {
+            "wins": 1,
+            "losses": 4,
+            "ties": 0,
+            "games": 5,
+            "winRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "chandelurite",
+      "count": 27,
+      "usagePercent": 0.4187,
+      "record": {
+        "wins": 52,
+        "losses": 99,
+        "ties": 0,
+        "games": 151,
+        "winRate": 34.4371
+      },
+      "topPokemon": [
+        {
+          "id": "chandelure",
+          "name": "chandelure",
+          "count": 27,
+          "usagePercent": 100,
+          "record": {
+            "wins": 52,
+            "losses": 99,
+            "ties": 0,
+            "games": 151,
+            "winRate": 34.4371
+          }
+        }
+      ]
+    },
+    {
+      "name": "gyaradosite",
+      "count": 27,
+      "usagePercent": 0.4187,
+      "record": {
+        "wins": 70,
+        "losses": 77,
+        "ties": 0,
+        "games": 147,
+        "winRate": 47.619
+      },
+      "topPokemon": [
+        {
+          "id": "gyarados",
+          "name": "gyarados",
+          "count": 27,
+          "usagePercent": 100,
+          "record": {
+            "wins": 70,
+            "losses": 77,
+            "ties": 0,
+            "games": 147,
+            "winRate": 47.619
+          }
+        }
+      ]
+    },
+    {
+      "name": "lopunnite",
+      "count": 26,
+      "usagePercent": 0.4032,
+      "record": {
+        "wins": 72,
+        "losses": 87,
+        "ties": 0,
+        "games": 159,
+        "winRate": 45.283
+      },
+      "topPokemon": [
+        {
+          "id": "lopunny",
+          "name": "lopunny",
+          "count": 26,
+          "usagePercent": 100,
+          "record": {
+            "wins": 72,
+            "losses": 87,
+            "ties": 0,
+            "games": 159,
+            "winRate": 45.283
+          }
+        }
+      ]
+    },
+    {
+      "name": "slowbronite",
+      "count": 26,
+      "usagePercent": 0.4032,
+      "record": {
+        "wins": 63,
+        "losses": 68,
+        "ties": 1,
+        "games": 132,
+        "winRate": 48.0916
+      },
+      "topPokemon": [
+        {
+          "id": "slowbro",
+          "name": "slowbro",
+          "count": 26,
+          "usagePercent": 100,
+          "record": {
+            "wins": 63,
+            "losses": 68,
+            "ties": 1,
+            "games": 132,
+            "winRate": 48.0916
+          }
+        }
+      ]
+    },
+    {
+      "name": "starminite",
+      "count": 25,
+      "usagePercent": 0.3877,
+      "record": {
+        "wins": 52,
+        "losses": 61,
+        "ties": 0,
+        "games": 113,
+        "winRate": 46.0177
+      },
+      "topPokemon": [
+        {
+          "id": "starmie",
+          "name": "starmie",
+          "count": 25,
+          "usagePercent": 100,
+          "record": {
+            "wins": 52,
+            "losses": 61,
+            "ties": 0,
+            "games": 113,
+            "winRate": 46.0177
+          }
+        }
+      ]
+    },
+    {
+      "name": "scraftinite",
+      "count": 24,
+      "usagePercent": 0.3722,
+      "record": {
+        "wins": 59,
+        "losses": 68,
+        "ties": 0,
+        "games": 127,
+        "winRate": 46.4567
+      },
+      "topPokemon": [
+        {
+          "id": "scrafty",
+          "name": "scrafty",
+          "count": 24,
+          "usagePercent": 100,
+          "record": {
+            "wins": 59,
+            "losses": 68,
+            "ties": 0,
+            "games": 127,
+            "winRate": 46.4567
+          }
+        }
+      ]
+    },
+    {
+      "name": "hawluchanite",
+      "count": 22,
+      "usagePercent": 0.3411,
+      "record": {
+        "wins": 55,
+        "losses": 61,
+        "ties": 1,
+        "games": 117,
+        "winRate": 47.4138
+      },
+      "topPokemon": [
+        {
+          "id": "hawlucha",
+          "name": "hawlucha",
+          "count": 22,
+          "usagePercent": 100,
+          "record": {
+            "wins": 55,
+            "losses": 61,
+            "ties": 1,
+            "games": 117,
+            "winRate": 47.4138
+          }
+        }
+      ]
+    },
+    {
+      "name": "spell tag",
+      "count": 22,
+      "usagePercent": 0.3411,
+      "record": {
+        "wins": 66,
+        "losses": 62,
+        "ties": 0,
+        "games": 128,
+        "winRate": 51.5625
+      },
+      "topPokemon": [
+        {
+          "id": "annihilape",
+          "name": "annihilape",
+          "count": 6,
+          "usagePercent": 27.2727,
+          "record": {
+            "wins": 33,
+            "losses": 17,
+            "ties": 0,
+            "games": 50,
+            "winRate": 66
+          }
+        },
+        {
+          "id": "zoroark-hisui",
+          "name": "hisuian zoroark",
+          "count": 5,
+          "usagePercent": 22.7273,
+          "record": {
+            "wins": 3,
+            "losses": 14,
+            "ties": 0,
+            "games": 17,
+            "winRate": 17.6471
+          }
+        },
+        {
+          "id": "aegislash",
+          "name": "aegislash",
+          "count": 4,
+          "usagePercent": 18.1818,
+          "record": {
+            "wins": 15,
+            "losses": 13,
+            "ties": 0,
+            "games": 28,
+            "winRate": 53.5714
+          }
+        },
+        {
+          "id": "houndstone",
+          "name": "houndstone",
+          "count": 3,
+          "usagePercent": 13.6364,
+          "record": {
+            "wins": 10,
+            "losses": 9,
+            "ties": 0,
+            "games": 19,
+            "winRate": 52.6316
+          }
+        },
+        {
+          "id": "gholdengo",
+          "name": "gholdengo",
+          "count": 3,
+          "usagePercent": 13.6364,
+          "record": {
+            "wins": 3,
+            "losses": 7,
+            "ties": 0,
+            "games": 10,
+            "winRate": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "chesnaughtite",
+      "count": 21,
+      "usagePercent": 0.3256,
+      "record": {
+        "wins": 58,
+        "losses": 56,
+        "ties": 0,
+        "games": 114,
+        "winRate": 50.8772
+      },
+      "topPokemon": [
+        {
+          "id": "chesnaught",
+          "name": "chesnaught",
+          "count": 21,
+          "usagePercent": 100,
+          "record": {
+            "wins": 58,
+            "losses": 56,
+            "ties": 0,
+            "games": 114,
+            "winRate": 50.8772
+          }
+        }
+      ]
+    },
+    {
+      "name": "eelektrossite",
+      "count": 21,
+      "usagePercent": 0.3256,
+      "record": {
+        "wins": 51,
+        "losses": 55,
+        "ties": 0,
+        "games": 106,
+        "winRate": 48.1132
+      },
+      "topPokemon": [
+        {
+          "id": "eelektross",
+          "name": "eelektross",
+          "count": 21,
+          "usagePercent": 100,
+          "record": {
+            "wins": 51,
+            "losses": 55,
+            "ties": 0,
+            "games": 106,
+            "winRate": 48.1132
+          }
+        }
+      ]
+    },
+    {
+      "name": "kangaskhanite",
+      "count": 21,
+      "usagePercent": 0.3256,
+      "record": {
+        "wins": 32,
+        "losses": 74,
+        "ties": 1,
+        "games": 107,
+        "winRate": 30.1887
+      },
+      "topPokemon": [
+        {
+          "id": "kangaskhan",
+          "name": "kangaskhan",
+          "count": 21,
+          "usagePercent": 100,
+          "record": {
+            "wins": 32,
+            "losses": 74,
+            "ties": 1,
+            "games": 107,
+            "winRate": 30.1887
+          }
+        }
+      ]
+    },
+    {
+      "name": "meowsticite",
+      "count": 21,
+      "usagePercent": 0.3256,
+      "record": {
+        "wins": 66,
+        "losses": 59,
+        "ties": 0,
+        "games": 125,
+        "winRate": 52.8
+      },
+      "topPokemon": [
+        {
+          "id": "meowstic-f",
+          "name": "meowstic ♀",
+          "count": 18,
+          "usagePercent": 85.7143,
+          "record": {
+            "wins": 55,
+            "losses": 51,
+            "ties": 0,
+            "games": 106,
+            "winRate": 51.8868
+          }
+        },
+        {
+          "id": "meowstic",
+          "name": "meowstic",
+          "count": 3,
+          "usagePercent": 14.2857,
+          "record": {
+            "wins": 11,
+            "losses": 8,
+            "ties": 0,
+            "games": 19,
+            "winRate": 57.8947
+          }
+        }
+      ]
+    },
+    {
+      "name": "sharp beak",
+      "count": 21,
+      "usagePercent": 0.3256,
+      "record": {
+        "wins": 63,
+        "losses": 59,
+        "ties": 0,
+        "games": 122,
+        "winRate": 51.6393
+      },
+      "topPokemon": [
+        {
+          "id": "talonflame",
+          "name": "talonflame",
+          "count": 20,
+          "usagePercent": 95.2381,
+          "record": {
+            "wins": 61,
+            "losses": 59,
+            "ties": 0,
+            "games": 120,
+            "winRate": 50.8333
+          }
+        },
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 1,
+          "usagePercent": 4.7619,
+          "record": {
+            "wins": 2,
+            "losses": 0,
+            "ties": 0,
+            "games": 2,
+            "winRate": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "greninjite",
+      "count": 20,
+      "usagePercent": 0.3101,
+      "record": {
+        "wins": 31,
+        "losses": 70,
+        "ties": 1,
+        "games": 102,
+        "winRate": 30.6931
+      },
+      "topPokemon": [
+        {
+          "id": "greninja",
+          "name": "greninja",
+          "count": 20,
+          "usagePercent": 100,
+          "record": {
+            "wins": 31,
+            "losses": 70,
+            "ties": 1,
+            "games": 102,
+            "winRate": 30.6931
+          }
+        }
+      ]
+    },
+    {
+      "name": "heracronite",
+      "count": 20,
+      "usagePercent": 0.3101,
+      "record": {
+        "wins": 39,
+        "losses": 53,
+        "ties": 0,
+        "games": 92,
+        "winRate": 42.3913
+      },
+      "topPokemon": [
+        {
+          "id": "heracross",
+          "name": "heracross",
+          "count": 20,
+          "usagePercent": 100,
+          "record": {
+            "wins": 39,
+            "losses": 53,
+            "ties": 0,
+            "games": 92,
+            "winRate": 42.3913
+          }
+        }
+      ]
+    },
+    {
+      "name": "altarianite",
+      "count": 19,
+      "usagePercent": 0.2946,
+      "record": {
+        "wins": 47,
+        "losses": 46,
+        "ties": 0,
+        "games": 93,
+        "winRate": 50.5376
+      },
+      "topPokemon": [
+        {
+          "id": "altaria",
+          "name": "altaria",
+          "count": 19,
+          "usagePercent": 100,
+          "record": {
+            "wins": 47,
+            "losses": 46,
+            "ties": 0,
+            "games": 93,
+            "winRate": 50.5376
+          }
+        }
+      ]
+    },
+    {
+      "name": "dragon fang",
+      "count": 19,
+      "usagePercent": 0.2946,
+      "record": {
+        "wins": 59,
+        "losses": 53,
+        "ties": 0,
+        "games": 112,
+        "winRate": 52.6786
+      },
+      "topPokemon": [
+        {
+          "id": "kommo-o",
+          "name": "kommo-o",
+          "count": 14,
+          "usagePercent": 73.6842,
+          "record": {
+            "wins": 42,
+            "losses": 37,
+            "ties": 0,
+            "games": 79,
+            "winRate": 53.1646
+          }
+        },
+        {
+          "id": "dragonite",
+          "name": "dragonite",
+          "count": 3,
+          "usagePercent": 15.7895,
+          "record": {
+            "wins": 15,
+            "losses": 6,
+            "ties": 0,
+            "games": 21,
+            "winRate": 71.4286
+          }
+        },
+        {
+          "id": "goodra-hisui",
+          "name": "hisuian goodra",
+          "count": 1,
+          "usagePercent": 5.2632,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "hydrapple",
+          "name": "hydrapple",
+          "count": 1,
+          "usagePercent": 5.2632,
+          "record": {
+            "wins": 0,
+            "losses": 7,
+            "ties": 0,
+            "games": 7,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "king's rock",
+      "count": 19,
+      "usagePercent": 0.2946,
+      "record": {
+        "wins": 78,
+        "losses": 62,
+        "ties": 0,
+        "games": 140,
+        "winRate": 55.7143
+      },
+      "topPokemon": [
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 7,
+          "usagePercent": 36.8421,
+          "record": {
+            "wins": 53,
+            "losses": 21,
+            "ties": 0,
+            "games": 74,
+            "winRate": 71.6216
+          }
+        },
+        {
+          "id": "weavile",
+          "name": "weavile",
+          "count": 2,
+          "usagePercent": 10.5263,
+          "record": {
+            "wins": 8,
+            "losses": 6,
+            "ties": 0,
+            "games": 14,
+            "winRate": 57.1429
+          }
+        },
+        {
+          "id": "persian-alola",
+          "name": "alolan persian",
+          "count": 2,
+          "usagePercent": 10.5263,
+          "record": {
+            "wins": 5,
+            "losses": 4,
+            "ties": 0,
+            "games": 9,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 1,
+          "usagePercent": 5.2632,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "maushold-family-of-four",
+          "name": "maushold",
+          "count": 1,
+          "usagePercent": 5.2632,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "silk scarf",
+      "count": 18,
+      "usagePercent": 0.2791,
+      "record": {
+        "wins": 25,
+        "losses": 41,
+        "ties": 0,
+        "games": 66,
+        "winRate": 37.8788
+      },
+      "topPokemon": [
+        {
+          "id": "kangaskhan",
+          "name": "kangaskhan",
+          "count": 15,
+          "usagePercent": 83.3333,
+          "record": {
+            "wins": 19,
+            "losses": 32,
+            "ties": 0,
+            "games": 51,
+            "winRate": 37.2549
+          }
+        },
+        {
+          "id": "farigiraf",
+          "name": "farigiraf",
+          "count": 2,
+          "usagePercent": 11.1111,
+          "record": {
+            "wins": 6,
+            "losses": 6,
+            "ties": 0,
+            "games": 12,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "zoroark-hisui",
+          "name": "hisuian zoroark",
+          "count": 1,
+          "usagePercent": 5.5556,
+          "record": {
+            "wins": 0,
+            "losses": 3,
+            "ties": 0,
+            "games": 3,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "lum berry",
+      "count": 17,
+      "usagePercent": 0.2636,
+      "record": {
+        "wins": 45,
+        "losses": 51,
+        "ties": 0,
+        "games": 96,
+        "winRate": 46.875
+      },
+      "topPokemon": [
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 4,
+          "usagePercent": 23.5294,
+          "record": {
+            "wins": 13,
+            "losses": 11,
+            "ties": 0,
+            "games": 24,
+            "winRate": 54.1667
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 3,
+          "usagePercent": 17.6471,
+          "record": {
+            "wins": 5,
+            "losses": 11,
+            "ties": 0,
+            "games": 16,
+            "winRate": 31.25
+          }
+        },
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 1,
+          "usagePercent": 5.8824,
+          "record": {
+            "wins": 9,
+            "losses": 3,
+            "ties": 0,
+            "games": 12,
+            "winRate": 75
+          }
+        },
+        {
+          "id": "mudsdale",
+          "name": "mudsdale",
+          "count": 1,
+          "usagePercent": 5.8824,
+          "record": {
+            "wins": 5,
+            "losses": 2,
+            "ties": 0,
+            "games": 7,
+            "winRate": 71.4286
+          }
+        },
+        {
+          "id": "kleavor",
+          "name": "kleavor",
+          "count": 1,
+          "usagePercent": 5.8824,
+          "record": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "games": 8,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "excadrite",
+      "count": 16,
+      "usagePercent": 0.2481,
+      "record": {
+        "wins": 34,
+        "losses": 47,
+        "ties": 0,
+        "games": 81,
+        "winRate": 41.9753
+      },
+      "topPokemon": [
+        {
+          "id": "excadrill",
+          "name": "excadrill",
+          "count": 16,
+          "usagePercent": 100,
+          "record": {
+            "wins": 34,
+            "losses": 47,
+            "ties": 0,
+            "games": 81,
+            "winRate": 41.9753
+          }
+        }
+      ]
+    },
+    {
+      "name": "twisted spoon",
+      "count": 16,
+      "usagePercent": 0.2481,
+      "record": {
+        "wins": 40,
+        "losses": 57,
+        "ties": 0,
+        "games": 97,
+        "winRate": 41.2371
+      },
+      "topPokemon": [
+        {
+          "id": "armarouge",
+          "name": "armarouge",
+          "count": 12,
+          "usagePercent": 75,
+          "record": {
+            "wins": 31,
+            "losses": 46,
+            "ties": 0,
+            "games": 77,
+            "winRate": 40.2597
+          }
+        },
+        {
+          "id": "indeedee",
+          "name": "indeedee",
+          "count": 2,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 2,
+            "losses": 5,
+            "ties": 0,
+            "games": 7,
+            "winRate": 28.5714
+          }
+        },
+        {
+          "id": "meowstic",
+          "name": "meowstic",
+          "count": 1,
+          "usagePercent": 6.25,
+          "record": {
+            "wins": 3,
+            "losses": 2,
+            "ties": 0,
+            "games": 5,
+            "winRate": 60
+          }
+        },
+        {
+          "id": "hatterene",
+          "name": "hatterene",
+          "count": 1,
+          "usagePercent": 6.25,
+          "record": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "games": 8,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "air balloon",
+      "count": 15,
+      "usagePercent": 0.2326,
+      "record": {
+        "wins": 36,
+        "losses": 49,
+        "ties": 0,
+        "games": 85,
+        "winRate": 42.3529
+      },
+      "topPokemon": [
+        {
+          "id": "chandelure",
+          "name": "chandelure",
+          "count": 3,
+          "usagePercent": 20,
+          "record": {
+            "wins": 7,
+            "losses": 13,
+            "ties": 0,
+            "games": 20,
+            "winRate": 35
+          }
+        },
+        {
+          "id": "klefki",
+          "name": "klefki",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 8,
+            "losses": 7,
+            "ties": 0,
+            "games": 15,
+            "winRate": 53.3333
+          }
+        },
+        {
+          "id": "gholdengo",
+          "name": "gholdengo",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 7,
+            "losses": 8,
+            "ties": 0,
+            "games": 15,
+            "winRate": 46.6667
+          }
+        },
+        {
+          "id": "tinkaton",
+          "name": "tinkaton",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 4,
+            "losses": 5,
+            "ties": 0,
+            "games": 9,
+            "winRate": 44.4444
+          }
+        },
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 1,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 3,
+            "losses": 2,
+            "ties": 0,
+            "games": 5,
+            "winRate": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "babiri berry",
+      "count": 15,
+      "usagePercent": 0.2326,
+      "record": {
+        "wins": 54,
+        "losses": 49,
+        "ties": 0,
+        "games": 103,
+        "winRate": 52.4272
+      },
+      "topPokemon": [
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 8,
+          "usagePercent": 53.3333,
+          "record": {
+            "wins": 43,
+            "losses": 28,
+            "ties": 0,
+            "games": 71,
+            "winRate": 60.5634
+          }
+        },
+        {
+          "id": "clefable",
+          "name": "clefable",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 3,
+            "losses": 4,
+            "ties": 0,
+            "games": 7,
+            "winRate": 42.8571
+          }
+        },
+        {
+          "id": "alcremie",
+          "name": "alcremie",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 3,
+            "losses": 6,
+            "ties": 0,
+            "games": 9,
+            "winRate": 33.3333
+          }
+        },
+        {
+          "id": "grimmsnarl",
+          "name": "grimmsnarl",
+          "count": 2,
+          "usagePercent": 13.3333,
+          "record": {
+            "wins": 2,
+            "losses": 6,
+            "ties": 0,
+            "games": 8,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "mr-mime",
+          "name": "mr. mime",
+          "count": 1,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "black belt",
+      "count": 15,
+      "usagePercent": 0.2326,
+      "record": {
+        "wins": 34,
+        "losses": 44,
+        "ties": 0,
+        "games": 78,
+        "winRate": 43.5897
+      },
+      "topPokemon": [
+        {
+          "id": "grapploct",
+          "name": "grapploct",
+          "count": 12,
+          "usagePercent": 80,
+          "record": {
+            "wins": 26,
+            "losses": 33,
+            "ties": 0,
+            "games": 59,
+            "winRate": 44.0678
+          }
+        },
+        {
+          "id": "sirfetchd",
+          "name": "sirfetch'd",
+          "count": 1,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "games": 8,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "lycanroc-dusk",
+          "name": "lycanroc dusk",
+          "count": 1,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 1,
+          "usagePercent": 6.6667,
+          "record": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0,
+            "games": 6,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "aggronite",
+      "count": 14,
+      "usagePercent": 0.2171,
+      "record": {
+        "wins": 28,
+        "losses": 37,
+        "ties": 0,
+        "games": 65,
+        "winRate": 43.0769
+      },
+      "topPokemon": [
+        {
+          "id": "aggron",
+          "name": "aggron",
+          "count": 14,
+          "usagePercent": 100,
+          "record": {
+            "wins": 28,
+            "losses": 37,
+            "ties": 0,
+            "games": 65,
+            "winRate": 43.0769
+          }
+        }
+      ]
+    },
+    {
+      "name": "clefablite",
+      "count": 14,
+      "usagePercent": 0.2171,
+      "record": {
+        "wins": 42,
+        "losses": 38,
+        "ties": 0,
+        "games": 80,
+        "winRate": 52.5
+      },
+      "topPokemon": [
+        {
+          "id": "clefable",
+          "name": "clefable",
+          "count": 14,
+          "usagePercent": 100,
+          "record": {
+            "wins": 42,
+            "losses": 38,
+            "ties": 0,
+            "games": 80,
+            "winRate": 52.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "shuca berry",
+      "count": 14,
+      "usagePercent": 0.2171,
+      "record": {
+        "wins": 36,
+        "losses": 35,
+        "ties": 0,
+        "games": 71,
+        "winRate": 50.7042
+      },
+      "topPokemon": [
+        {
+          "id": "incineroar",
+          "name": "incineroar",
+          "count": 7,
+          "usagePercent": 50,
+          "record": {
+            "wins": 18,
+            "losses": 17,
+            "ties": 0,
+            "games": 35,
+            "winRate": 51.4286
+          }
+        },
+        {
+          "id": "tinkaton",
+          "name": "tinkaton",
+          "count": 4,
+          "usagePercent": 28.5714,
+          "record": {
+            "wins": 14,
+            "losses": 9,
+            "ties": 0,
+            "games": 23,
+            "winRate": 60.8696
+          }
+        },
+        {
+          "id": "glimmora",
+          "name": "glimmora",
+          "count": 1,
+          "usagePercent": 7.1429,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "archaludon",
+          "name": "archaludon",
+          "count": 1,
+          "usagePercent": 7.1429,
+          "record": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0,
+            "games": 6,
+            "winRate": 33.3333
+          }
+        },
+        {
+          "id": "luxray",
+          "name": "luxray",
+          "count": 1,
+          "usagePercent": 7.1429,
+          "record": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0,
+            "games": 2,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "scizorite",
+      "count": 13,
+      "usagePercent": 0.2016,
+      "record": {
+        "wins": 37,
+        "losses": 37,
+        "ties": 0,
+        "games": 74,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "scizor",
+          "name": "scizor",
+          "count": 13,
+          "usagePercent": 100,
+          "record": {
+            "wins": 37,
+            "losses": 37,
+            "ties": 0,
+            "games": 74,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "soft sand",
+      "count": 13,
+      "usagePercent": 0.2016,
+      "record": {
+        "wins": 40,
+        "losses": 37,
+        "ties": 1,
+        "games": 78,
+        "winRate": 51.9481
+      },
+      "topPokemon": [
+        {
+          "id": "hippowdon",
+          "name": "hippowdon",
+          "count": 7,
+          "usagePercent": 53.8462,
+          "record": {
+            "wins": 23,
+            "losses": 15,
+            "ties": 1,
+            "games": 39,
+            "winRate": 60.5263
+          }
+        },
+        {
+          "id": "mamoswine",
+          "name": "mamoswine",
+          "count": 2,
+          "usagePercent": 15.3846,
+          "record": {
+            "wins": 5,
+            "losses": 6,
+            "ties": 0,
+            "games": 11,
+            "winRate": 45.4545
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 2,
+          "usagePercent": 15.3846,
+          "record": {
+            "wins": 5,
+            "losses": 11,
+            "ties": 0,
+            "games": 16,
+            "winRate": 31.25
+          }
+        },
+        {
+          "id": "excadrill",
+          "name": "excadrill",
+          "count": 1,
+          "usagePercent": 7.6923,
+          "record": {
+            "wins": 6,
+            "losses": 3,
+            "ties": 0,
+            "games": 9,
+            "winRate": 66.6667
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 1,
+          "usagePercent": 7.6923,
+          "record": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 0,
+            "games": 3,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "golurkite",
+      "count": 12,
+      "usagePercent": 0.1861,
+      "record": {
+        "wins": 18,
+        "losses": 32,
+        "ties": 0,
+        "games": 50,
+        "winRate": 36
+      },
+      "topPokemon": [
+        {
+          "id": "golurk",
+          "name": "golurk",
+          "count": 12,
+          "usagePercent": 100,
+          "record": {
+            "wins": 18,
+            "losses": 32,
+            "ties": 0,
+            "games": 50,
+            "winRate": 36
+          }
+        }
+      ]
+    },
+    {
+      "name": "manectite",
+      "count": 12,
+      "usagePercent": 0.1861,
+      "record": {
+        "wins": 28,
+        "losses": 33,
+        "ties": 0,
+        "games": 61,
+        "winRate": 45.9016
+      },
+      "topPokemon": [
+        {
+          "id": "manectric",
+          "name": "manectric",
+          "count": 12,
+          "usagePercent": 100,
+          "record": {
+            "wins": 28,
+            "losses": 33,
+            "ties": 0,
+            "games": 61,
+            "winRate": 45.9016
+          }
+        }
+      ]
+    },
+    {
+      "name": "skarmorite",
+      "count": 12,
+      "usagePercent": 0.1861,
+      "record": {
+        "wins": 32,
+        "losses": 37,
+        "ties": 0,
+        "games": 69,
+        "winRate": 46.3768
+      },
+      "topPokemon": [
+        {
+          "id": "skarmory",
+          "name": "skarmory",
+          "count": 12,
+          "usagePercent": 100,
+          "record": {
+            "wins": 32,
+            "losses": 37,
+            "ties": 0,
+            "games": 69,
+            "winRate": 46.3768
+          }
+        }
+      ]
+    },
+    {
+      "name": "dragalgite",
+      "count": 11,
+      "usagePercent": 0.1706,
+      "record": {
+        "wins": 23,
+        "losses": 34,
+        "ties": 0,
+        "games": 57,
+        "winRate": 40.3509
+      },
+      "topPokemon": [
+        {
+          "id": "dragalge",
+          "name": "dragalge",
+          "count": 11,
+          "usagePercent": 100,
+          "record": {
+            "wins": 23,
+            "losses": 34,
+            "ties": 0,
+            "games": 57,
+            "winRate": 40.3509
+          }
+        }
+      ]
+    },
+    {
+      "name": "malamarite",
+      "count": 11,
+      "usagePercent": 0.1706,
+      "record": {
+        "wins": 24,
+        "losses": 31,
+        "ties": 0,
+        "games": 55,
+        "winRate": 43.6364
+      },
+      "topPokemon": [
+        {
+          "id": "malamar",
+          "name": "malamar",
+          "count": 11,
+          "usagePercent": 100,
+          "record": {
+            "wins": 24,
+            "losses": 31,
+            "ties": 0,
+            "games": 55,
+            "winRate": 43.6364
+          }
+        }
+      ]
+    },
+    {
+      "name": "staraptorite",
+      "count": 11,
+      "usagePercent": 0.1706,
+      "record": {
+        "wins": 24,
+        "losses": 30,
+        "ties": 0,
+        "games": 54,
+        "winRate": 44.4444
+      },
+      "topPokemon": [
+        {
+          "id": "staraptor",
+          "name": "staraptor",
+          "count": 11,
+          "usagePercent": 100,
+          "record": {
+            "wins": 24,
+            "losses": 30,
+            "ties": 0,
+            "games": 54,
+            "winRate": 44.4444
+          }
+        }
+      ]
+    },
+    {
+      "name": "ampharosite",
+      "count": 10,
+      "usagePercent": 0.1551,
+      "record": {
+        "wins": 18,
+        "losses": 34,
+        "ties": 0,
+        "games": 52,
+        "winRate": 34.6154
+      },
+      "topPokemon": [
+        {
+          "id": "ampharos",
+          "name": "ampharos",
+          "count": 10,
+          "usagePercent": 100,
+          "record": {
+            "wins": 18,
+            "losses": 34,
+            "ties": 0,
+            "games": 52,
+            "winRate": 34.6154
+          }
+        }
+      ]
+    },
+    {
+      "name": "beedrillite",
+      "count": 10,
+      "usagePercent": 0.1551,
+      "record": {
+        "wins": 12,
+        "losses": 33,
+        "ties": 0,
+        "games": 45,
+        "winRate": 26.6667
+      },
+      "topPokemon": [
+        {
+          "id": "beedrill",
+          "name": "beedrill",
+          "count": 10,
+          "usagePercent": 100,
+          "record": {
+            "wins": 12,
+            "losses": 33,
+            "ties": 0,
+            "games": 45,
+            "winRate": 26.6667
+          }
+        }
+      ]
+    },
+    {
+      "name": "iron ball",
+      "count": 10,
+      "usagePercent": 0.1551,
+      "record": {
+        "wins": 26,
+        "losses": 27,
+        "ties": 0,
+        "games": 53,
+        "winRate": 49.0566
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 6,
+          "usagePercent": 60,
+          "record": {
+            "wins": 21,
+            "losses": 17,
+            "ties": 0,
+            "games": 38,
+            "winRate": 55.2632
+          }
+        },
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 2,
+          "usagePercent": 20,
+          "record": {
+            "wins": 3,
+            "losses": 4,
+            "ties": 0,
+            "games": 7,
+            "winRate": 42.8571
+          }
+        },
+        {
+          "id": "annihilape",
+          "name": "annihilape",
+          "count": 1,
+          "usagePercent": 10,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "medicham",
+          "name": "medicham",
+          "count": 1,
+          "usagePercent": 10,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "muscle band",
+      "count": 10,
+      "usagePercent": 0.1551,
+      "record": {
+        "wins": 22,
+        "losses": 29,
+        "ties": 0,
+        "games": 51,
+        "winRate": 43.1373
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 2,
+          "usagePercent": 20,
+          "record": {
+            "wins": 9,
+            "losses": 6,
+            "ties": 0,
+            "games": 15,
+            "winRate": 60
+          }
+        },
+        {
+          "id": "passimian",
+          "name": "passimian",
+          "count": 2,
+          "usagePercent": 20,
+          "record": {
+            "wins": 2,
+            "losses": 8,
+            "ties": 0,
+            "games": 10,
+            "winRate": 20
+          }
+        },
+        {
+          "id": "lycanroc-dusk",
+          "name": "lycanroc dusk",
+          "count": 2,
+          "usagePercent": 20,
+          "record": {
+            "wins": 1,
+            "losses": 5,
+            "ties": 0,
+            "games": 6,
+            "winRate": 16.6667
+          }
+        },
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 1,
+          "usagePercent": 10,
+          "record": {
+            "wins": 4,
+            "losses": 2,
+            "ties": 0,
+            "games": 6,
+            "winRate": 66.6667
+          }
+        },
+        {
+          "id": "aerodactyl",
+          "name": "aerodactyl",
+          "count": 1,
+          "usagePercent": 10,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "galladite",
+      "count": 9,
+      "usagePercent": 0.1396,
+      "record": {
+        "wins": 27,
+        "losses": 27,
+        "ties": 1,
+        "games": 55,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "gallade",
+          "name": "gallade",
+          "count": 9,
+          "usagePercent": 100,
+          "record": {
+            "wins": 27,
+            "losses": 27,
+            "ties": 1,
+            "games": 55,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "steelixite",
+      "count": 9,
+      "usagePercent": 0.1396,
+      "record": {
+        "wins": 13,
+        "losses": 26,
+        "ties": 0,
+        "games": 39,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "steelix",
+          "name": "steelix",
+          "count": 9,
+          "usagePercent": 100,
+          "record": {
+            "wins": 13,
+            "losses": 26,
+            "ties": 0,
+            "games": 39,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "victreebelite",
+      "count": 9,
+      "usagePercent": 0.1396,
+      "record": {
+        "wins": 17,
+        "losses": 37,
+        "ties": 0,
+        "games": 54,
+        "winRate": 31.4815
+      },
+      "topPokemon": [
+        {
+          "id": "victreebel",
+          "name": "victreebel",
+          "count": 9,
+          "usagePercent": 100,
+          "record": {
+            "wins": 17,
+            "losses": 37,
+            "ties": 0,
+            "games": 54,
+            "winRate": 31.4815
+          }
+        }
+      ]
+    },
+    {
+      "name": "kebia berry",
+      "count": 8,
+      "usagePercent": 0.1241,
+      "record": {
+        "wins": 23,
+        "losses": 23,
+        "ties": 0,
+        "games": 46,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 5,
+          "usagePercent": 62.5,
+          "record": {
+            "wins": 12,
+            "losses": 12,
+            "ties": 0,
+            "games": 24,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "primarina",
+          "name": "primarina",
+          "count": 2,
+          "usagePercent": 25,
+          "record": {
+            "wins": 7,
+            "losses": 8,
+            "ties": 0,
+            "games": 15,
+            "winRate": 46.6667
+          }
+        },
+        {
+          "id": "clefable",
+          "name": "clefable",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 4,
+            "losses": 3,
+            "ties": 0,
+            "games": 7,
+            "winRate": 57.1429
+          }
+        }
+      ]
+    },
+    {
+      "name": "leek",
+      "count": 8,
+      "usagePercent": 0.1241,
+      "record": {
+        "wins": 19,
+        "losses": 25,
+        "ties": 0,
+        "games": 44,
+        "winRate": 43.1818
+      },
+      "topPokemon": [
+        {
+          "id": "sirfetchd",
+          "name": "sirfetch'd",
+          "count": 8,
+          "usagePercent": 100,
+          "record": {
+            "wins": 19,
+            "losses": 25,
+            "ties": 0,
+            "games": 44,
+            "winRate": 43.1818
+          }
+        }
+      ]
+    },
+    {
+      "name": "magnet",
+      "count": 8,
+      "usagePercent": 0.1241,
+      "record": {
+        "wins": 11,
+        "losses": 29,
+        "ties": 0,
+        "games": 40,
+        "winRate": 27.5
+      },
+      "topPokemon": [
+        {
+          "id": "archaludon",
+          "name": "archaludon",
+          "count": 4,
+          "usagePercent": 50,
+          "record": {
+            "wins": 9,
+            "losses": 14,
+            "ties": 0,
+            "games": 23,
+            "winRate": 39.1304
+          }
+        },
+        {
+          "id": "toxtricity",
+          "name": "toxtricity",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "rotom-wash",
+          "name": "wash rotom",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "bellibolt",
+          "name": "bellibolt",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 0,
+            "losses": 4,
+            "ties": 0,
+            "games": 4,
+            "winRate": 0
+          }
+        },
+        {
+          "id": "pincurchin",
+          "name": "pincurchin",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 0,
+            "losses": 5,
+            "ties": 0,
+            "games": 5,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "sablenite",
+      "count": 8,
+      "usagePercent": 0.1241,
+      "record": {
+        "wins": 21,
+        "losses": 20,
+        "ties": 0,
+        "games": 41,
+        "winRate": 51.2195
+      },
+      "topPokemon": [
+        {
+          "id": "sableye",
+          "name": "sableye",
+          "count": 8,
+          "usagePercent": 100,
+          "record": {
+            "wins": 21,
+            "losses": 20,
+            "ties": 0,
+            "games": 41,
+            "winRate": 51.2195
+          }
+        }
+      ]
+    },
+    {
+      "name": "terrain extender",
+      "count": 8,
+      "usagePercent": 0.1241,
+      "record": {
+        "wins": 17,
+        "losses": 23,
+        "ties": 0,
+        "games": 40,
+        "winRate": 42.5
+      },
+      "topPokemon": [
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 4,
+          "usagePercent": 50,
+          "record": {
+            "wins": 9,
+            "losses": 12,
+            "ties": 0,
+            "games": 21,
+            "winRate": 42.8571
+          }
+        },
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 2,
+          "usagePercent": 25,
+          "record": {
+            "wins": 3,
+            "losses": 4,
+            "ties": 0,
+            "games": 7,
+            "winRate": 42.8571
+          }
+        },
+        {
+          "id": "indeedee-male",
+          "name": "indeedee",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "games": 8,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "pincurchin",
+          "name": "pincurchin",
+          "count": 1,
+          "usagePercent": 12.5,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "abomasite",
+      "count": 7,
+      "usagePercent": 0.1085,
+      "record": {
+        "wins": 17,
+        "losses": 19,
+        "ties": 0,
+        "games": 36,
+        "winRate": 47.2222
+      },
+      "topPokemon": [
+        {
+          "id": "abomasnow",
+          "name": "abomasnow",
+          "count": 7,
+          "usagePercent": 100,
+          "record": {
+            "wins": 17,
+            "losses": 19,
+            "ties": 0,
+            "games": 36,
+            "winRate": 47.2222
+          }
+        }
+      ]
+    },
+    {
+      "name": "medichamite",
+      "count": 7,
+      "usagePercent": 0.1085,
+      "record": {
+        "wins": 8,
+        "losses": 17,
+        "ties": 0,
+        "games": 25,
+        "winRate": 32
+      },
+      "topPokemon": [
+        {
+          "id": "medicham",
+          "name": "medicham",
+          "count": 7,
+          "usagePercent": 100,
+          "record": {
+            "wins": 8,
+            "losses": 17,
+            "ties": 0,
+            "games": 25,
+            "winRate": 32
+          }
+        }
+      ]
+    },
+    {
+      "name": "metal coat",
+      "count": 7,
+      "usagePercent": 0.1085,
+      "record": {
+        "wins": 14,
+        "losses": 16,
+        "ties": 0,
+        "games": 30,
+        "winRate": 46.6667
+      },
+      "topPokemon": [
+        {
+          "id": "metagross",
+          "name": "metagross",
+          "count": 3,
+          "usagePercent": 42.8571,
+          "record": {
+            "wins": 8,
+            "losses": 9,
+            "ties": 0,
+            "games": 17,
+            "winRate": 47.0588
+          }
+        },
+        {
+          "id": "gholdengo",
+          "name": "gholdengo",
+          "count": 2,
+          "usagePercent": 28.5714,
+          "record": {
+            "wins": 5,
+            "losses": 4,
+            "ties": 0,
+            "games": 9,
+            "winRate": 55.5556
+          }
+        },
+        {
+          "id": "tinkaton",
+          "name": "tinkaton",
+          "count": 2,
+          "usagePercent": 28.5714,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "pidgeotite",
+      "count": 7,
+      "usagePercent": 0.1085,
+      "record": {
+        "wins": 9,
+        "losses": 21,
+        "ties": 0,
+        "games": 30,
+        "winRate": 30
+      },
+      "topPokemon": [
+        {
+          "id": "pidgeot",
+          "name": "pidgeot",
+          "count": 7,
+          "usagePercent": 100,
+          "record": {
+            "wins": 9,
+            "losses": 21,
+            "ties": 0,
+            "games": 30,
+            "winRate": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "feraligite",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 6,
+        "losses": 19,
+        "ties": 0,
+        "games": 25,
+        "winRate": 24
+      },
+      "topPokemon": [
+        {
+          "id": "feraligatr",
+          "name": "feraligatr",
+          "count": 6,
+          "usagePercent": 100,
+          "record": {
+            "wins": 6,
+            "losses": 19,
+            "ties": 0,
+            "games": 25,
+            "winRate": 24
+          }
+        }
+      ]
+    },
+    {
+      "name": "focus band",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 13,
+        "losses": 26,
+        "ties": 0,
+        "games": 39,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "venusaur",
+          "name": "venusaur",
+          "count": 2,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        },
+        {
+          "id": "arcanine-hisui",
+          "name": "hisuian arcanine",
+          "count": 2,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 5,
+            "losses": 11,
+            "ties": 0,
+            "games": 16,
+            "winRate": 31.25
+          }
+        },
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        },
+        {
+          "id": "excadrill",
+          "name": "excadrill",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 2,
+            "losses": 5,
+            "ties": 0,
+            "games": 7,
+            "winRate": 28.5714
+          }
+        }
+      ]
+    },
+    {
+      "name": "lucarionite",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 7,
+        "losses": 19,
+        "ties": 0,
+        "games": 26,
+        "winRate": 26.9231
+      },
+      "topPokemon": [
+        {
+          "id": "lucario",
+          "name": "lucario",
+          "count": 6,
+          "usagePercent": 100,
+          "record": {
+            "wins": 7,
+            "losses": 19,
+            "ties": 0,
+            "games": 26,
+            "winRate": 26.9231
+          }
+        }
+      ]
+    },
+    {
+      "name": "normal gem",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 11,
+        "losses": 15,
+        "ties": 0,
+        "games": 26,
+        "winRate": 42.3077
+      },
+      "topPokemon": [
+        {
+          "id": "sneasler",
+          "name": "sneasler",
+          "count": 3,
+          "usagePercent": 50,
+          "record": {
+            "wins": 4,
+            "losses": 7,
+            "ties": 0,
+            "games": 11,
+            "winRate": 36.3636
+          }
+        },
+        {
+          "id": "snorlax",
+          "name": "snorlax",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 4,
+            "losses": 3,
+            "ties": 0,
+            "games": 7,
+            "winRate": 57.1429
+          }
+        },
+        {
+          "id": "hawlucha",
+          "name": "hawlucha",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "zoroark-hisui",
+          "name": "hisuian zoroark",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 0,
+            "games": 3,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "oran berry",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 9,
+        "losses": 22,
+        "ties": 0,
+        "games": 31,
+        "winRate": 29.0323
+      },
+      "topPokemon": [
+        {
+          "id": "steelix",
+          "name": "steelix",
+          "count": 4,
+          "usagePercent": 66.6667,
+          "record": {
+            "wins": 6,
+            "losses": 18,
+            "ties": 0,
+            "games": 24,
+            "winRate": 25
+          }
+        },
+        {
+          "id": "pikachu",
+          "name": "pikachu",
+          "count": 2,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 3,
+            "losses": 4,
+            "ties": 0,
+            "games": 7,
+            "winRate": 42.8571
+          }
+        }
+      ]
+    },
+    {
+      "name": "raichuite y",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 8,
+        "losses": 20,
+        "ties": 0,
+        "games": 28,
+        "winRate": 28.5714
+      },
+      "topPokemon": [
+        {
+          "id": "raichu",
+          "name": "raichu",
+          "count": 6,
+          "usagePercent": 100,
+          "record": {
+            "wins": 8,
+            "losses": 20,
+            "ties": 0,
+            "games": 28,
+            "winRate": 28.5714
+          }
+        }
+      ]
+    },
+    {
+      "name": "red card",
+      "count": 6,
+      "usagePercent": 0.093,
+      "record": {
+        "wins": 11,
+        "losses": 17,
+        "ties": 0,
+        "games": 28,
+        "winRate": 39.2857
+      },
+      "topPokemon": [
+        {
+          "id": "oranguru",
+          "name": "oranguru",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 3,
+            "losses": 3,
+            "ties": 0,
+            "games": 6,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "malamar",
+          "name": "malamar",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "ditto",
+          "name": "ditto",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 3,
+            "losses": 5,
+            "ties": 0,
+            "games": 8,
+            "winRate": 37.5
+          }
+        },
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 1,
+          "usagePercent": 16.6667,
+          "record": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 0,
+            "games": 3,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "audinite",
+      "count": 5,
+      "usagePercent": 0.0775,
+      "record": {
+        "wins": 6,
+        "losses": 12,
+        "ties": 0,
+        "games": 18,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "audino",
+          "name": "audino",
+          "count": 5,
+          "usagePercent": 100,
+          "record": {
+            "wins": 6,
+            "losses": 12,
+            "ties": 0,
+            "games": 18,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "crabominite",
+      "count": 5,
+      "usagePercent": 0.0775,
+      "record": {
+        "wins": 5,
+        "losses": 14,
+        "ties": 0,
+        "games": 19,
+        "winRate": 26.3158
+      },
+      "topPokemon": [
+        {
+          "id": "crabominable",
+          "name": "crabominable",
+          "count": 5,
+          "usagePercent": 100,
+          "record": {
+            "wins": 5,
+            "losses": 14,
+            "ties": 0,
+            "games": 19,
+            "winRate": 26.3158
+          }
+        }
+      ]
+    },
+    {
+      "name": "golisopodite",
+      "count": 5,
+      "usagePercent": 0.0775,
+      "record": {
+        "wins": 9,
+        "losses": 19,
+        "ties": 0,
+        "games": 28,
+        "winRate": 32.1429
+      },
+      "topPokemon": [
+        {
+          "id": "golisopod",
+          "name": "golisopod",
+          "count": 5,
+          "usagePercent": 100,
+          "record": {
+            "wins": 9,
+            "losses": 19,
+            "ties": 0,
+            "games": 28,
+            "winRate": 32.1429
+          }
+        }
+      ]
+    },
+    {
+      "name": "barbaracite",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 9,
+        "losses": 8,
+        "ties": 0,
+        "games": 17,
+        "winRate": 52.9412
+      },
+      "topPokemon": [
+        {
+          "id": "barbaracle",
+          "name": "barbaracle",
+          "count": 4,
+          "usagePercent": 100,
+          "record": {
+            "wins": 9,
+            "losses": 8,
+            "ties": 0,
+            "games": 17,
+            "winRate": 52.9412
+          }
+        }
+      ]
+    },
+    {
+      "name": "binding band",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 8,
+        "losses": 13,
+        "ties": 0,
+        "games": 21,
+        "winRate": 38.0952
+      },
+      "topPokemon": [
+        {
+          "id": "stunfisk-galar",
+          "name": "galarian stunfisk",
+          "count": 3,
+          "usagePercent": 75,
+          "record": {
+            "wins": 7,
+            "losses": 11,
+            "ties": 0,
+            "games": 18,
+            "winRate": 38.8889
+          }
+        },
+        {
+          "id": "toxapex",
+          "name": "toxapex",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 1,
+            "losses": 2,
+            "ties": 0,
+            "games": 3,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "emboarite",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 6,
+        "losses": 10,
+        "ties": 0,
+        "games": 16,
+        "winRate": 37.5
+      },
+      "topPokemon": [
+        {
+          "id": "emboar",
+          "name": "emboar",
+          "count": 4,
+          "usagePercent": 100,
+          "record": {
+            "wins": 6,
+            "losses": 10,
+            "ties": 0,
+            "games": 16,
+            "winRate": 37.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "houndoominite",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 8,
+        "losses": 12,
+        "ties": 0,
+        "games": 20,
+        "winRate": 40
+      },
+      "topPokemon": [
+        {
+          "id": "houndoom",
+          "name": "houndoom",
+          "count": 4,
+          "usagePercent": 100,
+          "record": {
+            "wins": 8,
+            "losses": 12,
+            "ties": 0,
+            "games": 20,
+            "winRate": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "king",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 17,
+        "losses": 6,
+        "ties": 0,
+        "games": 23,
+        "winRate": 73.913
+      },
+      "topPokemon": [
+        {
+          "id": "whimsicott",
+          "name": "whimsicott",
+          "count": 3,
+          "usagePercent": 75,
+          "record": {
+            "wins": 11,
+            "losses": 5,
+            "ties": 0,
+            "games": 16,
+            "winRate": 68.75
+          }
+        },
+        {
+          "id": "persian-alola",
+          "name": "alolan persian",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 6,
+            "losses": 1,
+            "ties": 0,
+            "games": 7,
+            "winRate": 85.7143
+          }
+        }
+      ]
+    },
+    {
+      "name": "scolipite",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 12,
+        "losses": 9,
+        "ties": 0,
+        "games": 21,
+        "winRate": 57.1429
+      },
+      "topPokemon": [
+        {
+          "id": "scolipede",
+          "name": "scolipede",
+          "count": 4,
+          "usagePercent": 100,
+          "record": {
+            "wins": 12,
+            "losses": 9,
+            "ties": 0,
+            "games": 21,
+            "winRate": 57.1429
+          }
+        }
+      ]
+    },
+    {
+      "name": "yache berry",
+      "count": 4,
+      "usagePercent": 0.062,
+      "record": {
+        "wins": 9,
+        "losses": 13,
+        "ties": 0,
+        "games": 22,
+        "winRate": 40.9091
+      },
+      "topPokemon": [
+        {
+          "id": "dragonite",
+          "name": "dragonite",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 5,
+            "losses": 2,
+            "ties": 0,
+            "games": 7,
+            "winRate": 71.4286
+          }
+        },
+        {
+          "id": "noivern",
+          "name": "noivern",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 2,
+            "losses": 1,
+            "ties": 0,
+            "games": 3,
+            "winRate": 66.6667
+          }
+        },
+        {
+          "id": "gliscor",
+          "name": "gliscor",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 1,
+          "usagePercent": 25,
+          "record": {
+            "wins": 0,
+            "losses": 7,
+            "ties": 0,
+            "games": 7,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "hard stone",
+      "count": 3,
+      "usagePercent": 0.0465,
+      "record": {
+        "wins": 9,
+        "losses": 11,
+        "ties": 0,
+        "games": 20,
+        "winRate": 45
+      },
+      "topPokemon": [
+        {
+          "id": "tauros-paldea-blaze",
+          "name": "paldean tauros blaze breed",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 3,
+            "losses": 2,
+            "ties": 0,
+            "games": 5,
+            "winRate": 60
+          }
+        },
+        {
+          "id": "aerodactyl",
+          "name": "aerodactyl",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 4,
+            "losses": 4,
+            "ties": 0,
+            "games": 8,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "arcanine-hisui",
+          "name": "hisuian arcanine",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 2,
+            "losses": 5,
+            "ties": 0,
+            "games": 7,
+            "winRate": 28.5714
+          }
+        }
+      ]
+    },
+    {
+      "name": "sharpedonite",
+      "count": 3,
+      "usagePercent": 0.0465,
+      "record": {
+        "wins": 5,
+        "losses": 10,
+        "ties": 0,
+        "games": 15,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "sharpedo",
+          "name": "sharpedo",
+          "count": 3,
+          "usagePercent": 100,
+          "record": {
+            "wins": 5,
+            "losses": 10,
+            "ties": 0,
+            "games": 15,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "shell bell",
+      "count": 3,
+      "usagePercent": 0.0465,
+      "record": {
+        "wins": 6,
+        "losses": 8,
+        "ties": 0,
+        "games": 14,
+        "winRate": 42.8571
+      },
+      "topPokemon": [
+        {
+          "id": "kommo-o",
+          "name": "kommo-o",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 2,
+            "losses": 1,
+            "ties": 0,
+            "games": 3,
+            "winRate": 66.6667
+          }
+        },
+        {
+          "id": "leafeon",
+          "name": "leafeon",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        },
+        {
+          "id": "ceruledge",
+          "name": "ceruledge",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0,
+            "games": 6,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "zoom lens",
+      "count": 3,
+      "usagePercent": 0.0465,
+      "record": {
+        "wins": 8,
+        "losses": 11,
+        "ties": 0,
+        "games": 19,
+        "winRate": 42.1053
+      },
+      "topPokemon": [
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 2,
+          "usagePercent": 66.6667,
+          "record": {
+            "wins": 3,
+            "losses": 8,
+            "ties": 0,
+            "games": 11,
+            "winRate": 27.2727
+          }
+        },
+        {
+          "id": "milotic",
+          "name": "milotic",
+          "count": 1,
+          "usagePercent": 33.3333,
+          "record": {
+            "wins": 5,
+            "losses": 3,
+            "ties": 0,
+            "games": 8,
+            "winRate": 62.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "charizardite-y",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "games": 12,
+        "winRate": 58.3333
+      },
+      "topPokemon": [
+        {
+          "id": "charizard",
+          "name": "charizard",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 7,
+            "losses": 5,
+            "ties": 0,
+            "games": 12,
+            "winRate": 58.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "culbur berry",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 1,
+        "games": 10,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "indeedee",
+          "name": "indeedee",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 3,
+            "losses": 6,
+            "ties": 1,
+            "games": 10,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "dragonitite",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 8,
+        "losses": 5,
+        "ties": 0,
+        "games": 13,
+        "winRate": 61.5385
+      },
+      "topPokemon": [
+        {
+          "id": "dragonite",
+          "name": "dragonite",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 8,
+            "losses": 5,
+            "ties": 0,
+            "games": 13,
+            "winRate": 61.5385
+          }
+        }
+      ]
+    },
+    {
+      "name": "falinksite",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 6,
+        "losses": 8,
+        "ties": 1,
+        "games": 15,
+        "winRate": 42.8571
+      },
+      "topPokemon": [
+        {
+          "id": "falinks",
+          "name": "falinks",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 6,
+            "losses": 8,
+            "ties": 1,
+            "games": 15,
+            "winRate": 42.8571
+          }
+        }
+      ]
+    },
+    {
+      "name": "frosslasite",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "games": 12,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "froslass",
+          "name": "froslass",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 4,
+            "losses": 8,
+            "ties": 0,
+            "games": 12,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "garchompitite",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "games": 13,
+        "winRate": 53.8462
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 7,
+            "losses": 6,
+            "ties": 0,
+            "games": 13,
+            "winRate": 53.8462
+          }
+        }
+      ]
+    },
+    {
+      "name": "glalitite",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 0,
+        "losses": 5,
+        "ties": 0,
+        "games": 5,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "glalie",
+          "name": "glalie",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 5,
+            "ties": 0,
+            "games": 5,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "light ball",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 4,
+        "losses": 7,
+        "ties": 0,
+        "games": 11,
+        "winRate": 36.3636
+      },
+      "topPokemon": [
+        {
+          "id": "sableye",
+          "name": "sableye",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 3,
+            "losses": 2,
+            "ties": 0,
+            "games": 5,
+            "winRate": 60
+          }
+        },
+        {
+          "id": "pikachu",
+          "name": "pikachu",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 1,
+            "losses": 5,
+            "ties": 0,
+            "games": 6,
+            "winRate": 16.6667
+          }
+        }
+      ]
+    },
+    {
+      "name": "raihunite y",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "games": 13,
+        "winRate": 53.8462
+      },
+      "topPokemon": [
+        {
+          "id": "raichu",
+          "name": "raichu",
+          "count": 2,
+          "usagePercent": 100,
+          "record": {
+            "wins": 7,
+            "losses": 6,
+            "ties": 0,
+            "games": 13,
+            "winRate": 53.8462
+          }
+        }
+      ]
+    },
+    {
+      "name": "silver powder",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 2,
+        "losses": 12,
+        "ties": 0,
+        "games": 14,
+        "winRate": 14.2857
+      },
+      "topPokemon": [
+        {
+          "id": "indeedee-f",
+          "name": "indeedee ♀",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 1,
+            "losses": 6,
+            "ties": 0,
+            "games": 7,
+            "winRate": 14.2857
+          }
+        },
+        {
+          "id": "scizor",
+          "name": "scizor",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 1,
+            "losses": 6,
+            "ties": 0,
+            "games": 7,
+            "winRate": 14.2857
+          }
+        }
+      ]
+    },
+    {
+      "name": "wacan berry",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 4,
+        "losses": 10,
+        "ties": 0,
+        "games": 14,
+        "winRate": 28.5714
+      },
+      "topPokemon": [
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0,
+            "games": 6,
+            "winRate": 33.3333
+          }
+        },
+        {
+          "id": "politoed",
+          "name": "politoed",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 2,
+            "losses": 6,
+            "ties": 0,
+            "games": 8,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "wise glasses",
+      "count": 2,
+      "usagePercent": 0.031,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "games": 9,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "gholdengo",
+          "name": "gholdengo",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        },
+        {
+          "id": "armarouge",
+          "name": "armarouge",
+          "count": 1,
+          "usagePercent": 50,
+          "record": {
+            "wins": 1,
+            "losses": 4,
+            "ties": 0,
+            "games": 5,
+            "winRate": 20
+          }
+        }
+      ]
+    },
+    {
+      "name": "absolite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 3,
+        "losses": 2,
+        "ties": 0,
+        "games": 5,
+        "winRate": 60
+      },
+      "topPokemon": [
+        {
+          "id": "absol",
+          "name": "absol",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 3,
+            "losses": 2,
+            "ties": 0,
+            "games": 5,
+            "winRate": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "aspear berry",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 7,
+        "losses": 2,
+        "ties": 0,
+        "games": 9,
+        "winRate": 77.7778
+      },
+      "topPokemon": [
+        {
+          "id": "pelipper",
+          "name": "pelipper",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 7,
+            "losses": 2,
+            "ties": 0,
+            "games": 9,
+            "winRate": 77.7778
+          }
+        }
+      ]
+    },
+    {
+      "name": "banettite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 1,
+        "losses": 1,
+        "ties": 0,
+        "games": 2,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "banette",
+          "name": "banette",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1,
+            "losses": 1,
+            "ties": 0,
+            "games": 2,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "big root",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 4,
+        "ties": 0,
+        "games": 4,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "venusaur",
+          "name": "venusaur",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 4,
+            "ties": 0,
+            "games": 4,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "chimechite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 5,
+        "losses": 2,
+        "ties": 0,
+        "games": 7,
+        "winRate": 71.4286
+      },
+      "topPokemon": [
+        {
+          "id": "chimecho",
+          "name": "chimecho",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 5,
+            "losses": 2,
+            "ties": 0,
+            "games": 7,
+            "winRate": 71.4286
+          }
+        }
+      ]
+    },
+    {
+      "name": "chopple berry",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "games": 6,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "kingambit",
+          "name": "kingambit",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 3,
+            "losses": 3,
+            "ties": 0,
+            "games": 6,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "garchopite z",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 3,
+        "ties": 0,
+        "games": 3,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "garchomp",
+          "name": "garchomp",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 3,
+            "ties": 0,
+            "games": 3,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "glimmonite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 1,
+        "losses": 3,
+        "ties": 0,
+        "games": 4,
+        "winRate": 25
+      },
+      "topPokemon": [
+        {
+          "id": "glimmora",
+          "name": "glimmora",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 1,
+            "losses": 3,
+            "ties": 0,
+            "games": 4,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "glimmorite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 0,
+        "games": 5,
+        "winRate": 40
+      },
+      "topPokemon": [
+        {
+          "id": "glimmora",
+          "name": "glimmora",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "heat rock",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 6,
+        "ties": 0,
+        "games": 8,
+        "winRate": 25
+      },
+      "topPokemon": [
+        {
+          "id": "torkoal",
+          "name": "torkoal",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 6,
+            "ties": 0,
+            "games": 8,
+            "winRate": 25
+          }
+        }
+      ]
+    },
+    {
+      "name": "icy rock",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 4,
+        "ties": 0,
+        "games": 4,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "ninetales-alola",
+          "name": "alolan ninetales",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 4,
+            "ties": 0,
+            "games": 4,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "leftover",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 8,
+        "losses": 3,
+        "ties": 0,
+        "games": 11,
+        "winRate": 72.7273
+      },
+      "topPokemon": [
+        {
+          "id": "malamar",
+          "name": "malamar",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 8,
+            "losses": 3,
+            "ties": 0,
+            "games": 11,
+            "winRate": 72.7273
+          }
+        }
+      ]
+    },
+    {
+      "name": "leppa berry",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 0,
+        "games": 2,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "pawmot",
+          "name": "pawmot",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0,
+            "games": 2,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "metronome",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 0,
+        "games": 2,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "basculegion",
+          "name": "basculegion",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0,
+            "games": 2,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "miracleseed",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 2,
+        "ties": 0,
+        "games": 4,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "rillaboom",
+          "name": "rillaboom",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "mysticwater",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 2,
+        "ties": 0,
+        "games": 4,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "palafin",
+          "name": "palafin",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "pixie plate",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "games": 6,
+        "winRate": 33.3333
+      },
+      "topPokemon": [
+        {
+          "id": "sylveon",
+          "name": "sylveon",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 4,
+            "ties": 0,
+            "games": 6,
+            "winRate": 33.3333
+          }
+        }
+      ]
+    },
+    {
+      "name": "samurite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 2,
+        "ties": 0,
+        "games": 4,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "golisopod",
+          "name": "golisopod",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "sharpbeak",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 2,
+        "ties": 0,
+        "games": 4,
+        "winRate": 50
+      },
+      "topPokemon": [
+        {
+          "id": "talonflame",
+          "name": "talonflame",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 2,
+            "ties": 0,
+            "games": 4,
+            "winRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "name": "smooth rock",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 0,
+        "games": 2,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "tyranitar",
+          "name": "tyranitar",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0,
+            "games": 2,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "sn",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 0,
+        "losses": 2,
+        "ties": 0,
+        "games": 2,
+        "winRate": 0
+      },
+      "topPokemon": [
+        {
+          "id": "kangaskhan",
+          "name": "kangaskhan",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 0,
+            "losses": 2,
+            "ties": 0,
+            "games": 2,
+            "winRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "staraptita",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 1,
+        "ties": 0,
+        "games": 3,
+        "winRate": 66.6667
+      },
+      "topPokemon": [
+        {
+          "id": "staraptor",
+          "name": "staraptor",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 1,
+            "ties": 0,
+            "games": 3,
+            "winRate": 66.6667
+          }
+        }
+      ]
+    },
+    {
+      "name": "straptorite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 0,
+        "games": 5,
+        "winRate": 40
+      },
+      "topPokemon": [
+        {
+          "id": "staraptor",
+          "name": "staraptor",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "tyrantarite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 0,
+        "games": 5,
+        "winRate": 40
+      },
+      "topPokemon": [
+        {
+          "id": "tyranitar",
+          "name": "tyranitar",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 2,
+            "losses": 3,
+            "ties": 0,
+            "games": 5,
+            "winRate": 40
+          }
+        }
+      ]
+    },
+    {
+      "name": "venosaurite",
+      "count": 1,
+      "usagePercent": 0.0155,
+      "record": {
+        "wins": 6,
+        "losses": 3,
+        "ties": 0,
+        "games": 9,
+        "winRate": 66.6667
+      },
+      "topPokemon": [
+        {
+          "id": "venusaur",
+          "name": "venusaur",
+          "count": 1,
+          "usagePercent": 100,
+          "record": {
+            "wins": 6,
+            "losses": 3,
+            "ties": 0,
+            "games": 9,
+            "winRate": 66.6667
+          }
+        }
+      ]
+    }
+  ]
+}

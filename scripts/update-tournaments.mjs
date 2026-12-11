@@ -1,175 +1,98 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fetchLimitless, LimitlessRateLimitError } from './limitless-api.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..');
-const dataPath = path.join(rootDir, 'public', 'data', 'regulation-m-a-tournaments.json');
-
-const game = 'VGC';
-const pageSize = 50;
-const targetRegulations = ['M-A', 'M-B'];
-const sources = [
-  {
-    id: 'vgc',
-    source: `https://play.limitlesstcg.com/api/tournaments?game=${game}`,
-    includeOnlyInferredRegulations: true,
-  },
-  ...targetRegulations.map((regulation) => ({
-    id: regulation.toLowerCase(),
-    source: `https://play.limitlesstcg.com/api/tournaments?game=${game}&format=${regulation}`,
-    fallbackRegulation: regulation,
-  })),
-];
-
-async function fetchTournamentPage(source, page) {
-  const response = await fetch(`${source}&page=${page}`);
-
-  if (!response.ok) {
-    throw new Error(`Limitless API returned ${response.status} ${response.statusText} for page ${page}`);
-  }
-
-  const tournaments = await response.json();
-
-  if (!Array.isArray(tournaments)) {
-    throw new Error(`Expected page ${page} to return an array`);
-  }
-
-  return tournaments;
-}
-
-function sortNewestFirst(tournaments) {
-  return [...tournaments].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-}
+const dataPath = new URL('../public/data/regulation-m-a-tournaments.json', import.meta.url);
+const source = 'https://play.limitlesstcg.com/api/tournaments?game=VGC';
+const pageSize = 100;
+const sinceArgument = process.argv.find((arg) => arg.startsWith('--since='));
+const overlapMs = 14 * 86_400_000;
 
 function dateOnly(value) {
   const date = new Date(value);
-
-  if (!Number.isFinite(date.getTime())) {
-    return value;
-  }
-
-  return date.toISOString().slice(0, 10);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
 }
 
-function inferRegulation(name) {
-  const normalizedName = String(name ?? '').toLowerCase();
-  const match = normalizedName.match(/\b(?:reg(?:ulation)?\s*)?m[\s-]*([ab])\b/i);
-
-  if (!match) {
-    return null;
-  }
-
-  return `M-${match[1].toUpperCase()}`;
+function championsRegulation(tournament) {
+  // Organizers sometimes use the previous API format when a new regulation launches.
+  const title = (tournament.name ?? '').normalize('NFKC');
+  const match = title.match(/\b(?:m\s*[-/\u2013\u2014]\s*([a-z])|reg(?:ulation)?\.?\s*(?:set\s+)?m\s*([a-z]))\b/i);
+  if (match) return 'M-' + (match[1] ?? match[2]).toUpperCase();
+  return /^M-[A-Z]$/.test(tournament.format) ? tournament.format : null;
 }
 
-function normalizeTournament(tournament, fallbackRegulation = null) {
-  const limitlessFormat = tournament.limitlessFormat ?? tournament.format;
-  const regulation = inferRegulation(tournament.name) ?? fallbackRegulation ?? tournament.format;
-
-  return {
-    ...tournament,
-    limitlessFormat,
-    format: regulation,
-    date: dateOnly(tournament.date),
-  };
+async function fetchTournamentPage(page) {
+  const response = await fetchLimitless(source + '&limit=' + pageSize + '&page=' + page);
+  if (!response.ok) throw new Error('Limitless tournament page ' + page + ' returned HTTP ' + response.status);
+  const tournaments = await response.json();
+  if (!Array.isArray(tournaments)) throw new Error('Expected a Limitless tournament array on page ' + page);
+  return tournaments;
 }
 
 async function main() {
   const file = JSON.parse((await readFile(dataPath, 'utf8')).replace(/^\uFEFF/, ''));
-  const existingIds = new Set(file.tournaments.map((tournament) => tournament.id));
-  const newTournaments = [];
-  const pagesBySource = {};
+  const latestLimitlessDate = file.tournaments.find((tournament) => tournament.limitlessFormat != null)?.date;
+  const lastImport = latestLimitlessDate ? Date.parse(latestLimitlessDate) : Date.now();
+  const since = sinceArgument?.slice('--since='.length)
+    ?? dateOnly(Math.min(Date.now(), lastImport) - overlapMs);
+  if (!since || dateOnly(since) !== since) throw new Error('Expected --since=YYYY-MM-DD.');
 
-  for (const sourceConfig of sources) {
-    let page = 1;
-    let shouldContinue = true;
+  const byId = new Map(file.tournaments.map((tournament) => [tournament.id, tournament]));
+  let added = 0;
+  let corrected = 0;
+  let pages = 0;
 
-    while (shouldContinue) {
-      const tournaments = await fetchTournamentPage(sourceConfig.source, page);
+  for (let page = 1; ; page += 1) {
+    const rows = await fetchTournamentPage(page);
+    if (!rows.length) break;
+    pages += 1;
+    let reachedOlderResults = false;
 
-      if (tournaments.length === 0) {
-        break;
+    for (const row of rows) {
+      const date = dateOnly(row.date);
+      if (!date) continue;
+      if (date < since) {
+        reachedOlderResults = true;
+        continue;
       }
 
-      for (const tournament of tournaments) {
-        if (existingIds.has(tournament.id)) {
-          shouldContinue = false;
-          break;
-        }
+      const format = championsRegulation(row);
+      if (!row.id || !row.players || !format) continue;
 
-        const inferredRegulation = inferRegulation(tournament.name);
-
-        if (sourceConfig.includeOnlyInferredRegulations && !targetRegulations.includes(inferredRegulation)) {
-          continue;
-        }
-
-        const normalizedTournament = normalizeTournament(tournament, sourceConfig.fallbackRegulation);
-
-        if (!targetRegulations.includes(normalizedTournament.format)) {
-          continue;
-        }
-
-        newTournaments.push(normalizedTournament);
-        existingIds.add(tournament.id);
+      const existing = byId.get(row.id);
+      if (!existing) {
+        byId.set(row.id, { ...row, limitlessFormat: row.format, format, date });
+        added += 1;
+      } else if (existing.format !== format || existing.limitlessFormat !== row.format) {
+        byId.set(row.id, { ...existing, format, limitlessFormat: row.format });
+        corrected += 1;
       }
-
-      page += 1;
     }
 
-    pagesBySource[sourceConfig.id] = page - 1;
+    if (reachedOlderResults) break;
   }
 
-  const normalizedExistingTournaments = file.tournaments.map((tournament) => normalizeTournament(tournament));
+  console.log('Added ' + added + ' and corrected ' + corrected + ' Limitless tournaments since ' + since + ' (' + pages + ' pages checked).');
+  if (!added && !corrected) return;
 
-  if (newTournaments.length === 0) {
-    const tournaments = sortNewestFirst(normalizedExistingTournaments);
-    const changed = JSON.stringify(tournaments) !== JSON.stringify(file.tournaments);
-
-    if (!changed) {
-      console.log('No new tournaments found.');
-      return;
-    }
-
-    const updatedFile = {
-      ...file,
-      source: sources[0].source,
-      sources: sources.map((sourceConfig) => sourceConfig.source),
-      game,
-      format: 'mixed',
-      regulations: targetRegulations,
-      fetchedAt: new Date().toISOString(),
-      pageSize,
-      pages: pagesBySource,
-      count: tournaments.length,
-      tournaments,
-    };
-
-    await writeFile(dataPath, `${JSON.stringify(updatedFile, null, 2)}\n`, 'utf8');
-    console.log('Normalized existing tournament dates.');
-    return;
-  }
-
-  const tournaments = sortNewestFirst([...newTournaments, ...normalizedExistingTournaments]);
-  const updatedFile = {
+  const tournaments = [...byId.values()].sort((a, b) => b.date.localeCompare(a.date));
+  await writeFile(dataPath, JSON.stringify({
     ...file,
-    source: sources[0].source,
-    sources: sources.map((sourceConfig) => sourceConfig.source),
-    game,
-    format: 'mixed',
-    regulations: targetRegulations,
+    source,
+    sources: [source],
+    regulations: [...new Set(tournaments.map((tournament) => tournament.format))].sort(),
     fetchedAt: new Date().toISOString(),
     pageSize,
-    pages: pagesBySource,
+    pages: { vgc: pages },
     count: tournaments.length,
     tournaments,
-  };
-
-  await writeFile(dataPath, `${JSON.stringify(updatedFile, null, 2)}\n`, 'utf8');
-  console.log(`Added ${newTournaments.length} new tournament${newTournaments.length === 1 ? '' : 's'}.`);
+  }, null, 2) + '\n', 'utf8');
 }
 
 main().catch((error) => {
+  if (error instanceof LimitlessRateLimitError) {
+    console.warn(error.message + ' The tournament scan will resume on the next refresh.');
+    return;
+  }
   console.error(error);
   process.exitCode = 1;
 });

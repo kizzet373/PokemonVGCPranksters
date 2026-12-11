@@ -7,6 +7,7 @@ import { DetailState, ModalShell } from '../common';
 export function TournamentStandingsModal({ tournament, onClose }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState(null);
+  const [unavailable, setUnavailable] = useState(false);
   const standings = details?.standings ?? [];
 
   useEffect(() => {
@@ -14,6 +15,7 @@ export function TournamentStandingsModal({ tournament, onClose }) {
 
     setDetails(null);
     setError(null);
+    setUnavailable(false);
 
     if (!tournament?.id) {
       return () => {
@@ -25,6 +27,7 @@ export function TournamentStandingsModal({ tournament, onClose }) {
       .then((nextDetails) => {
         if (!ignored) {
           setDetails(nextDetails);
+          setUnavailable(nextDetails === null);
         }
       })
       .catch((loadError) => {
@@ -51,13 +54,14 @@ export function TournamentStandingsModal({ tournament, onClose }) {
       title={formatPascalCase(tournament.name)}
       stats={[
         { label: 'Players', value: formatNumber(tournament.players) },
-        { label: 'Standings', value: details ? formatNumber(details.standingsCount ?? standings.length) : '...' },
+        { label: 'Standings', value: details ? formatNumber(details.standingsCount ?? standings.length) : unavailable ? '-' : '...' },
         { label: 'Format', value: formatTournamentFormat(tournament.format) },
         { label: 'Game', value: formatPascalCase(tournament.game) },
       ]}
     >
       {error ? <DetailState>Could not load standings for {formatPascalCase(tournament.name)}.</DetailState> : null}
-      {!error && !details ? <DetailState>Loading standings for {formatPascalCase(tournament.name)}...</DetailState> : null}
+      {unavailable ? <DetailState>Standings are not available yet.</DetailState> : null}
+      {!error && !details && !unavailable ? <DetailState>Loading standings for {formatPascalCase(tournament.name)}...</DetailState> : null}
       {details ? <TournamentStandingsBreakdown standings={standings} /> : null}
     </ModalShell>
   );

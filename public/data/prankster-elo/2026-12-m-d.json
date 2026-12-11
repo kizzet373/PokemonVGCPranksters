@@ -1,0 +1,4550 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T00:43:14.176Z",
+  "scope": {
+    "id": "2026-12-m-d",
+    "label": "December 2026 Reg M-D",
+    "type": "month",
+    "month": "2026-12",
+    "format": "M-D"
+  },
+  "source": {
+    "standingsIndex": "standings-index.json",
+    "standingsDirectory": "standings"
+  },
+  "notes": {
+    "pranksterElo": "Elo-inspired bounded index: 1500 multiplied by tournament size, placement, total tournaments, total win-rate, and recency modifiers, in that priority order. It is not pairwise Elo because Limitless standings do not include opponent-level match logs.",
+    "formula": "round(1500 * tournamentSizeModifier * placementModifier * totalTournamentsModifier * totalWinRateModifier * recencyModifier)",
+    "modifierRanges": "Tournament size 0.94-1.09, placement 0.90-1.16, total tournaments 0.87832-1.21528, total win-rate 0.9-1.16, recency 0.97-1.05.",
+    "placementWeighting": "Placement uses tournament-size weight, with top finishes receiving extra placement weight: top 32 1.5x, top 8 1.75x, top 2 2x, winner 2.5x.",
+    "metricEligibility": "Metric calculations exclude standings marked invalid because required data could not be resolved, plus standings where the player dropped on game 1."
+  },
+  "totals": {
+    "tournaments": 38,
+    "standings": 1656,
+    "excludedGameOneDrops": 175,
+    "excludedInvalidStandings": 8,
+    "players": 301,
+    "totalGamesPlayed": 8586,
+    "averageTournamentSize": 48.3947,
+    "indexedTournaments": 1007,
+    "indexedStandings": 63405
+  },
+  "players": [
+    {
+      "rank": 1,
+      "id": "lilipup951",
+      "name": "evan m",
+      "country": "us",
+      "pranksterElo": 2310,
+      "tournaments": 4,
+      "averageSize": 105.75,
+      "record": {
+        "wins": 19,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 79.1667
+      }
+    },
+    {
+      "rank": 2,
+      "id": "tricki",
+      "name": "tricki",
+      "country": "de",
+      "pranksterElo": 2301,
+      "tournaments": 8,
+      "averageSize": 81.125,
+      "record": {
+        "wins": 31,
+        "losses": 21,
+        "ties": 0,
+        "winRate": 59.6154
+      }
+    },
+    {
+      "rank": 3,
+      "id": "zachk052510",
+      "name": "zach k",
+      "country": "us",
+      "pranksterElo": 2300,
+      "tournaments": 3,
+      "averageSize": 101.3333,
+      "record": {
+        "wins": 20,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 83.3333
+      }
+    },
+    {
+      "rank": 4,
+      "id": "altkyle",
+      "name": "altkyle",
+      "country": "gb",
+      "pranksterElo": 2285,
+      "tournaments": 4,
+      "averageSize": 92.25,
+      "record": {
+        "wins": 23,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 71.875
+      }
+    },
+    {
+      "rank": 5,
+      "id": "trashstarqueen",
+      "name": "trashstarqueen",
+      "country": null,
+      "pranksterElo": 2282,
+      "tournaments": 3,
+      "averageSize": 110.3333,
+      "record": {
+        "wins": 24,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 77.4194
+      }
+    },
+    {
+      "rank": 6,
+      "id": "frogo",
+      "name": "frogo",
+      "country": "gb",
+      "pranksterElo": 2280,
+      "tournaments": 4,
+      "averageSize": 70.25,
+      "record": {
+        "wins": 23,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 71.875
+      }
+    },
+    {
+      "rank": 7,
+      "id": "shaikhvgc786",
+      "name": "shaikhvgc786",
+      "country": "in",
+      "pranksterElo": 2266,
+      "tournaments": 5,
+      "averageSize": 104.6,
+      "record": {
+        "wins": 24,
+        "losses": 13,
+        "ties": 0,
+        "winRate": 64.8649
+      }
+    },
+    {
+      "rank": 8,
+      "id": "testing444",
+      "name": "testing444",
+      "country": "ch",
+      "pranksterElo": 2245,
+      "tournaments": 6,
+      "averageSize": 86.5,
+      "record": {
+        "wins": 27,
+        "losses": 14,
+        "ties": 0,
+        "winRate": 65.8537
+      }
+    },
+    {
+      "rank": 9,
+      "id": "die_kampfstube",
+      "name": "kst| kampfi",
+      "country": "de",
+      "pranksterElo": 2244,
+      "tournaments": 5,
+      "averageSize": 48.8,
+      "record": {
+        "wins": 22,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 64.7059
+      }
+    },
+    {
+      "rank": 10,
+      "id": "tenki",
+      "name": "tenki",
+      "country": "my",
+      "pranksterElo": 2243,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 19,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 82.6087
+      }
+    },
+    {
+      "rank": 11,
+      "id": "leon000",
+      "name": "leon000",
+      "country": "ch",
+      "pranksterElo": 2220,
+      "tournaments": 4,
+      "averageSize": 103.25,
+      "record": {
+        "wins": 19,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 65.5172
+      }
+    },
+    {
+      "rank": 12,
+      "id": "gielbakker",
+      "name": "gielbakker",
+      "country": "nl",
+      "pranksterElo": 2218,
+      "tournaments": 4,
+      "averageSize": 74,
+      "record": {
+        "wins": 15,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 13,
+      "id": "gotou",
+      "name": "gotou",
+      "country": "jp",
+      "pranksterElo": 2212,
+      "tournaments": 6,
+      "averageSize": 93.3333,
+      "record": {
+        "wins": 23,
+        "losses": 16,
+        "ties": 0,
+        "winRate": 58.9744
+      }
+    },
+    {
+      "rank": 14,
+      "id": "dialghite",
+      "name": "dialghite",
+      "country": "it",
+      "pranksterElo": 2212,
+      "tournaments": 4,
+      "averageSize": 97,
+      "record": {
+        "wins": 15,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 71.4286
+      }
+    },
+    {
+      "rank": 15,
+      "id": "solemn",
+      "name": "solemn",
+      "country": "be",
+      "pranksterElo": 2209,
+      "tournaments": 4,
+      "averageSize": 87,
+      "record": {
+        "wins": 19,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 65.5172
+      }
+    },
+    {
+      "rank": 16,
+      "id": "karlfring",
+      "name": "nyu lai",
+      "country": "fr",
+      "pranksterElo": 2189,
+      "tournaments": 4,
+      "averageSize": 81,
+      "record": {
+        "wins": 17,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 65.3846
+      }
+    },
+    {
+      "rank": 17,
+      "id": "michaelderbeste",
+      "name": "michaelderbeste",
+      "country": "de",
+      "pranksterElo": 2189,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 16,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 72.7273
+      }
+    },
+    {
+      "rank": 18,
+      "id": "lellocartello",
+      "name": "lellocartello",
+      "country": "it",
+      "pranksterElo": 2185,
+      "tournaments": 3,
+      "averageSize": 100,
+      "record": {
+        "wins": 16,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 69.5652
+      }
+    },
+    {
+      "rank": 19,
+      "id": "byfrost1",
+      "name": "byfrost1",
+      "country": "pa",
+      "pranksterElo": 2173,
+      "tournaments": 4,
+      "averageSize": 96.75,
+      "record": {
+        "wins": 16,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 20,
+      "id": "fluffy_m1n",
+      "name": "fluffy_m1n",
+      "country": "us",
+      "pranksterElo": 2173,
+      "tournaments": 2,
+      "averageSize": 42.5,
+      "record": {
+        "wins": 10,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 83.3333
+      }
+    },
+    {
+      "rank": 21,
+      "id": "eddielr24",
+      "name": "great papayaman",
+      "country": null,
+      "pranksterElo": 2173,
+      "tournaments": 2,
+      "averageSize": 146,
+      "record": {
+        "wins": 13,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 81.25
+      }
+    },
+    {
+      "rank": 22,
+      "id": "vinnamon",
+      "name": "vinnamon",
+      "country": "sv",
+      "pranksterElo": 2168,
+      "tournaments": 4,
+      "averageSize": 54.5,
+      "record": {
+        "wins": 16,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 64
+      }
+    },
+    {
+      "rank": 23,
+      "id": "byte_v24",
+      "name": "byte_v24",
+      "country": "it",
+      "pranksterElo": 2167,
+      "tournaments": 2,
+      "averageSize": 146,
+      "record": {
+        "wins": 14,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 73.6842
+      }
+    },
+    {
+      "rank": 24,
+      "id": "suruga",
+      "name": "suruga",
+      "country": "no",
+      "pranksterElo": 2166,
+      "tournaments": 3,
+      "averageSize": 90.3333,
+      "record": {
+        "wins": 16,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 69.5652
+      }
+    },
+    {
+      "rank": 25,
+      "id": "celli1904",
+      "name": "celli1904",
+      "country": "de",
+      "pranksterElo": 2163,
+      "tournaments": 10,
+      "averageSize": 81.6,
+      "record": {
+        "wins": 20,
+        "losses": 22,
+        "ties": 0,
+        "winRate": 47.619
+      }
+    },
+    {
+      "rank": 26,
+      "id": "sitrusc",
+      "name": "sitrusc",
+      "country": "ca",
+      "pranksterElo": 2158,
+      "tournaments": 3,
+      "averageSize": 99,
+      "record": {
+        "wins": 15,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 65.2174
+      }
+    },
+    {
+      "rank": 27,
+      "id": "rinaldileo",
+      "name": "rinaldileo",
+      "country": "br",
+      "pranksterElo": 2156,
+      "tournaments": 3,
+      "averageSize": 70.6667,
+      "record": {
+        "wins": 10,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 76.9231
+      }
+    },
+    {
+      "rank": 28,
+      "id": "failandimprove",
+      "name": "failandimprove",
+      "country": "se",
+      "pranksterElo": 2153,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 13,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 72.2222
+      }
+    },
+    {
+      "rank": 29,
+      "id": "magic_rana",
+      "name": "magic_rana",
+      "country": "kr",
+      "pranksterElo": 2149,
+      "tournaments": 2,
+      "averageSize": 89,
+      "record": {
+        "wins": 13,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 76.4706
+      }
+    },
+    {
+      "rank": 30,
+      "id": "farigiboy",
+      "name": "farigiboy",
+      "country": "de",
+      "pranksterElo": 2141,
+      "tournaments": 2,
+      "averageSize": 110,
+      "record": {
+        "wins": 11,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 73.3333
+      }
+    },
+    {
+      "rank": 31,
+      "id": "angelo6710",
+      "name": "angelo6710",
+      "country": "es",
+      "pranksterElo": 2139,
+      "tournaments": 3,
+      "averageSize": 59,
+      "record": {
+        "wins": 9,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 32,
+      "id": "tigerozi11",
+      "name": "tigerozi11",
+      "country": "gb",
+      "pranksterElo": 2137,
+      "tournaments": 2,
+      "averageSize": 59,
+      "record": {
+        "wins": 10,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 83.3333
+      }
+    },
+    {
+      "rank": 33,
+      "id": "ziriux",
+      "name": "bruno quiroga",
+      "country": "ar",
+      "pranksterElo": 2136,
+      "tournaments": 3,
+      "averageSize": 52.3333,
+      "record": {
+        "wins": 15,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 34,
+      "id": "tobifiora7",
+      "name": "tobifiora7",
+      "country": "ar",
+      "pranksterElo": 2129,
+      "tournaments": 2,
+      "averageSize": 108,
+      "record": {
+        "wins": 11,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 68.75
+      }
+    },
+    {
+      "rank": 35,
+      "id": "justasillyyoshi",
+      "name": "alexander daly",
+      "country": "au",
+      "pranksterElo": 2128,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 11,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 68.75
+      }
+    },
+    {
+      "rank": 36,
+      "id": "furnoz",
+      "name": "furnoz",
+      "country": "fr",
+      "pranksterElo": 2127,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 13,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 68.4211
+      }
+    },
+    {
+      "rank": 37,
+      "id": "xuanivgc",
+      "name": "xuanivgc",
+      "country": "be",
+      "pranksterElo": 2125,
+      "tournaments": 4,
+      "averageSize": 44.5,
+      "record": {
+        "wins": 15,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 38,
+      "id": "tfz_jhinting",
+      "name": "tfz_jhinting",
+      "country": "ru",
+      "pranksterElo": 2123,
+      "tournaments": 2,
+      "averageSize": 76.5,
+      "record": {
+        "wins": 12,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 80
+      }
+    },
+    {
+      "rank": 39,
+      "id": "nanamixd",
+      "name": "nanamixd",
+      "country": "it",
+      "pranksterElo": 2121,
+      "tournaments": 2,
+      "averageSize": 65,
+      "record": {
+        "wins": 8,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 80
+      }
+    },
+    {
+      "rank": 40,
+      "id": "deluludondozo",
+      "name": "deluludondozo",
+      "country": "cl",
+      "pranksterElo": 2114,
+      "tournaments": 2,
+      "averageSize": 111.5,
+      "record": {
+        "wins": 11,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 64.7059
+      }
+    },
+    {
+      "rank": 41,
+      "id": "jaguarr",
+      "name": "jaguarr",
+      "country": "it",
+      "pranksterElo": 2112,
+      "tournaments": 2,
+      "averageSize": 71.5,
+      "record": {
+        "wins": 9,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 42,
+      "id": "hazarai",
+      "name": "hazarai",
+      "country": "gb",
+      "pranksterElo": 2107,
+      "tournaments": 3,
+      "averageSize": 98.3333,
+      "record": {
+        "wins": 13,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 59.0909
+      }
+    },
+    {
+      "rank": 43,
+      "id": "silo",
+      "name": "silo",
+      "country": "it",
+      "pranksterElo": 2107,
+      "tournaments": 3,
+      "averageSize": 60.3333,
+      "record": {
+        "wins": 12,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 70.5882
+      }
+    },
+    {
+      "rank": 44,
+      "id": "gus_0z",
+      "name": "gus_0z",
+      "country": "br",
+      "pranksterElo": 2100,
+      "tournaments": 4,
+      "averageSize": 74.5,
+      "record": {
+        "wins": 14,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 45,
+      "id": "jaywarwick",
+      "name": "jaywarwick",
+      "country": "gb",
+      "pranksterElo": 2099,
+      "tournaments": 3,
+      "averageSize": 54,
+      "record": {
+        "wins": 10,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 46,
+      "id": "kotori",
+      "name": "kotori",
+      "country": "jp",
+      "pranksterElo": 2098,
+      "tournaments": 2,
+      "averageSize": 21,
+      "record": {
+        "wins": 9,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 81.8182
+      }
+    },
+    {
+      "rank": 47,
+      "id": "squib",
+      "name": "squib",
+      "country": "us",
+      "pranksterElo": 2098,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 11,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 64.7059
+      }
+    },
+    {
+      "rank": 48,
+      "id": "m4rcos",
+      "name": "m4rcos",
+      "country": "es",
+      "pranksterElo": 2094,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 11,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 64.7059
+      }
+    },
+    {
+      "rank": 49,
+      "id": "pomelo",
+      "name": "pomelo",
+      "country": "cn",
+      "pranksterElo": 2091,
+      "tournaments": 3,
+      "averageSize": 19,
+      "record": {
+        "wins": 11,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 68.75
+      }
+    },
+    {
+      "rank": 50,
+      "id": "kmmuller2020",
+      "name": "kmmuller2020",
+      "country": "au",
+      "pranksterElo": 2085,
+      "tournaments": 4,
+      "averageSize": 52.5,
+      "record": {
+        "wins": 13,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 59.0909
+      }
+    },
+    {
+      "rank": 51,
+      "id": "liebesleidvgc",
+      "name": "matias hernandez",
+      "country": "ar",
+      "pranksterElo": 2072,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 10,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 71.4286
+      }
+    },
+    {
+      "rank": 52,
+      "id": "silverland",
+      "name": "silverland",
+      "country": "us",
+      "pranksterElo": 2071,
+      "tournaments": 8,
+      "averageSize": 58.25,
+      "record": {
+        "wins": 15,
+        "losses": 16,
+        "ties": 0,
+        "winRate": 48.3871
+      }
+    },
+    {
+      "rank": 53,
+      "id": "viniciusr",
+      "name": "viniciusr",
+      "country": "br",
+      "pranksterElo": 2070,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 9,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 54,
+      "id": "shinbu",
+      "name": "shinbu",
+      "country": "es",
+      "pranksterElo": 2069,
+      "tournaments": 2,
+      "averageSize": 50.5,
+      "record": {
+        "wins": 6,
+        "losses": 1,
+        "ties": 0,
+        "winRate": 85.7143
+      }
+    },
+    {
+      "rank": 55,
+      "id": "kaze147",
+      "name": "kaze147",
+      "country": "pr",
+      "pranksterElo": 2068,
+      "tournaments": 5,
+      "averageSize": 89.8,
+      "record": {
+        "wins": 16,
+        "losses": 16,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 56,
+      "id": "florens44",
+      "name": "florens44",
+      "country": "de",
+      "pranksterElo": 2062,
+      "tournaments": 4,
+      "averageSize": 103.5,
+      "record": {
+        "wins": 12,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 57,
+      "id": "argylevgc",
+      "name": "argylevgc",
+      "country": "us",
+      "pranksterElo": 2061,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 9,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 58,
+      "id": "zipvgc",
+      "name": "zipvgc",
+      "country": null,
+      "pranksterElo": 2059,
+      "tournaments": 2,
+      "averageSize": 145,
+      "record": {
+        "wins": 7,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 70
+      }
+    },
+    {
+      "rank": 59,
+      "id": "yummzvgc",
+      "name": "yummzvgc",
+      "country": "us",
+      "pranksterElo": 2058,
+      "tournaments": 3,
+      "averageSize": 19,
+      "record": {
+        "wins": 10,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 60,
+      "id": "yuma0o",
+      "name": "yuma0o",
+      "country": "it",
+      "pranksterElo": 2058,
+      "tournaments": 2,
+      "averageSize": 51,
+      "record": {
+        "wins": 9,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 64.2857
+      }
+    },
+    {
+      "rank": 61,
+      "id": "yisso",
+      "name": "yisso",
+      "country": "it",
+      "pranksterElo": 2053,
+      "tournaments": 4,
+      "averageSize": 80,
+      "record": {
+        "wins": 10,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 58.8235
+      }
+    },
+    {
+      "rank": 62,
+      "id": "stonestormvgc",
+      "name": "stonestormvgc",
+      "country": "cl",
+      "pranksterElo": 2052,
+      "tournaments": 3,
+      "averageSize": 96.6667,
+      "record": {
+        "wins": 11,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 61.1111
+      }
+    },
+    {
+      "rank": 63,
+      "id": "ewanga",
+      "name": "ewanga",
+      "country": "gb",
+      "pranksterElo": 2048,
+      "tournaments": 2,
+      "averageSize": 51,
+      "record": {
+        "wins": 9,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 64.2857
+      }
+    },
+    {
+      "rank": 64,
+      "id": "qwertzu7002",
+      "name": "qwertzu7002",
+      "country": "de",
+      "pranksterElo": 2048,
+      "tournaments": 2,
+      "averageSize": 76.5,
+      "record": {
+        "wins": 10,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 62.5
+      }
+    },
+    {
+      "rank": 65,
+      "id": "peppe",
+      "name": "peppe",
+      "country": "it",
+      "pranksterElo": 2047,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 11,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 64.7059
+      }
+    },
+    {
+      "rank": 66,
+      "id": "joethefenix",
+      "name": "joethefenix",
+      "country": "us",
+      "pranksterElo": 2045,
+      "tournaments": 2,
+      "averageSize": 51.5,
+      "record": {
+        "wins": 9,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 64.2857
+      }
+    },
+    {
+      "rank": 67,
+      "id": "midomidori",
+      "name": "midomidori",
+      "country": "be",
+      "pranksterElo": 2045,
+      "tournaments": 2,
+      "averageSize": 66,
+      "record": {
+        "wins": 9,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 64.2857
+      }
+    },
+    {
+      "rank": 68,
+      "id": "nightkagenou",
+      "name": "nightkagenou",
+      "country": "vn",
+      "pranksterElo": 2044,
+      "tournaments": 2,
+      "averageSize": 110,
+      "record": {
+        "wins": 3,
+        "losses": 1,
+        "ties": 0,
+        "winRate": 75
+      }
+    },
+    {
+      "rank": 69,
+      "id": "lordao",
+      "name": "lordao",
+      "country": "br",
+      "pranksterElo": 2041,
+      "tournaments": 3,
+      "averageSize": 66,
+      "record": {
+        "wins": 11,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 55
+      }
+    },
+    {
+      "rank": 70,
+      "id": "begonia17",
+      "name": "begonia17",
+      "country": "es",
+      "pranksterElo": 2040,
+      "tournaments": 8,
+      "averageSize": 62.875,
+      "record": {
+        "wins": 15,
+        "losses": 24,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 71,
+      "id": "erinus",
+      "name": "erinus",
+      "country": "gb",
+      "pranksterElo": 2036,
+      "tournaments": 2,
+      "averageSize": 51,
+      "record": {
+        "wins": 9,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 64.2857
+      }
+    },
+    {
+      "rank": 72,
+      "id": "gwiyomi",
+      "name": "gwiyomi",
+      "country": "ph",
+      "pranksterElo": 2030,
+      "tournaments": 4,
+      "averageSize": 47.25,
+      "record": {
+        "wins": 10,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 73,
+      "id": "kingnoahc17",
+      "name": "kingnoahc17",
+      "country": "us",
+      "pranksterElo": 2030,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 74,
+      "id": "joyboy54",
+      "name": "joyboy54",
+      "country": "jp",
+      "pranksterElo": 2028,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 9,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 75,
+      "id": "gonzalo_58",
+      "name": "gonzalo_58",
+      "country": "es",
+      "pranksterElo": 2025,
+      "tournaments": 2,
+      "averageSize": 77,
+      "record": {
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 76,
+      "id": "decvgc",
+      "name": "decvgc",
+      "country": "us",
+      "pranksterElo": 2023,
+      "tournaments": 2,
+      "averageSize": 60.5,
+      "record": {
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 77,
+      "id": "jamsgameroom",
+      "name": "jamsgameroom",
+      "country": "us",
+      "pranksterElo": 2022,
+      "tournaments": 2,
+      "averageSize": 63.5,
+      "record": {
+        "wins": 8,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 78,
+      "id": "ragnelson",
+      "name": "ragnelson",
+      "country": "br",
+      "pranksterElo": 2022,
+      "tournaments": 2,
+      "averageSize": 62.5,
+      "record": {
+        "wins": 8,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 72.7273
+      }
+    },
+    {
+      "rank": 79,
+      "id": "duckoooo",
+      "name": "duckoooo",
+      "country": "in",
+      "pranksterElo": 2021,
+      "tournaments": 3,
+      "averageSize": 94.3333,
+      "record": {
+        "wins": 10,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 52.6316
+      }
+    },
+    {
+      "rank": 80,
+      "id": "jvapaixao",
+      "name": "jvapaixao",
+      "country": "br",
+      "pranksterElo": 2020,
+      "tournaments": 2,
+      "averageSize": 125.5,
+      "record": {
+        "wins": 9,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 52.9412
+      }
+    },
+    {
+      "rank": 81,
+      "id": "emanuele12340",
+      "name": "emanuele12340",
+      "country": "it",
+      "pranksterElo": 2018,
+      "tournaments": 5,
+      "averageSize": 55.2,
+      "record": {
+        "wins": 13,
+        "losses": 17,
+        "ties": 0,
+        "winRate": 43.3333
+      }
+    },
+    {
+      "rank": 82,
+      "id": "smalls",
+      "name": "smalls",
+      "country": "us",
+      "pranksterElo": 2011,
+      "tournaments": 4,
+      "averageSize": 85.25,
+      "record": {
+        "wins": 10,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 52.6316
+      }
+    },
+    {
+      "rank": 83,
+      "id": "adri_01",
+      "name": "adri_01",
+      "country": "es",
+      "pranksterElo": 2009,
+      "tournaments": 3,
+      "averageSize": 89,
+      "record": {
+        "wins": 10,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 52.6316
+      }
+    },
+    {
+      "rank": 84,
+      "id": "hugovgc87",
+      "name": "hugovgc87",
+      "country": "no",
+      "pranksterElo": 2005,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 85,
+      "id": "lorien",
+      "name": "lorien",
+      "country": "es",
+      "pranksterElo": 2005,
+      "tournaments": 2,
+      "averageSize": 75.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 86,
+      "id": "xbro1441",
+      "name": "xbro1441",
+      "country": "it",
+      "pranksterElo": 2004,
+      "tournaments": 3,
+      "averageSize": 86.6667,
+      "record": {
+        "wins": 9,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 52.9412
+      }
+    },
+    {
+      "rank": 87,
+      "id": "miguellasnor",
+      "name": "luis miguel",
+      "country": "br",
+      "pranksterElo": 2001,
+      "tournaments": 3,
+      "averageSize": 77.3333,
+      "record": {
+        "wins": 10,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 88,
+      "id": "marhiz",
+      "name": "camnair .",
+      "country": "ar",
+      "pranksterElo": 1997,
+      "tournaments": 3,
+      "averageSize": 59.6667,
+      "record": {
+        "wins": 10,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 89,
+      "id": "edensoul",
+      "name": "t-atr | eden-soul",
+      "country": "br",
+      "pranksterElo": 1997,
+      "tournaments": 2,
+      "averageSize": 94.5,
+      "record": {
+        "wins": 9,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 90,
+      "id": "yukiie",
+      "name": "yukiie",
+      "country": "in",
+      "pranksterElo": 1996,
+      "tournaments": 2,
+      "averageSize": 119,
+      "record": {
+        "wins": 10,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 58.8235
+      }
+    },
+    {
+      "rank": 91,
+      "id": "storm2184",
+      "name": "storm2184",
+      "country": "us",
+      "pranksterElo": 1994,
+      "tournaments": 3,
+      "averageSize": 52,
+      "record": {
+        "wins": 8,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 53.3333
+      }
+    },
+    {
+      "rank": 92,
+      "id": "lazthepotato",
+      "name": "lazthepotato",
+      "country": "ca",
+      "pranksterElo": 1992,
+      "tournaments": 2,
+      "averageSize": 51.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 93,
+      "id": "415jason",
+      "name": "415jason",
+      "country": "us",
+      "pranksterElo": 1990,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 94,
+      "id": "e1diablo",
+      "name": "e1diablo",
+      "country": "in",
+      "pranksterElo": 1989,
+      "tournaments": 5,
+      "averageSize": 54.2,
+      "record": {
+        "wins": 11,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 95,
+      "id": "lakenta",
+      "name": "lakenta",
+      "country": "us",
+      "pranksterElo": 1983,
+      "tournaments": 3,
+      "averageSize": 63.6667,
+      "record": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 96,
+      "id": "cj__black98",
+      "name": "cj__black98",
+      "country": "pr",
+      "pranksterElo": 1983,
+      "tournaments": 2,
+      "averageSize": 45,
+      "record": {
+        "wins": 8,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 61.5385
+      }
+    },
+    {
+      "rank": 97,
+      "id": "syl",
+      "name": "syl",
+      "country": "my",
+      "pranksterElo": 1983,
+      "tournaments": 2,
+      "averageSize": 46.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 98,
+      "id": "charpie",
+      "name": "charpie",
+      "country": "cl",
+      "pranksterElo": 1981,
+      "tournaments": 2,
+      "averageSize": 92.5,
+      "record": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 99,
+      "id": "thex",
+      "name": "thiago lópez",
+      "country": "ar",
+      "pranksterElo": 1977,
+      "tournaments": 3,
+      "averageSize": 56.3333,
+      "record": {
+        "wins": 10,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 100,
+      "id": "smogolem",
+      "name": "smogolem",
+      "country": null,
+      "pranksterElo": 1977,
+      "tournaments": 2,
+      "averageSize": 94,
+      "record": {
+        "wins": 8,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 61.5385
+      }
+    },
+    {
+      "rank": 101,
+      "id": "yukimoth",
+      "name": "yukimoth",
+      "country": "it",
+      "pranksterElo": 1977,
+      "tournaments": 2,
+      "averageSize": 24,
+      "record": {
+        "wins": 7,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 63.6364
+      }
+    },
+    {
+      "rank": 102,
+      "id": "ludikrik",
+      "name": "ludikrik",
+      "country": "fr",
+      "pranksterElo": 1976,
+      "tournaments": 2,
+      "averageSize": 82,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 103,
+      "id": "sts",
+      "name": "sts",
+      "country": "no",
+      "pranksterElo": 1973,
+      "tournaments": 6,
+      "averageSize": 74.5,
+      "record": {
+        "wins": 11,
+        "losses": 18,
+        "ties": 0,
+        "winRate": 37.931
+      }
+    },
+    {
+      "rank": 104,
+      "id": "inathehumble",
+      "name": "inathehumble",
+      "country": "be",
+      "pranksterElo": 1973,
+      "tournaments": 5,
+      "averageSize": 106.6,
+      "record": {
+        "wins": 10,
+        "losses": 14,
+        "ties": 0,
+        "winRate": 41.6667
+      }
+    },
+    {
+      "rank": 105,
+      "id": "yoshi1267",
+      "name": "yoshi1267",
+      "country": "de",
+      "pranksterElo": 1973,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 106,
+      "id": "hooper",
+      "name": "hooper",
+      "country": "us",
+      "pranksterElo": 1970,
+      "tournaments": 2,
+      "averageSize": 146.5,
+      "record": {
+        "wins": 8,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 53.3333
+      }
+    },
+    {
+      "rank": 107,
+      "id": "aro",
+      "name": "aro",
+      "country": "es",
+      "pranksterElo": 1964,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 108,
+      "id": "franciscomco",
+      "name": "franciscomco",
+      "country": "us",
+      "pranksterElo": 1961,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 7,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 109,
+      "id": "svenny",
+      "name": "svenny",
+      "country": "nl",
+      "pranksterElo": 1958,
+      "tournaments": 3,
+      "averageSize": 82,
+      "record": {
+        "wins": 7,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 110,
+      "id": "astrocatvgc",
+      "name": "astrocatvgc",
+      "country": "us",
+      "pranksterElo": 1957,
+      "tournaments": 2,
+      "averageSize": 71.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 111,
+      "id": "moreiraxyz07",
+      "name": "moreiraxyz07",
+      "country": "br",
+      "pranksterElo": 1956,
+      "tournaments": 2,
+      "averageSize": 125.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 112,
+      "id": "ilrepe",
+      "name": "ilrepe",
+      "country": "it",
+      "pranksterElo": 1954,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 113,
+      "id": "koroko58",
+      "name": "koroko58",
+      "country": null,
+      "pranksterElo": 1950,
+      "tournaments": 2,
+      "averageSize": 95.5,
+      "record": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 114,
+      "id": "naovi",
+      "name": "naovi",
+      "country": "es",
+      "pranksterElo": 1949,
+      "tournaments": 3,
+      "averageSize": 65.3333,
+      "record": {
+        "wins": 7,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 63.6364
+      }
+    },
+    {
+      "rank": 115,
+      "id": "frankina",
+      "name": "francisco kinaszuk",
+      "country": "ar",
+      "pranksterElo": 1949,
+      "tournaments": 2,
+      "averageSize": 44.5,
+      "record": {
+        "wins": 8,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 61.5385
+      }
+    },
+    {
+      "rank": 116,
+      "id": "katiclus",
+      "name": "katiclus",
+      "country": "de",
+      "pranksterElo": 1946,
+      "tournaments": 3,
+      "averageSize": 99.6667,
+      "record": {
+        "wins": 8,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 117,
+      "id": "mikuisdagoat",
+      "name": "mikuisdagoat",
+      "country": "in",
+      "pranksterElo": 1946,
+      "tournaments": 2,
+      "averageSize": 72.5,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 118,
+      "id": "magovgc",
+      "name": "magovgc",
+      "country": "us",
+      "pranksterElo": 1943,
+      "tournaments": 2,
+      "averageSize": 48,
+      "record": {
+        "wins": 6,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 46.1538
+      }
+    },
+    {
+      "rank": 119,
+      "id": "n_neutral",
+      "name": "n_neutral",
+      "country": "jp",
+      "pranksterElo": 1942,
+      "tournaments": 2,
+      "averageSize": 126.5,
+      "record": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 120,
+      "id": "huntervgc2326",
+      "name": "huntervgc2326",
+      "country": "us",
+      "pranksterElo": 1940,
+      "tournaments": 6,
+      "averageSize": 75,
+      "record": {
+        "wins": 10,
+        "losses": 16,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 121,
+      "id": "javigh_05",
+      "name": "javigh_05",
+      "country": "es",
+      "pranksterElo": 1940,
+      "tournaments": 2,
+      "averageSize": 145,
+      "record": {
+        "wins": 6,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 35.2941
+      }
+    },
+    {
+      "rank": 122,
+      "id": "odlaa",
+      "name": "odlaa",
+      "country": "de",
+      "pranksterElo": 1939,
+      "tournaments": 6,
+      "averageSize": 73.5,
+      "record": {
+        "wins": 9,
+        "losses": 14,
+        "ties": 0,
+        "winRate": 39.1304
+      }
+    },
+    {
+      "rank": 123,
+      "id": "vortex_bhai",
+      "name": "vortex_bhai",
+      "country": "in",
+      "pranksterElo": 1939,
+      "tournaments": 4,
+      "averageSize": 94.5,
+      "record": {
+        "wins": 9,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 45
+      }
+    },
+    {
+      "rank": 124,
+      "id": "h4m6urg3r",
+      "name": "blackout k",
+      "country": "de",
+      "pranksterElo": 1938,
+      "tournaments": 2,
+      "averageSize": 60,
+      "record": {
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 125,
+      "id": "cactusmax",
+      "name": "cactusmax",
+      "country": "ua",
+      "pranksterElo": 1938,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 126,
+      "id": "rr12rr12",
+      "name": "rr12rr12",
+      "country": "br",
+      "pranksterElo": 1938,
+      "tournaments": 2,
+      "averageSize": 94.5,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 127,
+      "id": "nirvana",
+      "name": "nirvana",
+      "country": "br",
+      "pranksterElo": 1937,
+      "tournaments": 3,
+      "averageSize": 63.6667,
+      "record": {
+        "wins": 9,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 45
+      }
+    },
+    {
+      "rank": 128,
+      "id": "themrafro",
+      "name": "themrafro",
+      "country": "ar",
+      "pranksterElo": 1935,
+      "tournaments": 2,
+      "averageSize": 54,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 129,
+      "id": "krugzzz",
+      "name": "krugzzz",
+      "country": "us",
+      "pranksterElo": 1934,
+      "tournaments": 2,
+      "averageSize": 89,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 130,
+      "id": "eric_clapton",
+      "name": "eric_clapton",
+      "country": "im",
+      "pranksterElo": 1931,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 131,
+      "id": "scottstri",
+      "name": "scottstri",
+      "country": "ca",
+      "pranksterElo": 1931,
+      "tournaments": 2,
+      "averageSize": 59,
+      "record": {
+        "wins": 5,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 62.5
+      }
+    },
+    {
+      "rank": 132,
+      "id": "yoaco19",
+      "name": "joaquín zorrilla",
+      "country": "ar",
+      "pranksterElo": 1929,
+      "tournaments": 3,
+      "averageSize": 43,
+      "record": {
+        "wins": 9,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 52.9412
+      }
+    },
+    {
+      "rank": 133,
+      "id": "titanopigro3",
+      "name": "titanopigro3",
+      "country": "it",
+      "pranksterElo": 1924,
+      "tournaments": 2,
+      "averageSize": 49.5,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 134,
+      "id": "meriwis",
+      "name": "meriwis",
+      "country": "cl",
+      "pranksterElo": 1922,
+      "tournaments": 3,
+      "averageSize": 52.6667,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 135,
+      "id": "sammyyyyy",
+      "name": "sammyyyyy",
+      "country": "au",
+      "pranksterElo": 1920,
+      "tournaments": 4,
+      "averageSize": 73.75,
+      "record": {
+        "wins": 8,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 136,
+      "id": "nezk025",
+      "name": "nezk025",
+      "country": null,
+      "pranksterElo": 1919,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 137,
+      "id": "nicornio",
+      "name": "nicolás scilipoti",
+      "country": "ar",
+      "pranksterElo": 1917,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 7,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 63.6364
+      }
+    },
+    {
+      "rank": 138,
+      "id": "darxzy",
+      "name": "darxzy",
+      "country": "nl",
+      "pranksterElo": 1914,
+      "tournaments": 3,
+      "averageSize": 120.6667,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 139,
+      "id": "ljeezy",
+      "name": "ljeezy",
+      "country": "us",
+      "pranksterElo": 1912,
+      "tournaments": 5,
+      "averageSize": 58.6,
+      "record": {
+        "wins": 8,
+        "losses": 15,
+        "ties": 0,
+        "winRate": 34.7826
+      }
+    },
+    {
+      "rank": 140,
+      "id": "imstone",
+      "name": "imstone",
+      "country": "it",
+      "pranksterElo": 1911,
+      "tournaments": 2,
+      "averageSize": 71.5,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 141,
+      "id": "pingouinpkmn",
+      "name": "pingouinpkmn",
+      "country": "fr",
+      "pranksterElo": 1908,
+      "tournaments": 2,
+      "averageSize": 29,
+      "record": {
+        "wins": 7,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 58.3333
+      }
+    },
+    {
+      "rank": 142,
+      "id": "burd_vgc",
+      "name": "burd_vgc",
+      "country": "gb",
+      "pranksterElo": 1907,
+      "tournaments": 3,
+      "averageSize": 89.6667,
+      "record": {
+        "wins": 8,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 47.0588
+      }
+    },
+    {
+      "rank": 143,
+      "id": "tonithebest",
+      "name": "tonithebest",
+      "country": "es",
+      "pranksterElo": 1904,
+      "tournaments": 2,
+      "averageSize": 95.5,
+      "record": {
+        "wins": 4,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 144,
+      "id": "paristrats",
+      "name": "paristrats",
+      "country": "au",
+      "pranksterElo": 1903,
+      "tournaments": 2,
+      "averageSize": 49,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 145,
+      "id": "sam776",
+      "name": "sam776",
+      "country": "in",
+      "pranksterElo": 1903,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 7,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 146,
+      "id": "legeu347",
+      "name": "euan legg",
+      "country": "lu",
+      "pranksterElo": 1901,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 147,
+      "id": "leskovgc",
+      "name": "leskovgc",
+      "country": "it",
+      "pranksterElo": 1899,
+      "tournaments": 2,
+      "averageSize": 37.5,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 148,
+      "id": "whiteroar",
+      "name": "whiteroar",
+      "country": "ar",
+      "pranksterElo": 1898,
+      "tournaments": 2,
+      "averageSize": 61,
+      "record": {
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 149,
+      "id": "kapi",
+      "name": "kapi",
+      "country": "it",
+      "pranksterElo": 1897,
+      "tournaments": 3,
+      "averageSize": 84.6667,
+      "record": {
+        "wins": 7,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 150,
+      "id": "teach_12",
+      "name": "teach_12",
+      "country": "us",
+      "pranksterElo": 1897,
+      "tournaments": 2,
+      "averageSize": 68,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 151,
+      "id": "vasco",
+      "name": "iñaki alonso guarrochena",
+      "country": "ar",
+      "pranksterElo": 1892,
+      "tournaments": 3,
+      "averageSize": 25,
+      "record": {
+        "wins": 8,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 53.3333
+      }
+    },
+    {
+      "rank": 152,
+      "id": "affeed",
+      "name": "afonso trindade",
+      "country": "pt",
+      "pranksterElo": 1892,
+      "tournaments": 2,
+      "averageSize": 115.5,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 153,
+      "id": "rhinothunderhlv",
+      "name": "rhinothunderhlv",
+      "country": "us",
+      "pranksterElo": 1890,
+      "tournaments": 4,
+      "averageSize": 84.25,
+      "record": {
+        "wins": 8,
+        "losses": 13,
+        "ties": 0,
+        "winRate": 38.0952
+      }
+    },
+    {
+      "rank": 154,
+      "id": "naek_vgc",
+      "name": "naek_vgc",
+      "country": "es",
+      "pranksterElo": 1887,
+      "tournaments": 2,
+      "averageSize": 28.5,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 155,
+      "id": "beaverthor5",
+      "name": "beaverthor5",
+      "country": "pr",
+      "pranksterElo": 1885,
+      "tournaments": 2,
+      "averageSize": 71,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 156,
+      "id": "ismaaelh",
+      "name": "ismaaelh",
+      "country": "es",
+      "pranksterElo": 1885,
+      "tournaments": 2,
+      "averageSize": 82,
+      "record": {
+        "wins": 5,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 157,
+      "id": "darthmorton",
+      "name": "darthmorton",
+      "country": "us",
+      "pranksterElo": 1884,
+      "tournaments": 2,
+      "averageSize": 90,
+      "record": {
+        "wins": 5,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 62.5
+      }
+    },
+    {
+      "rank": 158,
+      "id": "yoyoh19",
+      "name": "yoyoh19",
+      "country": "de",
+      "pranksterElo": 1882,
+      "tournaments": 3,
+      "averageSize": 99.6667,
+      "record": {
+        "wins": 7,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 41.1765
+      }
+    },
+    {
+      "rank": 159,
+      "id": "glacioisidore",
+      "name": "glacio isidore",
+      "country": "br",
+      "pranksterElo": 1881,
+      "tournaments": 2,
+      "averageSize": 61.5,
+      "record": {
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 160,
+      "id": "archer715",
+      "name": "archer715",
+      "country": null,
+      "pranksterElo": 1880,
+      "tournaments": 2,
+      "averageSize": 21,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 161,
+      "id": "paperbag34",
+      "name": "paperbag34",
+      "country": "sg",
+      "pranksterElo": 1878,
+      "tournaments": 2,
+      "averageSize": 64,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 162,
+      "id": "marcos_boomin",
+      "name": "marcos_boomin",
+      "country": "us",
+      "pranksterElo": 1877,
+      "tournaments": 2,
+      "averageSize": 121,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 163,
+      "id": "mongju",
+      "name": "mongju",
+      "country": "ph",
+      "pranksterElo": 1877,
+      "tournaments": 2,
+      "averageSize": 145,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 164,
+      "id": "oriion",
+      "name": "oriion",
+      "country": "es",
+      "pranksterElo": 1873,
+      "tournaments": 2,
+      "averageSize": 48.5,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 165,
+      "id": "zuky187",
+      "name": "zuky187",
+      "country": "de",
+      "pranksterElo": 1871,
+      "tournaments": 2,
+      "averageSize": 51.5,
+      "record": {
+        "wins": 5,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 62.5
+      }
+    },
+    {
+      "rank": 166,
+      "id": "enrivgc",
+      "name": "enrivgc",
+      "country": "it",
+      "pranksterElo": 1867,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 167,
+      "id": "pelopunki",
+      "name": "pelopunki",
+      "country": "es",
+      "pranksterElo": 1867,
+      "tournaments": 2,
+      "averageSize": 59,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 168,
+      "id": "profskarmoryyt",
+      "name": "profskarmoryyt",
+      "country": "us",
+      "pranksterElo": 1866,
+      "tournaments": 3,
+      "averageSize": 41,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 169,
+      "id": "awelo",
+      "name": "awelo",
+      "country": "fr",
+      "pranksterElo": 1866,
+      "tournaments": 2,
+      "averageSize": 83,
+      "record": {
+        "wins": 6,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 54.5455
+      }
+    },
+    {
+      "rank": 170,
+      "id": "hirseknabe",
+      "name": "hirseknabe",
+      "country": "de",
+      "pranksterElo": 1865,
+      "tournaments": 4,
+      "averageSize": 128.75,
+      "record": {
+        "wins": 7,
+        "losses": 22,
+        "ties": 0,
+        "winRate": 24.1379
+      }
+    },
+    {
+      "rank": 171,
+      "id": "darktuga",
+      "name": "darktuga",
+      "country": "pt",
+      "pranksterElo": 1865,
+      "tournaments": 3,
+      "averageSize": 76.3333,
+      "record": {
+        "wins": 6,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 46.1538
+      }
+    },
+    {
+      "rank": 172,
+      "id": "notdoodenberg",
+      "name": "notdoodenberg",
+      "country": "de",
+      "pranksterElo": 1865,
+      "tournaments": 2,
+      "averageSize": 83,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 173,
+      "id": "spindaa",
+      "name": "spindaa",
+      "country": "vn",
+      "pranksterElo": 1865,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 174,
+      "id": "krbv3842",
+      "name": "kevin b",
+      "country": "pr",
+      "pranksterElo": 1863,
+      "tournaments": 2,
+      "averageSize": 106.5,
+      "record": {
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 41.6667
+      }
+    },
+    {
+      "rank": 175,
+      "id": "thechoiceoffreedom",
+      "name": "thechoiceoffreedom",
+      "country": "de",
+      "pranksterElo": 1859,
+      "tournaments": 3,
+      "averageSize": 60.6667,
+      "record": {
+        "wins": 6,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 176,
+      "id": "zzurxo",
+      "name": "zzurxo",
+      "country": "es",
+      "pranksterElo": 1859,
+      "tournaments": 2,
+      "averageSize": 90,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 177,
+      "id": "doubleaa",
+      "name": "doubleaa",
+      "country": null,
+      "pranksterElo": 1858,
+      "tournaments": 6,
+      "averageSize": 68.3333,
+      "record": {
+        "wins": 8,
+        "losses": 19,
+        "ties": 0,
+        "winRate": 29.6296
+      }
+    },
+    {
+      "rank": 178,
+      "id": "andresitokun",
+      "name": "andresitokun",
+      "country": "cl",
+      "pranksterElo": 1856,
+      "tournaments": 4,
+      "averageSize": 71.75,
+      "record": {
+        "wins": 6,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 37.5
+      }
+    },
+    {
+      "rank": 179,
+      "id": "samuel",
+      "name": "samuel",
+      "country": "es",
+      "pranksterElo": 1856,
+      "tournaments": 2,
+      "averageSize": 106.5,
+      "record": {
+        "wins": 4,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 28.5714
+      }
+    },
+    {
+      "rank": 180,
+      "id": "sooner",
+      "name": "sooner",
+      "country": "us",
+      "pranksterElo": 1855,
+      "tournaments": 3,
+      "averageSize": 104.3333,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 181,
+      "id": "vitigoleiro",
+      "name": "vitigoleiro",
+      "country": "be",
+      "pranksterElo": 1855,
+      "tournaments": 3,
+      "averageSize": 60,
+      "record": {
+        "wins": 4,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 182,
+      "id": "charmoffense",
+      "name": "charmoffense",
+      "country": "us",
+      "pranksterElo": 1854,
+      "tournaments": 2,
+      "averageSize": 56,
+      "record": {
+        "wins": 4,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 57.1429
+      }
+    },
+    {
+      "rank": 183,
+      "id": "r37tgriuw",
+      "name": "r37tgriuw",
+      "country": "gb",
+      "pranksterElo": 1852,
+      "tournaments": 3,
+      "averageSize": 95.3333,
+      "record": {
+        "wins": 6,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 184,
+      "id": "gelskii",
+      "name": "gelskii",
+      "country": "ph",
+      "pranksterElo": 1852,
+      "tournaments": 2,
+      "averageSize": 59.5,
+      "record": {
+        "wins": 7,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 53.8462
+      }
+    },
+    {
+      "rank": 185,
+      "id": "caevz",
+      "name": "caevz",
+      "country": "ec",
+      "pranksterElo": 1850,
+      "tournaments": 2,
+      "averageSize": 81.5,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 186,
+      "id": "nachomignone",
+      "name": "nacho mignone",
+      "country": "ar",
+      "pranksterElo": 1850,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 6,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 187,
+      "id": "aus29",
+      "name": "aus29",
+      "country": "my",
+      "pranksterElo": 1849,
+      "tournaments": 2,
+      "averageSize": 97.5,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 188,
+      "id": "gamerstar",
+      "name": "gamerstar",
+      "country": "ca",
+      "pranksterElo": 1847,
+      "tournaments": 2,
+      "averageSize": 91.5,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 189,
+      "id": "jadeliberte",
+      "name": "jadeliberte",
+      "country": null,
+      "pranksterElo": 1847,
+      "tournaments": 2,
+      "averageSize": 69,
+      "record": {
+        "wins": 6,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 60
+      }
+    },
+    {
+      "rank": 190,
+      "id": "arlecchinovgc",
+      "name": "arlecchinovgc",
+      "country": "cr",
+      "pranksterElo": 1846,
+      "tournaments": 3,
+      "averageSize": 90,
+      "record": {
+        "wins": 4,
+        "losses": 13,
+        "ties": 0,
+        "winRate": 23.5294
+      }
+    },
+    {
+      "rank": 191,
+      "id": "royal_rebel_prince21",
+      "name": "royal_rebel_prince21",
+      "country": "it",
+      "pranksterElo": 1845,
+      "tournaments": 2,
+      "averageSize": 57.5,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 192,
+      "id": "parlusz",
+      "name": "parlusz",
+      "country": null,
+      "pranksterElo": 1843,
+      "tournaments": 5,
+      "averageSize": 59,
+      "record": {
+        "wins": 6,
+        "losses": 16,
+        "ties": 0,
+        "winRate": 27.2727
+      }
+    },
+    {
+      "rank": 193,
+      "id": "sanstig",
+      "name": "sanstig",
+      "country": "ve",
+      "pranksterElo": 1843,
+      "tournaments": 2,
+      "averageSize": 97,
+      "record": {
+        "wins": 4,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 30.7692
+      }
+    },
+    {
+      "rank": 194,
+      "id": "blazekick",
+      "name": "blazekick",
+      "country": "ca",
+      "pranksterElo": 1840,
+      "tournaments": 2,
+      "averageSize": 37,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 195,
+      "id": "rubyglue5046",
+      "name": "rubyglue5046",
+      "country": "us",
+      "pranksterElo": 1834,
+      "tournaments": 2,
+      "averageSize": 122,
+      "record": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 196,
+      "id": "shinynono",
+      "name": "shinynono",
+      "country": "de",
+      "pranksterElo": 1833,
+      "tournaments": 3,
+      "averageSize": 70.6667,
+      "record": {
+        "wins": 6,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 197,
+      "id": "leonmagela",
+      "name": "leonmagela",
+      "country": "br",
+      "pranksterElo": 1832,
+      "tournaments": 3,
+      "averageSize": 82.6667,
+      "record": {
+        "wins": 6,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 198,
+      "id": "lukasjoel1",
+      "name": "lukasjoel1",
+      "country": "de",
+      "pranksterElo": 1832,
+      "tournaments": 2,
+      "averageSize": 39,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 199,
+      "id": "danchunks7",
+      "name": "danchunks7",
+      "country": "gb",
+      "pranksterElo": 1830,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 200,
+      "id": "gaergaeaf",
+      "name": "gaergaeaf",
+      "country": "gb",
+      "pranksterElo": 1828,
+      "tournaments": 3,
+      "averageSize": 65.3333,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 201,
+      "id": "jul791",
+      "name": "jul791",
+      "country": "de",
+      "pranksterElo": 1828,
+      "tournaments": 2,
+      "averageSize": 57.5,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 202,
+      "id": "jogadorzero",
+      "name": "jogadorzero",
+      "country": "br",
+      "pranksterElo": 1822,
+      "tournaments": 2,
+      "averageSize": 69.5,
+      "record": {
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 41.6667
+      }
+    },
+    {
+      "rank": 203,
+      "id": "nnnn",
+      "name": "nnnn",
+      "country": "cl",
+      "pranksterElo": 1822,
+      "tournaments": 2,
+      "averageSize": 86.5,
+      "record": {
+        "wins": 4,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 204,
+      "id": "brabrei",
+      "name": "brabrei",
+      "country": "de",
+      "pranksterElo": 1821,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 5,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 41.6667
+      }
+    },
+    {
+      "rank": 205,
+      "id": "eneko10",
+      "name": "eneko10",
+      "country": "es",
+      "pranksterElo": 1821,
+      "tournaments": 2,
+      "averageSize": 145,
+      "record": {
+        "wins": 4,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 26.6667
+      }
+    },
+    {
+      "rank": 206,
+      "id": "chomuske",
+      "name": "chomuske",
+      "country": "in",
+      "pranksterElo": 1818,
+      "tournaments": 2,
+      "averageSize": 38,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 207,
+      "id": "nullith",
+      "name": "nullith",
+      "country": "it",
+      "pranksterElo": 1815,
+      "tournaments": 2,
+      "averageSize": 71,
+      "record": {
+        "wins": 4,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 208,
+      "id": "kiddofmyco",
+      "name": "kiddofmyco",
+      "country": "br",
+      "pranksterElo": 1812,
+      "tournaments": 2,
+      "averageSize": 51.5,
+      "record": {
+        "wins": 4,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 209,
+      "id": "zoomun",
+      "name": "zoomun",
+      "country": "us",
+      "pranksterElo": 1806,
+      "tournaments": 2,
+      "averageSize": 105,
+      "record": {
+        "wins": 5,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 45.4545
+      }
+    },
+    {
+      "rank": 210,
+      "id": "fireboule",
+      "name": "fireboule",
+      "country": "fr",
+      "pranksterElo": 1805,
+      "tournaments": 3,
+      "averageSize": 61.6667,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 211,
+      "id": "thewi",
+      "name": "thewi",
+      "country": "jp",
+      "pranksterElo": 1804,
+      "tournaments": 2,
+      "averageSize": 90,
+      "record": {
+        "wins": 4,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 30.7692
+      }
+    },
+    {
+      "rank": 212,
+      "id": "nyuladrawsvgc",
+      "name": "nyuladrawsvgc",
+      "country": "es",
+      "pranksterElo": 1802,
+      "tournaments": 2,
+      "averageSize": 67.5,
+      "record": {
+        "wins": 4,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 213,
+      "id": "fer_fer",
+      "name": "fer_fer",
+      "country": "es",
+      "pranksterElo": 1800,
+      "tournaments": 2,
+      "averageSize": 115.5,
+      "record": {
+        "wins": 5,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 214,
+      "id": "braindamagevgc",
+      "name": "braindamagevgc",
+      "country": "us",
+      "pranksterElo": 1798,
+      "tournaments": 2,
+      "averageSize": 27.5,
+      "record": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 215,
+      "id": "enzostj221",
+      "name": "enzostj221",
+      "country": "us",
+      "pranksterElo": 1796,
+      "tournaments": 6,
+      "averageSize": 62.1667,
+      "record": {
+        "wins": 5,
+        "losses": 20,
+        "ties": 0,
+        "winRate": 20
+      }
+    },
+    {
+      "rank": 216,
+      "id": "ronak",
+      "name": "ronak",
+      "country": "in",
+      "pranksterElo": 1795,
+      "tournaments": 2,
+      "averageSize": 84.5,
+      "record": {
+        "wins": 3,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 30
+      }
+    },
+    {
+      "rank": 217,
+      "id": "daretty",
+      "name": "daretty",
+      "country": "es",
+      "pranksterElo": 1792,
+      "tournaments": 2,
+      "averageSize": 101,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 218,
+      "id": "yuki3",
+      "name": "yuki3",
+      "country": "th",
+      "pranksterElo": 1792,
+      "tournaments": 2,
+      "averageSize": 39.5,
+      "record": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 219,
+      "id": "nehek",
+      "name": "nehek",
+      "country": "de",
+      "pranksterElo": 1790,
+      "tournaments": 3,
+      "averageSize": 77,
+      "record": {
+        "wins": 5,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 220,
+      "id": "fearcobra55",
+      "name": "fearcobra55",
+      "country": "us",
+      "pranksterElo": 1789,
+      "tournaments": 2,
+      "averageSize": 145,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 221,
+      "id": "livio",
+      "name": "djordje nordinovic",
+      "country": "rs",
+      "pranksterElo": 1787,
+      "tournaments": 2,
+      "averageSize": 97,
+      "record": {
+        "wins": 4,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 222,
+      "id": "kira43",
+      "name": "kira43",
+      "country": "mx",
+      "pranksterElo": 1787,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 5,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 35.7143
+      }
+    },
+    {
+      "rank": 223,
+      "id": "toga6245",
+      "name": "toga6245",
+      "country": "pl",
+      "pranksterElo": 1787,
+      "tournaments": 2,
+      "averageSize": 84.5,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 224,
+      "id": "yomancuso",
+      "name": "yomancuso",
+      "country": "us",
+      "pranksterElo": 1785,
+      "tournaments": 2,
+      "averageSize": 111.5,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 225,
+      "id": "pedroslz",
+      "name": "pedroslz",
+      "country": "br",
+      "pranksterElo": 1781,
+      "tournaments": 3,
+      "averageSize": 66,
+      "record": {
+        "wins": 5,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 38.4615
+      }
+    },
+    {
+      "rank": 226,
+      "id": "nenellp",
+      "name": "ilan petit-khacem",
+      "country": "fr",
+      "pranksterElo": 1781,
+      "tournaments": 2,
+      "averageSize": 70.5,
+      "record": {
+        "wins": 3,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 50
+      }
+    },
+    {
+      "rank": 227,
+      "id": "braxtonbo2025",
+      "name": "braxtonbo2025",
+      "country": "us",
+      "pranksterElo": 1780,
+      "tournaments": 5,
+      "averageSize": 34.4,
+      "record": {
+        "wins": 4,
+        "losses": 19,
+        "ties": 0,
+        "winRate": 17.3913
+      }
+    },
+    {
+      "rank": 228,
+      "id": "fizzy14",
+      "name": "fizzy14",
+      "country": "in",
+      "pranksterElo": 1780,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 4,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 28.5714
+      }
+    },
+    {
+      "rank": 229,
+      "id": "goyardghazi",
+      "name": "goyardghazi",
+      "country": "ca",
+      "pranksterElo": 1776,
+      "tournaments": 4,
+      "averageSize": 50,
+      "record": {
+        "wins": 6,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 230,
+      "id": "yugansh",
+      "name": "yugansh",
+      "country": "in",
+      "pranksterElo": 1775,
+      "tournaments": 2,
+      "averageSize": 119,
+      "record": {
+        "wins": 4,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 231,
+      "id": "elosodevastador",
+      "name": "elosodevastador",
+      "country": null,
+      "pranksterElo": 1771,
+      "tournaments": 2,
+      "averageSize": 80.5,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 232,
+      "id": "thelegenddeuce",
+      "name": "thelegenddeuce",
+      "country": "us",
+      "pranksterElo": 1771,
+      "tournaments": 2,
+      "averageSize": 117.5,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 233,
+      "id": "plasma_vgc",
+      "name": "plasma_vgc",
+      "country": "it",
+      "pranksterElo": 1769,
+      "tournaments": 2,
+      "averageSize": 71.5,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 234,
+      "id": "just_dan",
+      "name": "just_dan",
+      "country": "za",
+      "pranksterElo": 1756,
+      "tournaments": 2,
+      "averageSize": 48,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 235,
+      "id": "rulervgc",
+      "name": "rulervgc",
+      "country": "in",
+      "pranksterElo": 1755,
+      "tournaments": 3,
+      "averageSize": 112,
+      "record": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 37.5
+      }
+    },
+    {
+      "rank": 236,
+      "id": "coolmanpanda",
+      "name": "coolmanpanda",
+      "country": "au",
+      "pranksterElo": 1755,
+      "tournaments": 2,
+      "averageSize": 119,
+      "record": {
+        "wins": 4,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 36.3636
+      }
+    },
+    {
+      "rank": 237,
+      "id": "monkeyt",
+      "name": "monkeyt",
+      "country": null,
+      "pranksterElo": 1753,
+      "tournaments": 3,
+      "averageSize": 65.3333,
+      "record": {
+        "wins": 4,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 238,
+      "id": "ba_algea",
+      "name": "ba_algea",
+      "country": null,
+      "pranksterElo": 1753,
+      "tournaments": 2,
+      "averageSize": 69.5,
+      "record": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 37.5
+      }
+    },
+    {
+      "rank": 239,
+      "id": "clouddino",
+      "name": "clouddino",
+      "country": "gb",
+      "pranksterElo": 1752,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 4,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 36.3636
+      }
+    },
+    {
+      "rank": 240,
+      "id": "kilamanolavgc",
+      "name": "kilamanolavgc",
+      "country": "us",
+      "pranksterElo": 1744,
+      "tournaments": 2,
+      "averageSize": 95.5,
+      "record": {
+        "wins": 4,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 241,
+      "id": "wheelchairkev13",
+      "name": "wheelchairkev13",
+      "country": "us",
+      "pranksterElo": 1743,
+      "tournaments": 3,
+      "averageSize": 119,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 242,
+      "id": "fjl89",
+      "name": "francisco lorences",
+      "country": "ar",
+      "pranksterElo": 1736,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 4,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 243,
+      "id": "blck",
+      "name": "blck",
+      "country": "us",
+      "pranksterElo": 1733,
+      "tournaments": 5,
+      "averageSize": 88.4,
+      "record": {
+        "wins": 3,
+        "losses": 11,
+        "ties": 0,
+        "winRate": 21.4286
+      }
+    },
+    {
+      "rank": 244,
+      "id": "aerxdri",
+      "name": "aerxdri",
+      "country": "br",
+      "pranksterElo": 1731,
+      "tournaments": 2,
+      "averageSize": 61.5,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 245,
+      "id": "walaye",
+      "name": "walaye",
+      "country": "es",
+      "pranksterElo": 1726,
+      "tournaments": 2,
+      "averageSize": 91.5,
+      "record": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 37.5
+      }
+    },
+    {
+      "rank": 246,
+      "id": "potatothingy",
+      "name": "potatothingy",
+      "country": null,
+      "pranksterElo": 1724,
+      "tournaments": 2,
+      "averageSize": 7.5,
+      "record": {
+        "wins": 5,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 55.5556
+      }
+    },
+    {
+      "rank": 247,
+      "id": "yaelwolf",
+      "name": "yaelwolf",
+      "country": "mx",
+      "pranksterElo": 1724,
+      "tournaments": 2,
+      "averageSize": 25.5,
+      "record": {
+        "wins": 3,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 42.8571
+      }
+    },
+    {
+      "rank": 248,
+      "id": "sortikun",
+      "name": "luciano sortino",
+      "country": "ar",
+      "pranksterElo": 1715,
+      "tournaments": 2,
+      "averageSize": 19,
+      "record": {
+        "wins": 4,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 44.4444
+      }
+    },
+    {
+      "rank": 249,
+      "id": "pingualdo",
+      "name": "pingualdo",
+      "country": "br",
+      "pranksterElo": 1713,
+      "tournaments": 2,
+      "averageSize": 71,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 250,
+      "id": "srk",
+      "name": "srk",
+      "country": "es",
+      "pranksterElo": 1711,
+      "tournaments": 2,
+      "averageSize": 50.5,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 251,
+      "id": "gdp",
+      "name": "gdp",
+      "country": "in",
+      "pranksterElo": 1709,
+      "tournaments": 3,
+      "averageSize": 117.3333,
+      "record": {
+        "wins": 2,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 252,
+      "id": "ilmuga",
+      "name": "ilmuga",
+      "country": "it",
+      "pranksterElo": 1702,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 3,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 30
+      }
+    },
+    {
+      "rank": 253,
+      "id": "sdgryo",
+      "name": "sdgryo",
+      "country": "at",
+      "pranksterElo": 1701,
+      "tournaments": 2,
+      "averageSize": 76.5,
+      "record": {
+        "wins": 2,
+        "losses": 3,
+        "ties": 0,
+        "winRate": 40
+      }
+    },
+    {
+      "rank": 254,
+      "id": "tsubasanova",
+      "name": "tsubasanova",
+      "country": "nl",
+      "pranksterElo": 1701,
+      "tournaments": 2,
+      "averageSize": 85,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 255,
+      "id": "kaneki_ken007",
+      "name": "kaneki_ken007",
+      "country": "in",
+      "pranksterElo": 1696,
+      "tournaments": 2,
+      "averageSize": 83,
+      "record": {
+        "wins": 1,
+        "losses": 12,
+        "ties": 0,
+        "winRate": 7.6923
+      }
+    },
+    {
+      "rank": 256,
+      "id": "glonkus",
+      "name": "glonkus",
+      "country": "us",
+      "pranksterElo": 1695,
+      "tournaments": 2,
+      "averageSize": 126.5,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 257,
+      "id": "evil_j",
+      "name": "evil_j",
+      "country": null,
+      "pranksterElo": 1694,
+      "tournaments": 3,
+      "averageSize": 38.3333,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 258,
+      "id": "candyman82",
+      "name": "candyman82",
+      "country": "us",
+      "pranksterElo": 1682,
+      "tournaments": 2,
+      "averageSize": 97.5,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 259,
+      "id": "bijo",
+      "name": "bijo",
+      "country": "in",
+      "pranksterElo": 1681,
+      "tournaments": 2,
+      "averageSize": 60.5,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 260,
+      "id": "lethal21",
+      "name": "lethal21",
+      "country": "us",
+      "pranksterElo": 1681,
+      "tournaments": 2,
+      "averageSize": 91.5,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 261,
+      "id": "dumbgoblin",
+      "name": "dumbgoblin",
+      "country": null,
+      "pranksterElo": 1679,
+      "tournaments": 5,
+      "averageSize": 87.2,
+      "record": {
+        "wins": 3,
+        "losses": 13,
+        "ties": 0,
+        "winRate": 18.75
+      }
+    },
+    {
+      "rank": 262,
+      "id": "cobson",
+      "name": "cobson",
+      "country": null,
+      "pranksterElo": 1677,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 3,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 27.2727
+      }
+    },
+    {
+      "rank": 263,
+      "id": "poatan2",
+      "name": "poatan2",
+      "country": null,
+      "pranksterElo": 1670,
+      "tournaments": 2,
+      "averageSize": 67.5,
+      "record": {
+        "wins": 2,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 264,
+      "id": "angrybook",
+      "name": "angrybook",
+      "country": "gr",
+      "pranksterElo": 1669,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 265,
+      "id": "lucien_rx",
+      "name": "lucien_rx",
+      "country": "fr",
+      "pranksterElo": 1665,
+      "tournaments": 2,
+      "averageSize": 25.5,
+      "record": {
+        "wins": 3,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 37.5
+      }
+    },
+    {
+      "rank": 266,
+      "id": "lawrash",
+      "name": "lawrash",
+      "country": "br",
+      "pranksterElo": 1664,
+      "tournaments": 2,
+      "averageSize": 94.5,
+      "record": {
+        "wins": 3,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 30
+      }
+    },
+    {
+      "rank": 267,
+      "id": "fern132",
+      "name": "fern132",
+      "country": "br",
+      "pranksterElo": 1661,
+      "tournaments": 2,
+      "averageSize": 45,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 268,
+      "id": "bm_raynox",
+      "name": "bm_raynox",
+      "country": null,
+      "pranksterElo": 1658,
+      "tournaments": 2,
+      "averageSize": 18.5,
+      "record": {
+        "wins": 2,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 28.5714
+      }
+    },
+    {
+      "rank": 269,
+      "id": "thomasvgc",
+      "name": "thomasvgc",
+      "country": null,
+      "pranksterElo": 1653,
+      "tournaments": 2,
+      "averageSize": 64.5,
+      "record": {
+        "wins": 1,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 11.1111
+      }
+    },
+    {
+      "rank": 270,
+      "id": "lodakris",
+      "name": "lodakris",
+      "country": "it",
+      "pranksterElo": 1648,
+      "tournaments": 2,
+      "averageSize": 84,
+      "record": {
+        "wins": 2,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 271,
+      "id": "cornwallace15",
+      "name": "cornwallace15",
+      "country": "us",
+      "pranksterElo": 1639,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 2,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 25
+      }
+    },
+    {
+      "rank": 272,
+      "id": "meganvgc",
+      "name": "meganvgc",
+      "country": "us",
+      "pranksterElo": 1637,
+      "tournaments": 2,
+      "averageSize": 7.5,
+      "record": {
+        "wins": 3,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 30
+      }
+    },
+    {
+      "rank": 273,
+      "id": "furalakato",
+      "name": "laureano fux",
+      "country": "ar",
+      "pranksterElo": 1634,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 3,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 33.3333
+      }
+    },
+    {
+      "rank": 274,
+      "id": "ketzuvgc",
+      "name": "jeremiah c",
+      "country": "us",
+      "pranksterElo": 1631,
+      "tournaments": 3,
+      "averageSize": 87.6667,
+      "record": {
+        "wins": 2,
+        "losses": 10,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 275,
+      "id": "maggrosbeat",
+      "name": "maggrosbeat",
+      "country": "fr",
+      "pranksterElo": 1630,
+      "tournaments": 3,
+      "averageSize": 54.3333,
+      "record": {
+        "wins": 2,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 25
+      }
+    },
+    {
+      "rank": 276,
+      "id": "paparott",
+      "name": "paparott",
+      "country": "us",
+      "pranksterElo": 1616,
+      "tournaments": 3,
+      "averageSize": 58,
+      "record": {
+        "wins": 2,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 25
+      }
+    },
+    {
+      "rank": 277,
+      "id": "joshuasutherland21",
+      "name": "moonlightshurikenvt |",
+      "country": "us",
+      "pranksterElo": 1604,
+      "tournaments": 2,
+      "averageSize": 48.5,
+      "record": {
+        "wins": 2,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 28.5714
+      }
+    },
+    {
+      "rank": 278,
+      "id": "138mysx",
+      "name": "138mysx",
+      "country": "it",
+      "pranksterElo": 1595,
+      "tournaments": 3,
+      "averageSize": 60.3333,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 279,
+      "id": "darklugia",
+      "name": "darklugia",
+      "country": "de",
+      "pranksterElo": 1588,
+      "tournaments": 2,
+      "averageSize": 47,
+      "record": {
+        "wins": 2,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 20
+      }
+    },
+    {
+      "rank": 280,
+      "id": "ethan159",
+      "name": "ethan159",
+      "country": "us",
+      "pranksterElo": 1574,
+      "tournaments": 2,
+      "averageSize": 43,
+      "record": {
+        "wins": 2,
+        "losses": 9,
+        "ties": 0,
+        "winRate": 18.1818
+      }
+    },
+    {
+      "rank": 281,
+      "id": "arzarane",
+      "name": "arzarane",
+      "country": "id",
+      "pranksterElo": 1572,
+      "tournaments": 2,
+      "averageSize": 117.5,
+      "record": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 282,
+      "id": "blackyu",
+      "name": "blackyu",
+      "country": "es",
+      "pranksterElo": 1570,
+      "tournaments": 2,
+      "averageSize": 92,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 283,
+      "id": "black_leg_1810",
+      "name": "black_leg_1810",
+      "country": "in",
+      "pranksterElo": 1559,
+      "tournaments": 2,
+      "averageSize": 48,
+      "record": {
+        "wins": 1,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 12.5
+      }
+    },
+    {
+      "rank": 284,
+      "id": "cutiepon",
+      "name": "tfz cutiepon",
+      "country": "de",
+      "pranksterElo": 1559,
+      "tournaments": 2,
+      "averageSize": 111.5,
+      "record": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 20
+      }
+    },
+    {
+      "rank": 285,
+      "id": "4tvora",
+      "name": "4tvora",
+      "country": "es",
+      "pranksterElo": 1555,
+      "tournaments": 2,
+      "averageSize": 111,
+      "record": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 286,
+      "id": "aaroncito_4",
+      "name": "aaroncito_4",
+      "country": "es",
+      "pranksterElo": 1548,
+      "tournaments": 3,
+      "averageSize": 78.3333,
+      "record": {
+        "wins": 1,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 12.5
+      }
+    },
+    {
+      "rank": 287,
+      "id": "gabrimonta23",
+      "name": "gabrimonta23",
+      "country": "it",
+      "pranksterElo": 1542,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 20
+      }
+    },
+    {
+      "rank": 288,
+      "id": "penglin",
+      "name": "penglin",
+      "country": "ph",
+      "pranksterElo": 1542,
+      "tournaments": 2,
+      "averageSize": 119,
+      "record": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 289,
+      "id": "heisenberg81",
+      "name": "heisenberg81",
+      "country": "in",
+      "pranksterElo": 1541,
+      "tournaments": 2,
+      "averageSize": 88,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 290,
+      "id": "azunkurone",
+      "name": "azunkurone",
+      "country": "us",
+      "pranksterElo": 1537,
+      "tournaments": 2,
+      "averageSize": 117.5,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 291,
+      "id": "whcamp3",
+      "name": "whcamp3",
+      "country": "us",
+      "pranksterElo": 1537,
+      "tournaments": 2,
+      "averageSize": 92.5,
+      "record": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 292,
+      "id": "shalpha_outrage",
+      "name": "shalpha_outrage",
+      "country": "gb",
+      "pranksterElo": 1534,
+      "tournaments": 2,
+      "averageSize": 76.5,
+      "record": {
+        "wins": 1,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 16.6667
+      }
+    },
+    {
+      "rank": 293,
+      "id": "voidlay_the_lynx",
+      "name": "voidlay_the_lynx",
+      "country": null,
+      "pranksterElo": 1534,
+      "tournaments": 2,
+      "averageSize": 49.5,
+      "record": {
+        "wins": 1,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 20
+      }
+    },
+    {
+      "rank": 294,
+      "id": "ragnarhans",
+      "name": "ragnarhans",
+      "country": "it",
+      "pranksterElo": 1533,
+      "tournaments": 2,
+      "averageSize": 72,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 295,
+      "id": "ilextrainer",
+      "name": "ilextrainer",
+      "country": "pr",
+      "pranksterElo": 1527,
+      "tournaments": 2,
+      "averageSize": 51,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 296,
+      "id": "joaoo",
+      "name": "joaoo",
+      "country": "ar",
+      "pranksterElo": 1521,
+      "tournaments": 2,
+      "averageSize": 72.5,
+      "record": {
+        "wins": 1,
+        "losses": 8,
+        "ties": 0,
+        "winRate": 11.1111
+      }
+    },
+    {
+      "rank": 297,
+      "id": "rommi09",
+      "name": "romina iasci",
+      "country": "ar",
+      "pranksterElo": 1485,
+      "tournaments": 2,
+      "averageSize": 31.5,
+      "record": {
+        "wins": 1,
+        "losses": 6,
+        "ties": 0,
+        "winRate": 14.2857
+      }
+    },
+    {
+      "rank": 298,
+      "id": "tomma",
+      "name": "tomma",
+      "country": "it",
+      "pranksterElo": 1476,
+      "tournaments": 3,
+      "averageSize": 98.3333,
+      "record": {
+        "wins": 0,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 0
+      }
+    },
+    {
+      "rank": 299,
+      "id": "strayvgc",
+      "name": "strayvgc",
+      "country": "us",
+      "pranksterElo": 1409,
+      "tournaments": 2,
+      "averageSize": 66.5,
+      "record": {
+        "wins": 0,
+        "losses": 5,
+        "ties": 0,
+        "winRate": 0
+      }
+    },
+    {
+      "rank": 300,
+      "id": "writtenbymany",
+      "name": "writtenbymany",
+      "country": null,
+      "pranksterElo": 1378,
+      "tournaments": 2,
+      "averageSize": 32,
+      "record": {
+        "wins": 0,
+        "losses": 7,
+        "ties": 0,
+        "winRate": 0
+      }
+    },
+    {
+      "rank": 301,
+      "id": "tricky",
+      "name": "tricky",
+      "country": "us",
+      "pranksterElo": 1365,
+      "tournaments": 2,
+      "averageSize": 43,
+      "record": {
+        "wins": 0,
+        "losses": 4,
+        "ties": 0,
+        "winRate": 0
+      }
+    }
+  ]
+}

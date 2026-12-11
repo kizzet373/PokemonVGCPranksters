@@ -109,7 +109,7 @@ export async function loadStandings(tournamentId) {
   const entry = standingsIndex.byTournamentId?.[tournamentId];
 
   if (!entry?.file) {
-    throw new Error(`Missing standings shard ${tournamentId}`);
+    return null;
   }
 
   return fetchJson(entry.file, `standings ${tournamentId}`);

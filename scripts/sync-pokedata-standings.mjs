@@ -12,12 +12,15 @@ const pokemonStatsPath = path.join(dataDir, 'pokemon-stats.json');
 const pokemonUsagePath = path.join(dataDir, 'usage-stats', 'pokemon', 'full.json');
 
 const sourcePageUrl = 'https://www.pokedata.ovh/standingsVGC/';
+const standings2Url = 'https://www.pokedata.ovh/standings2/';
 const earliestDate = '2026-04-01';
 const game = 'VGC';
 const format = 'M-A';
 const requestDelayMs = 350;
 const dryRun = process.argv.includes('--dry-run');
 const verbose = process.argv.includes('--verbose') || dryRun;
+// Las Vegas used M-C after Ranked Battles switched to M-D.
+const standings2RegulationOverrides = new Map([['1000093', 'M-C']]);
 
 function sleep(ms) {
   return new Promise((resolve) => {
@@ -158,10 +161,31 @@ function parseTournamentButtons(html) {
   return buttons;
 }
 
+function parseStandings2Cards(html) {
+  const candidates = [];
+  const cards = /<div class="tournament vg"[^>]*>\s*<div class="title">([^<]+)<\/div>\s*<div class="dates">([^<]+)<\/div>(?:(?!<\/form>)[\s\S])*?name="id"\s+value="(\d+)"/gi;
+  for (const [, title, dates, id] of html.matchAll(cards)) {
+    const date = parsePokeDataDate(textContent(dates));
+    if (!date) continue;
+    candidates.push({
+      id,
+      name: normalizeTournamentName(textContent(title)),
+      date,
+      format: standings2RegulationOverrides.get(id)
+        ?? (date >= '2026-09-09' && date < '2026-12-02' ? 'M-C' : null),
+      link: new URL(id, standings2Url).href,
+      roster: new URL('RosterData/' + id + '.json', standings2Url).href,
+    });
+  }
+  return candidates;
+}
+
 function toAliasKey(value) {
   return normalizeDataText(value)
     ?.normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\u2640/g, 'female')
+    .replace(/\u2642/g, 'male')
     .replace(/[^a-z0-9]+/g, '');
 }
 
@@ -247,7 +271,7 @@ function incomingPokemonAliases(name) {
     return new Set();
   }
 
-  const bracketMatch = normalizedName.match(/^(.+?)\s*\[(.+?)\]$/);
+  const bracketMatch = normalizedName.match(/^(.+?)\s*[\[(](.+?)[\])]$/);
   const aliases = new Set([normalizedName]);
 
   if (bracketMatch) {
@@ -257,6 +281,11 @@ function incomingPokemonAliases(name) {
       ? cleanedFormName.slice(0, -baseName.length).trim()
       : cleanedFormName;
     const defaultFormNames = new Set(['unremarkable', 'normal', 'ordinary', 'average', 'default']);
+
+    if (cleanedFormName === 'male' || cleanedFormName === 'female') {
+      aliases.add(baseName + (cleanedFormName === 'female' ? ' \u2640' : ' \u2642'));
+      if (cleanedFormName === 'male') aliases.add(baseName);
+    }
 
     aliases.add(cleanedFormName);
     aliases.add(`${baseName} ${cleanedFormName}`);
@@ -269,6 +298,10 @@ function incomingPokemonAliases(name) {
     }
 
     if (defaultFormNames.has(cleanedFormName) || defaultFormNames.has(formWithoutBaseName)) {
+      aliases.add(baseName);
+    }
+
+    if (baseName === 'sinistcha' && cleanedFormName === 'masterpiece') {
       aliases.add(baseName);
     }
   }
@@ -354,6 +387,7 @@ function normalizeTeam(rawTeam, legalPokemonLookup) {
       name: legalPokemon.name,
       ability: rawPokemon.ability,
       item: rawPokemon.item,
+      ...(rawPokemon.nature ? { nature: rawPokemon.nature } : {}),
       attacks: Array.isArray(rawPokemon.badges) ? rawPokemon.badges : rawPokemon.attacks ?? [],
     }));
   }
@@ -384,14 +418,9 @@ function normalizeStanding(standing, legalPokemonLookup) {
 
 function sortedStandings(standings) {
   return [...standings].sort((a, b) => {
-    const placingA = Number(a.placing);
-    const placingB = Number(b.placing);
-
-    if (Number.isFinite(placingA) && Number.isFinite(placingB)) {
-      return placingA - placingB;
-    }
-
-    return 0;
+    const placingA = Number(a?.placing) || Number.MAX_SAFE_INTEGER;
+    const placingB = Number(b?.placing) || Number.MAX_SAFE_INTEGER;
+    return placingA - placingB;
   });
 }
 
@@ -441,7 +470,7 @@ function standingsFilePath(tournamentId) {
 }
 
 async function fetchText(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
 
   if (!response.ok) {
     throw new Error(`PokeData returned ${response.status} ${response.statusText} for ${url}`);
@@ -466,12 +495,59 @@ async function fetchStandings(url) {
   return standings;
 }
 
+function rosterKey(entry) {
+  return (entry.n ?? '').normalize('NFC').trim().toLowerCase() + ':' + (entry.c ?? '');
+}
+
+async function fetchStandings2(candidate) {
+  const load = async (url) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error('PokeData returned HTTP ' + response.status + ' for ' + url);
+    return response.json();
+  };
+
+  let source = new URL('standings/' + candidate.id + '_Masters.json', standings2Url).href;
+  let [payload, roster] = await Promise.all([load(source), load(candidate.roster)]);
+  if (!payload) {
+    source = new URL('standings/' + candidate.id + '_Master.json', standings2Url).href;
+    payload = await load(source);
+  }
+  if (!Array.isArray(payload?.standings?.players) || !Array.isArray(roster)) {
+    throw new Error('Masters standings or team lists are unavailable');
+  }
+
+  const byPlayer = new Map();
+  for (const entry of roster) {
+    if (entry.d !== 'M' || !Array.isArray(entry.tl)) continue;
+    const key = rosterKey(entry);
+    // The standings export lacks team-list IDs for disambiguating duplicate names.
+    byPlayer.set(key, byPlayer.has(key) ? null : entry.tl);
+  }
+
+  return {
+    source,
+    standings: payload.standings.players.map((player, index) => {
+      const [wins, losses, ties] = player.s ?? [];
+      return {
+        name: player.n,
+        country: player.c,
+        placing: player.d > 0 ? null : index + 1,
+        drop: player.d > 0 ? player.d : null,
+        record: { wins, losses, ties },
+        decklist: (byPlayer.get(rosterKey(player)) ?? []).filter(Array.isArray)
+          .map(([, , nature, , ability, name, item, attacks]) => ({ name, nature, ability, item, attacks })),
+      };
+    }),
+  };
+}
+
 function buildTournamentRecord(candidate, standingsCount) {
   return {
     game,
     name: candidate.name,
     date: candidate.date,
-    format,
+    format: candidate.format ?? format,
     id: candidate.id,
     players: standingsCount,
     organizerId: null,
@@ -546,13 +622,36 @@ function selectCandidates({ buttons, tournamentFile }) {
 }
 
 async function main() {
-  const [tournamentFile, legalPokemonLookup, html] = await Promise.all([
+  const [tournamentFile, legalPokemonLookup, html, standings2Html] = await Promise.all([
     readJson(tournamentsPath),
     buildLegalPokemonLookup(),
-    fetchText(sourcePageUrl),
+    fetchText(sourcePageUrl).catch((error) => {
+      console.warn(error.message);
+      return '';
+    }),
+    fetchText(standings2Url).catch((error) => {
+      console.warn(error.message);
+      return '';
+    }),
   ]);
   const buttons = parseTournamentButtons(html);
-  const candidates = selectCandidates({ buttons, tournamentFile });
+  const standings2Cards = parseStandings2Cards(standings2Html);
+  const formatByName = new Map(standings2Cards.filter((card) => card.format).map((card) => [card.name, card.format]));
+  let correctedCount = 0;
+  for (const tournament of tournamentFile.tournaments ?? []) {
+    if (!tournament.source?.startsWith(sourcePageUrl)) continue;
+    const correctedFormat = formatByName.get(normalizeTournamentName(tournament.name));
+    if (correctedFormat && tournament.format !== correctedFormat) {
+      tournament.format = correctedFormat;
+      correctedCount += 1;
+    }
+  }
+
+  const candidates = selectCandidates({
+    buttons: [...standings2Cards.filter((candidate) => candidate.date >= '2026-09-09'), ...buttons],
+    tournamentFile,
+  });
+  const importedNames = new Set();
   const importedTournaments = [];
   const skippedTournaments = [];
 
@@ -560,10 +659,19 @@ async function main() {
   console.log(`Found ${candidates.length} new PokeData candidate${candidates.length === 1 ? '' : 's'} after date and duplicate filters.`);
 
   for (const candidate of candidates) {
+    if (importedNames.has(candidate.name)) continue;
+    if (candidate.roster && !candidate.format) {
+      const reason = 'official regulation is unconfirmed';
+      skippedTournaments.push({ name: candidate.name, reason });
+      console.warn('Skipped ' + candidate.name + ': ' + reason);
+      continue;
+    }
     await sleep(requestDelayMs);
 
     try {
-      const standings = await fetchStandings(candidate.source);
+      const { source, standings } = candidate.roster
+        ? await fetchStandings2(candidate)
+        : { source: candidate.source, standings: await fetchStandings(candidate.source) };
       const topFourValidation = validateTopFour(standings, legalPokemonLookup);
 
       if (!topFourValidation.valid && topFourValidation.reason === 'no standings found') {
@@ -581,7 +689,9 @@ async function main() {
       }
 
       const tournament = buildTournamentRecord(candidate, standings.length);
-      const { payload, invalidStandings } = buildStandingsPayload({ tournament, candidate, standings, legalPokemonLookup });
+      const { payload, invalidStandings } = buildStandingsPayload({
+        tournament, candidate: { ...candidate, source }, standings, legalPokemonLookup,
+      });
 
       if (!dryRun) {
         await mkdir(standingsDir, { recursive: true });
@@ -589,6 +699,7 @@ async function main() {
       }
 
       importedTournaments.push({ tournament, invalidStandings });
+      importedNames.add(candidate.name);
       console.log(`${dryRun ? 'Would import' : 'Imported'} ${candidate.name} (${payload.standingsCount}/${standings.length} standings).`);
 
       if (verbose && invalidStandings.length > 0) {
@@ -600,7 +711,7 @@ async function main() {
     }
   }
 
-  if (!dryRun && importedTournaments.length > 0) {
+  if (!dryRun && (importedTournaments.length > 0 || correctedCount > 0)) {
     const tournaments = sortNewestFirst([
       ...importedTournaments.map(({ tournament }) => tournament),
       ...(tournamentFile.tournaments ?? []),
@@ -609,9 +720,11 @@ async function main() {
       ...tournamentFile,
       fetchedAt: new Date().toISOString(),
       count: tournaments.length,
+      regulations: [...new Set(tournaments.map((tournament) => tournament.format))].sort(),
       tournaments,
       pokedata: {
         source: sourcePageUrl,
+        sources: [sourcePageUrl, standings2Url],
         fetchedAt: new Date().toISOString(),
         importedCount: importedTournaments.length,
         skippedCount: skippedTournaments.length,

@@ -2,6 +2,7 @@ import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePokemon } from './pokemon-normalization.mjs';
+import { fetchLimitless, LimitlessRateLimitError } from './limitless-api.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -12,7 +13,7 @@ const standingsIndexPath = path.join(dataDir, 'standings-index.json');
 
 const sourceTemplate = 'https://play.limitlesstcg.com/api/tournaments/{id}/standings';
 const requestDelayMs = 750;
-const maxAttempts = 5;
+const preferredMonth = process.argv.find((arg) => arg.startsWith('--month='))?.slice('--month='.length);
 
 function sleep(ms) {
   return new Promise((resolve) => {
@@ -93,27 +94,13 @@ function normalizeStandings(standings) {
 }
 
 async function fetchStandings(tournamentId) {
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const response = await fetch(sourceTemplate.replace('{id}', tournamentId));
-
-    if (response.ok) {
-      const standings = await response.json();
-
-      if (!Array.isArray(standings)) {
-        throw new Error('Expected standings response to return an array');
-      }
-
-      return standings;
-    }
-
-    if (response.status !== 429 || attempt === maxAttempts) {
-      throw new Error(`Limitless API returned ${response.status} ${response.statusText}`);
-    }
-
-    const retryAfter = Number(response.headers.get('retry-after'));
-    const backoffMs = Number.isFinite(retryAfter) ? retryAfter * 1000 : requestDelayMs * attempt * 2;
-    await sleep(backoffMs);
+  const response = await fetchLimitless(sourceTemplate.replace('{id}', tournamentId));
+  if (!response.ok) throw new Error('Limitless standings returned HTTP ' + response.status);
+  const standings = await response.json();
+  if (!Array.isArray(standings) || standings.length === 0) {
+    throw new Error('No standings were available');
   }
+  return standings;
 }
 
 function buildIndexFile({ tournamentFile, tournaments, byTournamentId, failuresByTournamentId }) {
@@ -244,6 +231,9 @@ async function main() {
   }
 
   let fetchedCount = 0;
+  if (preferredMonth) {
+    missingTournaments.sort((a, b) => Number(b.date.startsWith(preferredMonth)) - Number(a.date.startsWith(preferredMonth)));
+  }
 
   for (const tournament of missingTournaments) {
     try {
@@ -261,16 +251,18 @@ async function main() {
 
       delete failuresByTournamentId[tournament.id];
       fetchedCount += 1;
-      await writeIndexFile(buildIndexFile({ tournamentFile, tournaments, byTournamentId, failuresByTournamentId }));
       console.log(`Fetched standings for ${tournament.name} (${standings.length})`);
     } catch (error) {
+      if (error instanceof LimitlessRateLimitError) {
+        console.warn(error.message + ' Remaining standings will be fetched on a later refresh.');
+        break;
+      }
       failuresByTournamentId[tournament.id] = {
         tournament: summarizeTournament(tournament),
         attemptedAt: new Date().toISOString(),
         message: error.message,
       };
 
-      await writeIndexFile(buildIndexFile({ tournamentFile, tournaments, byTournamentId, failuresByTournamentId }));
       console.warn(`Skipped ${tournament.name}: ${error.message}`);
     }
   }

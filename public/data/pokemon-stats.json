@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T19:27:41.119Z",
+  "generatedAt": "2026-12-11T00:42:33.393Z",
   "source": {
     "usageFile": "public/data/usage-stats/pokemon/full.json",
     "standingsIndexFile": "public/data/standings-index.json",
-    "pokemonCount": 420,
-    "fetchedCount": 419,
+    "pokemonCount": 437,
+    "fetchedCount": 433,
     "overrideCount": 0,
     "reusedCount": 0,
-    "missingCount": 1,
+    "missingCount": 4,
     "api": "https://pokeapi.co/api/v2/pokemon",
     "overridesFile": "scripts/pokemon-stats-overrides.json"
   },
@@ -12316,6 +12316,143 @@
       }
     },
     {
+      "name": "crobat",
+      "pokeApiId": 169,
+      "pokeApiName": "crobat",
+      "typing": [
+        "poison",
+        "flying"
+      ],
+      "abilities": [
+        {
+          "name": "inner-focus",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "infiltrator",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 85,
+        "attack": 90,
+        "defense": 80,
+        "specialAttack": 70,
+        "specialDefense": 80,
+        "speed": 130
+      }
+    },
+    {
+      "name": "cryogonal",
+      "pokeApiId": 615,
+      "pokeApiName": "cryogonal",
+      "typing": [
+        "ice"
+      ],
+      "abilities": [
+        {
+          "name": "levitate",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 50,
+        "defense": 50,
+        "specialAttack": 95,
+        "specialDefense": 135,
+        "speed": 105
+      }
+    },
+    {
+      "name": "flygon",
+      "pokeApiId": 330,
+      "pokeApiName": "flygon",
+      "typing": [
+        "ground",
+        "dragon"
+      ],
+      "abilities": [
+        {
+          "name": "levitate",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 80,
+        "specialAttack": 80,
+        "specialDefense": 80,
+        "speed": 100
+      }
+    },
+    {
+      "name": "grumpig",
+      "pokeApiId": 326,
+      "pokeApiName": "grumpig",
+      "typing": [
+        "psychic"
+      ],
+      "abilities": [
+        {
+          "name": "thick-fat",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "own-tempo",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "gluttony",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 45,
+        "defense": 65,
+        "specialAttack": 90,
+        "specialDefense": 110,
+        "speed": 80
+      }
+    },
+    {
+      "name": "kecleon",
+      "pokeApiId": 352,
+      "pokeApiName": "kecleon",
+      "typing": [
+        "normal"
+      ],
+      "abilities": [
+        {
+          "name": "color-change",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "protean",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 60,
+        "attack": 90,
+        "defense": 70,
+        "specialAttack": 60,
+        "specialDefense": 120,
+        "speed": 40
+      }
+    },
+    {
       "name": "lokix",
       "pokeApiId": 920,
       "pokeApiName": "lokix",
@@ -12342,6 +12479,39 @@
         "specialAttack": 52,
         "specialDefense": 55,
         "speed": 92
+      }
+    },
+    {
+      "name": "mabosstiff",
+      "pokeApiId": 943,
+      "pokeApiName": "mabosstiff",
+      "typing": [
+        "dark"
+      ],
+      "abilities": [
+        {
+          "name": "intimidate",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "guard-dog",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "stakeout",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 120,
+        "defense": 90,
+        "specialAttack": 60,
+        "specialDefense": 70,
+        "speed": 85
       }
     },
     {
@@ -12392,6 +12562,72 @@
       }
     },
     {
+      "name": "perrserker",
+      "pokeApiId": 863,
+      "pokeApiName": "perrserker",
+      "typing": [
+        "steel"
+      ],
+      "abilities": [
+        {
+          "name": "battle-armor",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "tough-claws",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "steely-spirit",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 70,
+        "attack": 110,
+        "defense": 100,
+        "specialAttack": 50,
+        "specialDefense": 60,
+        "speed": 50
+      }
+    },
+    {
+      "name": "porygon-z",
+      "pokeApiId": 474,
+      "pokeApiName": "porygon-z",
+      "typing": [
+        "normal"
+      ],
+      "abilities": [
+        {
+          "name": "adaptability",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "download",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "analytic",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 85,
+        "attack": 80,
+        "defense": 70,
+        "specialAttack": 135,
+        "specialDefense": 75,
+        "speed": 90
+      }
+    },
+    {
       "name": "raikou",
       "pokeApiId": 243,
       "pokeApiName": "raikou",
@@ -12420,6 +12656,129 @@
       }
     },
     {
+      "name": "regice",
+      "pokeApiId": 378,
+      "pokeApiName": "regice",
+      "typing": [
+        "ice"
+      ],
+      "abilities": [
+        {
+          "name": "clear-body",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "ice-body",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 50,
+        "defense": 100,
+        "specialAttack": 100,
+        "specialDefense": 200,
+        "speed": 50
+      }
+    },
+    {
+      "name": "seviper",
+      "pokeApiId": 336,
+      "pokeApiName": "seviper",
+      "typing": [
+        "poison"
+      ],
+      "abilities": [
+        {
+          "name": "shed-skin",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "infiltrator",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 73,
+        "attack": 100,
+        "defense": 60,
+        "specialAttack": 100,
+        "specialDefense": 60,
+        "speed": 65
+      }
+    },
+    {
+      "name": "tauros [paldean form - blaze breed]",
+      "pokeApiId": 10251,
+      "pokeApiName": "tauros-paldea-blaze-breed",
+      "typing": [
+        "fighting",
+        "fire"
+      ],
+      "abilities": [
+        {
+          "name": "intimidate",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "anger-point",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "cud-chew",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 75,
+        "attack": 110,
+        "defense": 105,
+        "specialAttack": 30,
+        "specialDefense": 70,
+        "speed": 100
+      }
+    },
+    {
+      "name": "thievul",
+      "pokeApiId": 828,
+      "pokeApiName": "thievul",
+      "typing": [
+        "dark"
+      ],
+      "abilities": [
+        {
+          "name": "run-away",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "unburden",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "stakeout",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 70,
+        "attack": 58,
+        "defense": 58,
+        "specialAttack": 87,
+        "specialDefense": 92,
+        "speed": 90
+      }
+    },
+    {
       "name": "tornadus [therian forme]",
       "pokeApiId": 10019,
       "pokeApiName": "tornadus-therian",
@@ -12440,6 +12799,68 @@
         "specialAttack": 110,
         "specialDefense": 90,
         "speed": 121
+      }
+    },
+    {
+      "name": "wigglytuff",
+      "pokeApiId": 40,
+      "pokeApiName": "wigglytuff",
+      "typing": [
+        "normal",
+        "fairy"
+      ],
+      "abilities": [
+        {
+          "name": "cute-charm",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "competitive",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "frisk",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 140,
+        "attack": 70,
+        "defense": 45,
+        "specialAttack": 85,
+        "specialDefense": 50,
+        "speed": 45
+      }
+    },
+    {
+      "name": "zangoose",
+      "pokeApiId": 335,
+      "pokeApiName": "zangoose",
+      "typing": [
+        "normal"
+      ],
+      "abilities": [
+        {
+          "name": "immunity",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "toxic-boost",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 73,
+        "attack": 115,
+        "defense": 60,
+        "specialAttack": 60,
+        "specialDefense": 60,
+        "speed": 90
       }
     }
   ]
