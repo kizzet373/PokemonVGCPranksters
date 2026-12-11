@@ -29,7 +29,7 @@ function TypeFilterPill({ type, onRemove }) {
   );
 }
 
-export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null }) {
+export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, rowFilter }) {
   const tableConfig = tableConfigFor(category);
   const columns = useMemo(() => buildColumns(category), [category]);
   const isTournamentTable = category === 'tournaments';
@@ -75,7 +75,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
         const matchesPokemonTypes = !hasPokemonTypeFilter || pokemonTypeFilters.every((type) => rowTypes.includes(type));
         const matchesMoveType = !hasMoveTypeFilter || moveTypeFilter === 'all' || getMoveType(row.name) === moveTypeFilter;
 
-        return meetsMinimum && matchesFormat && matchesPokemonTypes && matchesMoveType;
+        return meetsMinimum && matchesFormat && matchesPokemonTypes && matchesMoveType && (!rowFilter || rowFilter(row));
       }),
     [
       data,
@@ -85,6 +85,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       isTournamentTable,
       moveTypeFilter,
       pokemonTypeFilters,
+      rowFilter,
       tableConfig.defaultMinimum,
     ],
   );

@@ -10,6 +10,7 @@ import {
   toID,
 } from '@smogon/calc';
 import { defaultMetaScope } from '../../data/metaScopes';
+import { getLearnsetMoveIds } from '../../data/championsLearnsets';
 import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
@@ -508,12 +509,9 @@ function getMoveOptionsForSpecies(name) {
 
 function getLearnableMoves(name) {
   const species = getSpeciesRecord(name);
-  if (!species || !championsLearnsets) return [];
+  if (!species) return [];
 
-  const { moves, species: learnsets } = championsLearnsets;
-  const entry = learnsets[toID(species.calcName)];
-  const moveIndexes = typeof entry === 'string' ? learnsets[entry] : entry;
-  return (moveIndexes ?? []).map((index) => moveById.get(moves[index])).filter(Boolean);
+  return getLearnsetMoveIds(championsLearnsets, species.calcName).map((id) => moveById.get(id)).filter(Boolean);
 }
 
 function getCanonicalMoveName(name) {

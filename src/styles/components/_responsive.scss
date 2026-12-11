@@ -287,6 +287,23 @@
     grid-column: 1 / -1;
   }
 
+  .pokemon-search-filters {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .pokemon-search-filters__mode {
+    grid-column: 1 / -1;
+    min-height: 34px;
+  }
+
+  .pokemon-search-filters__mode select,
+  .pokemon-search-filters .search-box {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
   .table-panel--pokemon .table-type-filter {
     display: contents;
   }

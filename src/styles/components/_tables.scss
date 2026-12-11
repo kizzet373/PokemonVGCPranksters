@@ -35,6 +35,22 @@
   background: #0d1a2f;
 }
 
+.table-panel--pokemon .table-toolbar {
+  flex-wrap: wrap;
+}
+
+.pokemon-search-filters {
+  display: grid;
+  grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.pokemon-search-filters__mode select {
+  min-width: 0;
+  font-weight: 600;
+}
+
 .table-search-summary {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(82px, 1fr);
