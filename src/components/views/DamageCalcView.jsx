@@ -66,14 +66,13 @@ const typeEffectivenessChart = {
 
 let championItemIds = new Set();
 let recentPokemonUsageStats = null;
-let recentMoveUsageStats = null;
 let pokemonUsageStats = null;
 let recentPokemonEntries = [];
 let recentPokemonById = new Map();
 let pokemonStatsEntries = [];
 let globalMoveUsageById = new Map();
 let speciesOptions = [];
-let moveOptions = [];
+let championsLearnsets;
 let itemOptions = [];
 const customNatureOptions = [
   { id: 'hpplusatkminus', name: 'HP+/Atk-', plus: 'hp', minus: 'atk' },
@@ -98,15 +97,16 @@ function initializeDamageCalcData({
   recentMoveStats,
   recentPokemonStats,
   pokemonStatsData,
+  learnsets,
 }) {
   championItemIds = new Set((fullItemUsageStats.items ?? []).map((item) => toID(item.name)));
   recentPokemonUsageStats = recentPokemonStats;
-  recentMoveUsageStats = recentMoveStats;
+  championsLearnsets = learnsets;
   pokemonUsageStats = fullPokemonUsageStats ?? recentPokemonUsageStats;
   recentPokemonEntries = recentPokemonUsageStats?.pokemon ?? [];
   recentPokemonById = new Map(recentPokemonEntries.map((pokemon) => [toID(pokemon.id ?? pokemon.name), pokemon]));
   pokemonStatsEntries = pokemonStatsData.pokemon ?? [];
-  globalMoveUsageById = new Map((recentMoveUsageStats.moves ?? fullMoveUsageStats.moves ?? []).map((move) => [toID(move.name), move.count ?? 0]));
+  globalMoveUsageById = new Map((recentMoveStats.moves ?? fullMoveUsageStats.moves ?? []).map((move) => [toID(move.name), move.count ?? 0]));
   speciesOptions = uniqueSpeciesOptions([
     ...pokemonStatsEntries.map((pokemon) => makeSiteSpeciesOption(pokemon)),
     ...(recentPokemonUsageStats?.pokemon ?? []).map((pokemon) => makeSiteSpeciesOption(pokemon)),
@@ -123,15 +123,14 @@ function initializeDamageCalcData({
       return a.name.localeCompare(b.name);
     });
 
-  const championMoveIds = getChampionMoveIds([recentMoveUsageStats, fullMoveUsageStats], [recentPokemonUsageStats, pokemonUsageStats]);
-  moveOptions = [...generation.moves]
-    .filter((move) => !move.isNonstandard && championMoveIds.has(move.id))
-    .sort((a, b) => a.name.localeCompare(b.name));
   itemOptions = [...generation.items]
     .filter((item) => !item.isNonstandard && championItemIds.has(item.id))
     .sort((a, b) => a.name.localeCompare(b.name));
   speciesById = buildSpeciesLookup(speciesOptions);
-  moveById = new Map(moveOptions.map((move) => [move.id, move]));
+  moveById = new Map(championsLearnsets.moves
+    .map((id) => generation.moves.get(id))
+    .filter(Boolean)
+    .map((move) => [move.id, move]));
   itemById = new Map(itemOptions.map((item) => [item.id, item]));
   moveUsageByPokemonId = new Map((recentPokemonEntries.length ? recentPokemonEntries : pokemonUsageStats?.pokemon ?? []).map((pokemon) => {
     const usage = new Map();
@@ -158,6 +157,7 @@ async function loadDamageCalcData() {
     recentMoveStats,
     recentPokemonStats,
     pokemonStatsData,
+    learnsets,
   ] = await Promise.all([
     loadUsageReport(fullScope, 'items'),
     loadUsageReport(fullScope, 'moves'),
@@ -165,6 +165,7 @@ async function loadDamageCalcData() {
     loadUsageReport(defaultScope, 'moves'),
     loadUsageReport(defaultScope, 'pokemon', { separateMegas: true }),
     loadRawDocument('pokemon_stats'),
+    loadRawDocument('champions_learnsets'),
   ]);
 
   initializeDamageCalcData({
@@ -174,6 +175,7 @@ async function loadDamageCalcData() {
     recentMoveStats,
     recentPokemonStats,
     pokemonStatsData,
+    learnsets,
   });
 }
 
@@ -213,19 +215,6 @@ function clampNumber(value, min, max) {
 
 function uniqueValues(values) {
   return [...new Set(values.filter(Boolean))];
-}
-
-function getMoveIdsFromPokemonUsage(stats) {
-  return (stats?.pokemon ?? []).flatMap((pokemon) => (
-    (pokemon.topSets ?? []).flatMap((set) => (set.attacks ?? []).map((move) => toID(move)))
-  ));
-}
-
-function getChampionMoveIds(moveStatsSources, pokemonStatsSources) {
-  return new Set([
-    ...moveStatsSources.flatMap((stats) => (stats?.moves ?? []).map((move) => toID(move.name))),
-    ...pokemonStatsSources.flatMap((stats) => getMoveIdsFromPokemonUsage(stats)),
-  ].filter(Boolean));
 }
 
 function uniqueSpeciesOptions(options) {
@@ -500,7 +489,7 @@ function getMoveUsageForSpecies(name, moveName) {
 }
 
 function getMoveOptionsForSpecies(name) {
-  return [...moveOptions].sort((a, b) => {
+  return getLearnableMoves(name).sort((a, b) => {
     const usageDifference = getMoveUsageForSpecies(name, b.name) - getMoveUsageForSpecies(name, a.name);
 
     if (usageDifference !== 0) {
@@ -515,6 +504,16 @@ function getMoveOptionsForSpecies(name) {
 
     return a.name.localeCompare(b.name);
   });
+}
+
+function getLearnableMoves(name) {
+  const species = getSpeciesRecord(name);
+  if (!species || !championsLearnsets) return [];
+
+  const { moves, species: learnsets } = championsLearnsets;
+  const entry = learnsets[toID(species.calcName)];
+  const moveIndexes = typeof entry === 'string' ? learnsets[entry] : entry;
+  return (moveIndexes ?? []).map((index) => moveById.get(moves[index])).filter(Boolean);
 }
 
 function getCanonicalMoveName(name) {
@@ -654,9 +653,11 @@ function makePokemonConfigFromUsage(pokemon) {
   const species = getSpeciesRecord(pokemon?.name ?? pokemon?.id)?.name ?? formatSitePokemonName(pokemon?.name ?? pokemon?.id);
   const topSet = getTopSetForSpecies(species);
   const item = getCanonicalItemName(topSet?.item);
+  const learnedMovesById = new Map(getLearnableMoves(species).map((move) => [move.id, move.name]));
   const moves = (topSet?.attacks ?? [])
-    .slice(0, 4)
-    .map((move) => getCanonicalMoveName(move));
+    .map((move) => learnedMovesById.get(toID(move)))
+    .filter(Boolean)
+    .slice(0, 4);
 
   while (moves.length < 4) {
     moves.push('');
@@ -1750,6 +1751,8 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
   function updateMove(index, value) {
     onChange((current) => {
+      if (value && !getLearnableMoves(current.species).some((move) => move.name === value)) return current;
+
       const nextMoves = [...(current.moves ?? ['', '', '', ''])];
       nextMoves[index] = value;
 

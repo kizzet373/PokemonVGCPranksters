@@ -118,6 +118,7 @@ export async function loadStandings(tournamentId) {
 export async function loadRawDocument(documentType) {
   const fetchedDocuments = {
     pokemon_stats: 'pokemon-stats.json',
+    champions_learnsets: 'champions-learnsets.json',
     standings_index: 'standings-index.json',
     tournament_index: 'regulation-m-a-tournaments.json',
     usage_index: 'usage-stats/index.json',
