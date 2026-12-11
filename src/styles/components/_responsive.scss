@@ -1,22 +1,5 @@
 // Region: Tablet Layout
 @media (max-width: 1180px) {
-  .pokemon-set-breakdown {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pokemon-set-breakdown--mega .pokemon-aggregate--base-abilities {
-    grid-column: auto;
-  }
-
-  .pokemon-set-breakdown--mega .pokemon-sets-column {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-
-  .pokemon-sets-column {
-    grid-column: 1 / -1;
-  }
-
   .team-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -241,13 +224,6 @@
     display: none;
   }
 
-  .table-type-filter {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 7px;
-    width: 100%;
-  }
-
   .table-filter {
     align-items: stretch;
     flex-direction: column;
@@ -278,37 +254,28 @@
 
   .table-panel--pokemon .table-toolbar {
     display: grid;
-    grid-template-columns: max-content max-content minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content;
     align-items: center;
     gap: 7px;
   }
 
   .table-panel--pokemon .table-search-summary {
-    grid-column: 1 / -1;
-  }
-
-  .pokemon-search-filters {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .pokemon-search-filters__mode {
-    grid-column: 1 / -1;
-    min-height: 34px;
-  }
-
-  .pokemon-search-filters__mode select,
-  .pokemon-search-filters .search-box {
-    min-height: 34px;
-    font-size: 0.8rem;
-  }
-
-  .table-panel--pokemon .table-type-filter {
     display: contents;
   }
 
-  .table-panel--pokemon .table-filter--type-add,
+  .pokemon-table-controls { grid-area: 2 / 1; gap: 5px; }
+  .table-panel--pokemon .row-count { grid-area: 2 / 2; }
+
+  .table-panel--pokemon .search-box {
+    grid-column: 1 / -1;
+    padding-inline: 7px;
+    gap: 5px;
+  }
+
+  .table-panel--pokemon .search-box input {
+    font-size: 0.8rem;
+  }
+
   .table-panel--pokemon .table-toggle,
   .table-panel--pokemon .mobile-sort-controls .table-filter--sort,
   .table-panel--pokemon .sort-direction-button {
@@ -320,21 +287,6 @@
     font-size: 0.72rem;
     font-weight: 500;
     text-transform: none;
-  }
-
-  .table-panel--pokemon .table-filter--type-add {
-    width: max-content;
-  }
-
-  .table-panel--pokemon .table-filter--type-add > span {
-    display: none;
-  }
-
-  .table-panel--pokemon .table-filter--type-add select {
-    width: auto;
-    min-width: 92px;
-    min-height: 34px;
-    padding: 0 24px 0 8px;
   }
 
   .table-panel--pokemon .table-toggle {
@@ -377,24 +329,6 @@
   .table-panel--pokemon .sort-direction-button svg {
     width: 14px;
     height: 14px;
-  }
-
-  .table-panel--pokemon .type-filter-pills {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .type-filter-pills {
-    gap: 5px;
-  }
-
-  .type-filter-pill {
-    min-height: 30px;
-    padding-inline: 6px;
-  }
-
-  .type-filter-pill img {
-    width: 26px;
   }
 
   .row-count {
@@ -817,10 +751,24 @@
     display: none;
   }
 
-  .pokemon-sets-modal .pokemon-set-breakdown {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px 10px;
+  .pokemon-sets-modal {
+    height: 100dvh;
+    gap: 8px;
+  }
+
+  .pokemon-sets-modal .player-modal__identity h2 { font-size: 1.25rem; }
+
+  .pokemon-detail-usage {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+    gap: 10px;
+  }
+
+  .pokemon-sets-modal .player-modal__stats span {
+    padding-inline: 5px;
+  }
+
+  .pokemon-sets-modal .player-modal__stats small {
+    font-size: 0.6rem;
   }
 
   .pokemon-sets-modal .pokemon-champion-stats {
@@ -840,10 +788,6 @@
 
   .pokemon-sets-modal .pokemon-champion-stats__item strong {
     font-size: 0.88rem;
-  }
-
-  .pokemon-sets-modal .pokemon-aggregate {
-    flex: 1 1 150px;
   }
 
   .pokemon-sets-modal .pokemon-aggregate__row {
@@ -910,11 +854,6 @@
     margin-top: 0;
     font-size: 0.66rem;
     white-space: nowrap;
-  }
-
-  .pokemon-sets-modal .pokemon-sets-column {
-    flex: 0 0 100%;
-    padding-top: 8px;
   }
 
   .pokemon-sets-modal .set-detail {

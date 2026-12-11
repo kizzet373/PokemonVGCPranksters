@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDate, formatNumber, formatWholeNumber } from '../../utils/format';
+import { championStatLabels, championStatOrder } from '../../utils/championStats';
 import {
   EloCell,
   NameCell,
@@ -75,8 +76,15 @@ export function buildColumns(category) {
         id: 'winRate',
         accessorFn: (row) => row.record?.winRate ?? 0,
         header: 'Winrate',
-        cell: WinRateCell,
+        cell: (context) => <WinRateCell {...context} showRecord={false} />,
       },
+      ...championStatOrder.map((stat) => ({
+        id: `champion-${stat}`,
+        accessorFn: (row) => row.championsStats?.[stat],
+        header: championStatLabels[stat],
+        sortUndefined: 'last',
+        cell: ({ getValue }) => <strong className="pokemon-table-stat">{getValue() ?? '-'}</strong>,
+      })),
       {
         id: 'topSets',
         header: 'Top Set',

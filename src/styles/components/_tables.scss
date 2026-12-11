@@ -39,16 +39,50 @@
   flex-wrap: wrap;
 }
 
-.pokemon-search-filters {
-  display: grid;
-  grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+.pokemon-table-controls {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  width: 100%;
 }
 
-.pokemon-search-filters__mode select {
-  min-width: 0;
-  font-weight: 600;
+.pokemon-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #2d4a6e;
+  border-radius: 6px;
+  color: #cfe4f8;
+  background: #10233d;
+  font-size: 0.78rem;
+
+  &:hover { border-color: #7dcfbc; }
+  strong { color: #9ce6d2; }
+}
+
+.table-panel--pokemon .desktop-table {
+  scrollbar-width: thin;
+  scrollbar-color: #426587 #0a1423;
+
+  &::-webkit-scrollbar { display: initial; height: 8px; width: 8px; }
+  &::-webkit-scrollbar-thumb { background: #426587; }
+}
+
+.pokemon-stat-heading .column-button { padding-inline: 7px; gap: 4px; }
+.pokemon-table-stat { color: #bce7dc; font-variant-numeric: tabular-nums; }
+.pokemon-card-stats {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid #294463;
+  text-align: center;
+
+  span { display: grid; gap: 2px; min-width: 0; }
+  small { color: #9fb5cc; font-size: 0.62rem; }
+  strong { color: #bce7dc; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 }
 
 .table-search-summary {
@@ -110,47 +144,8 @@
   }
 }
 
-.table-type-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.table-filter--type-add select,
 .table-filter--move-type select {
   min-width: 132px;
-}
-
-.type-filter-pills {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-
-.type-filter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 2px 7px;
-  border: 1px solid #2d4a6e;
-  border-radius: 999px;
-  color: #dcecff;
-  background: #081426;
-}
-
-.type-filter-pill img {
-  display: block;
-  width: 30px;
-  height: auto;
-}
-
-.type-filter-pill svg {
-  flex: 0 0 auto;
-  stroke-width: 3;
 }
 
 .table-toggle {

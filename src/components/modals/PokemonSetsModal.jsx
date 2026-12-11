@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { BookOpen, LayoutList } from 'lucide-react';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
+import { formKey, indexPokemonStats, learnableMovesForRow } from '../../data/pokemonSearch';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
 import {
   championStatLabels,
@@ -11,8 +13,12 @@ import {
   toId,
 } from '../../utils/championStats';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel } from '../../utils/format';
+import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
+
+const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
+const modalTabs = [{ id: 'overview', label: 'Overview', Icon: LayoutList }, { id: 'learnset', label: 'Learnset', Icon: BookOpen }];
 
 function getChampionBaseStats(pokemon, pokemonStatsById) {
   const baseStats = pokemon?.baseStats ?? pokemonStatsById.get(toId(pokemon?.name))?.baseStats;
@@ -113,10 +119,14 @@ function ObservedSpreadStrip({ pokemon, scope }) {
 
 export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
+  const [tab, setTab] = useState('overview');
+  const [learnsets, setLearnsets] = useState();
+  const id = useId();
   const pokemonStatsById = useMemo(
     () => new Map((pokemonStatsData?.pokemon ?? []).map((entry) => [toId(entry.name), entry])),
     [pokemonStatsData],
   );
+  const statsByName = useMemo(() => indexPokemonStats(pokemonStatsData?.pokemon), [pokemonStatsData]);
 
   useEffect(() => {
     let ignored = false;
@@ -125,6 +135,11 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
       if (!ignored) {
         setPokemonStatsData(nextStats);
       }
+    }).catch(() => {});
+    loadRawDocument('champions_learnsets').then((data) => {
+      if (!ignored) setLearnsets(data);
+    }).catch(() => {
+      if (!ignored) setLearnsets(null);
     });
 
     return () => {
@@ -136,24 +151,59 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
     return null;
   }
 
+  const stats = statsByName.get(formKey(pokemon.name));
+  const moves = learnableMovesForRow(pokemon, stats, learnsets);
+  const sprite = getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
+  const types = pokemon.typing ?? stats?.typing ?? [];
+
+  function selectTab(next) {
+    if (next === tab) return;
+    setTab(next);
+    const panel = document.getElementById(`${id}-panel`);
+    if (panel) panel.scrollTop = 0;
+  }
+
   return createPortal(
     <ModalShell
       ariaLabel={`${formatPascalCase(pokemon.name)} sets`}
       className="pokemon-sets-modal"
-      eyebrow={`${formatScopeLabel(scope)} set breakdown`}
+      eyebrow={formatScopeLabel(scope)}
       onClose={onClose}
       scrollBody
       title={formatPascalCase(pokemon.name)}
-      stats={[
+      portrait={<span className="pokemon-modal-portrait">
+        {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" />}
+        <span>{types.map((type) => <img key={type} src={getTypeIcon(type)} alt={formatPascalCase(type)} title={formatPascalCase(type)} />)}</span>
+      </span>}
+      bodyId={`${id}-panel`}
+      bodyLabelledBy={`${id}-${tab}`}
+      toolbar={<div className="pokemon-modal-tabs" role="tablist" aria-label="Pokemon details">
+        {modalTabs.map(({ id: key, label, Icon }) => <button key={key} id={`${id}-${key}`} type="button" role="tab"
+          aria-selected={tab === key} aria-controls={`${id}-panel`} tabIndex={tab === key ? 0 : -1} onClick={() => selectTab(key)}
+          onKeyDown={(event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const next = event.key === 'Home' ? 'overview' : event.key === 'End' ? 'learnset' : key === 'overview' ? 'learnset' : 'overview';
+            selectTab(next);
+            document.getElementById(`${id}-${next}`)?.focus();
+          }}><Icon size={16} aria-hidden="true" />{label}{key === 'learnset' && moves.length > 0 && <small>{moves.length}</small>}</button>)}
+      </div>}
+      stats={tab === 'overview' ? [
         { label: 'Usage', value: formatPercent(pokemon.usagePercent) },
         { label: 'Winrate', value: formatPercent(pokemon.record?.winRate) },
         { label: 'Teams', value: formatNumber(pokemon.count) },
         { label: 'Public sets', value: formatNumber(pokemon.topSets?.length ?? 0) },
-      ]}
+      ] : null}
     >
-      <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
-      <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
-      <PokemonSetBreakdown pokemon={pokemon} />
+      {tab === 'overview' ? <>
+        <div className="pokemon-modal-stats">
+          <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
+          <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
+        </div>
+        <PokemonSetBreakdown pokemon={pokemon} />
+      </> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
+        <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
+      </Suspense>}
     </ModalShell>,
     document.body,
   );

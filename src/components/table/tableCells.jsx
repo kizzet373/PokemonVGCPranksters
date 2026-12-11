@@ -144,13 +144,13 @@ export function UsageCell({ category, getValue, row }) {
   );
 }
 
-export function WinRateCell({ row }) {
+export function WinRateCell({ row, showRecord = true }) {
   const { record } = row.original;
 
   return (
     <div className="stacked-cell">
       <strong>{formatPercent(record?.winRate)}</strong>
-      <small>{recordLabel(record)}</small>
+      {showRecord && <small>{recordLabel(record)}</small>}
     </div>
   );
 }

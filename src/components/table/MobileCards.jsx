@@ -11,6 +11,7 @@ import {
   recordLabel,
 } from '../../utils/format';
 import { EloCell, TopSetsCell, TypeIcons, typingForPokemon, UsageCell, WinnerTeam, WinRateCell } from './tableCells';
+import { championStatLabels, championStatOrder } from '../../utils/championStats';
 
 function MobileMetric({ children, field, label }) {
   const fieldClass = field ? ` mobile-field--${field}` : '';
@@ -55,11 +56,14 @@ function MobilePokemonCard({ row }) {
         <UsageCell category="pokemon" getValue={() => pokemon.usagePercent} row={row} />
       </MobileMetric>
       <MobileMetric field="winRate" label="Winrate">
-        <WinRateCell row={row} />
+        <WinRateCell row={row} showRecord={false} />
       </MobileMetric>
       <MobileMetric field="topSets" label="Top Set">
         <TopSetsCell row={row} />
       </MobileMetric>
+      <div className="pokemon-card-stats" aria-label="Champions stats">{championStatOrder.map((stat) => (
+        <span key={stat}><small>{championStatLabels[stat]}</small><strong>{pokemon.championsStats?.[stat] ?? '-'}</strong></span>
+      ))}</div>
     </div>
   );
 }

@@ -1,15 +1,14 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from 'lucide-react';
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
 import typeMatchups from '../../data/type-matchups.json';
-import { getMoveType, getTypeIcon } from '../../utils/assets';
+import { getMoveType } from '../../utils/assets';
 import { formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 import { PlayerProfileModal, PokemonSetsModal, TournamentStandingsModal, UsageDetailModal } from '../modals';
 import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
-import { typingForPokemon } from './tableCells';
 import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, tableConfigFor } from './tableConfig';
 
 function ExpandPill({ label }) {
@@ -20,27 +19,16 @@ function ExpandPill({ label }) {
   );
 }
 
-function TypeFilterPill({ type, onRemove }) {
-  return (
-    <button className="type-filter-pill" onClick={() => onRemove(type)} type="button" aria-label={`Remove ${formatPascalCase(type)} filter`}>
-      <img src={getTypeIcon(type)} alt="" />
-      <X size={13} aria-hidden="true" />
-    </button>
-  );
-}
-
-export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, rowFilter }) {
+export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel }) {
   const tableConfig = tableConfigFor(category);
   const columns = useMemo(() => buildColumns(category), [category]);
   const isTournamentTable = category === 'tournaments';
-  const hasPokemonTypeFilter = category === 'pokemon';
   const hasMoveTypeFilter = category === 'moves';
   const tableScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
   const [sorting, setSorting] = useState([{ id: tableConfig.defaultSort, desc: true }]);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [formatFilter, setFormatFilter] = useState('all');
-  const [pokemonTypeFilters, setPokemonTypeFilters] = useState([]);
   const [moveTypeFilter, setMoveTypeFilter] = useState('all');
   const typeOptions = typeMatchups.types;
   const formatOptions = useMemo(() => {
@@ -52,40 +40,23 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       formatTournamentFormat(a).localeCompare(formatTournamentFormat(b)),
     );
   }, [data, isTournamentTable]);
-  const availablePokemonTypes = useMemo(
-    () => typeOptions.filter((type) => !pokemonTypeFilters.includes(type)),
-    [pokemonTypeFilters, typeOptions],
-  );
-  const addPokemonTypeFilter = (type) => {
-    if (!type) {
-      return;
-    }
-
-    setPokemonTypeFilters((currentTypes) => (currentTypes.includes(type) ? currentTypes : [...currentTypes, type]));
-  };
-  const removePokemonTypeFilter = (type) => {
-    setPokemonTypeFilters((currentTypes) => currentTypes.filter((currentType) => currentType !== type));
-  };
+  const searchFilter = useMemo(() => getSearchFilter?.(search), [getSearchFilter, search]);
   const filteredData = useMemo(
     () =>
       data.filter((row) => {
         const meetsMinimum = (row.count ?? row.tournaments ?? row.players ?? 0) >= tableConfig.defaultMinimum;
         const matchesFormat = !isTournamentTable || formatFilter === 'all' || row.format === formatFilter;
-        const rowTypes = hasPokemonTypeFilter ? typingForPokemon(row) : [];
-        const matchesPokemonTypes = !hasPokemonTypeFilter || pokemonTypeFilters.every((type) => rowTypes.includes(type));
         const matchesMoveType = !hasMoveTypeFilter || moveTypeFilter === 'all' || getMoveType(row.name) === moveTypeFilter;
 
-        return meetsMinimum && matchesFormat && matchesPokemonTypes && matchesMoveType && (!rowFilter || rowFilter(row));
+        return meetsMinimum && matchesFormat && matchesMoveType && (!searchFilter || searchFilter(row));
       }),
     [
       data,
       formatFilter,
       hasMoveTypeFilter,
-      hasPokemonTypeFilter,
       isTournamentTable,
       moveTypeFilter,
-      pokemonTypeFilters,
-      rowFilter,
+      searchFilter,
       tableConfig.defaultMinimum,
     ],
   );
@@ -93,7 +64,6 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   useEffect(() => {
     setSorting([{ id: tableConfig.defaultSort, desc: true }]);
     setFormatFilter('all');
-    setPokemonTypeFilters([]);
     setMoveTypeFilter('all');
     setSelectedEntry(null);
   }, [category, data, tableConfig.defaultSort]);
@@ -103,7 +73,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
     columns,
     state: {
       sorting,
-      globalFilter: search,
+      globalFilter: getSearchFilter ? '' : search,
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setSearch,
@@ -183,7 +153,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   useEffect(() => {
     tableScrollRef.current?.scrollTo({ top: 0 });
     mobileScrollRef.current?.scrollTo({ top: 0 });
-  }, [category, formatFilter, moveTypeFilter, pokemonTypeFilters, rowDataKey, search, sorting]);
+  }, [category, formatFilter, moveTypeFilter, rowDataKey, search, sorting]);
 
   const openDetails = (row) => setSelectedEntry(row.original);
   const closeDetails = () => setSelectedEntry(null);
@@ -197,7 +167,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={`Search ${categoryConfig[category].label.toLowerCase()}`}
+              aria-label={searchLabel}
+              placeholder={searchLabel ?? `Search ${categoryConfig[category].label.toLowerCase()}`}
               type="search"
             />
           </label>
@@ -215,33 +186,6 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
               ))}
             </select>
           </label>
-        ) : null}
-        {hasPokemonTypeFilter ? (
-          <div className="table-type-filter" aria-label="Pokemon type filters">
-            <label className="table-filter table-filter--type-add">
-              <span>Type</span>
-              <select
-                aria-label="Add Pokemon type filter"
-                value=""
-                onChange={(event) => {
-                  addPokemonTypeFilter(event.target.value);
-                  event.target.value = '';
-                }}
-              >
-                <option value="" disabled>Add Type</option>
-                {availablePokemonTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {formatPascalCase(type)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {pokemonTypeFilters.length ? (
-              <div className="type-filter-pills">
-                {pokemonTypeFilters.map((type) => <TypeFilterPill key={type} type={type} onRemove={removePokemonTypeFilter} />)}
-              </div>
-            ) : null}
-          </div>
         ) : null}
         {hasMoveTypeFilter ? (
           <label className="table-filter table-filter--move-type">
@@ -289,7 +233,9 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
             {table.getHeaderGroups().map((headerGroup) => (
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
                 {headerGroup.headers.map((header) => (
-                  <div className="data-grid__header" key={header.id} role="columnheader">
+                  <div className={`data-grid__header${header.id.startsWith('champion-') ? ' pokemon-stat-heading' : ''}`}
+                    key={header.id} role="columnheader" title={header.id.startsWith('champion-') ? 'Champions base stat' : undefined}
+                    aria-sort={header.column.getIsSorted() === 'asc' ? 'ascending' : header.column.getIsSorted() === 'desc' ? 'descending' : undefined}>
                     <button
                       className="column-button"
                       disabled={!header.column.getCanSort()}
@@ -299,9 +245,11 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       {header.column.getIsSorted() === 'asc' ? (
                         <ArrowDown className="sort-icon sort-icon--asc" size={15} aria-hidden="true" />
-                      ) : (
+                      ) : header.column.getIsSorted() === 'desc' ? (
+                        <ArrowDown size={15} aria-hidden="true" />
+                      ) : header.column.getCanSort() ? (
                         <ArrowUpDown size={15} aria-hidden="true" />
-                      )}
+                      ) : null}
                     </button>
                   </div>
                 ))}
@@ -375,7 +323,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       {rows.length === 0 ? <p className="empty-state">{categoryConfig[category].empty}</p> : null}
       {tableConfig.detailType === 'player' ? <PlayerProfileModal player={selectedEntry} scope={scope} onClose={closeDetails} /> : null}
       {tableConfig.detailType === 'pokemon' ? (
-        <PokemonSetsModal pokemon={selectedEntry} pokemonEntries={data} scope={scope} onClose={closeDetails} />
+        selectedEntry ? <PokemonSetsModal key={selectedEntry.id ?? selectedEntry.name} pokemon={selectedEntry} pokemonEntries={data} scope={scope} onClose={closeDetails} /> : null
       ) : null}
       {tableConfig.detailType === 'usage' ? (
         <UsageDetailModal category={category} entry={selectedEntry} scope={scope} onClose={closeDetails} />

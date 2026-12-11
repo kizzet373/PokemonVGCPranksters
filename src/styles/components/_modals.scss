@@ -45,8 +45,11 @@
 }
 
 .pokemon-sets-modal {
+  width: min(1080px, 100%);
+  height: min(820px, calc(100dvh - 48px));
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px;
 }
 
 .player-modal__scroll-body {

@@ -23,14 +23,16 @@ const COLUMN_WIDTH_LIMITS = {
 };
 
 const COLUMN_FIXED_WIDTHS = {
-  'pokemon:typing': 96,
+  'pokemon:name': 216,
+  'pokemon:typing': 88,
+  'pokemon:usagePercent': 116,
+  'pokemon:winRate': 105,
+  'pokemon:topSets': 196,
 };
 
 const COLUMN_WIDTH_MINIMUMS = {
   'items:name': 250,
   'moves:name': 250,
-  'pokemon:name': 240,
-  'pokemon:topSets': 260,
 };
 
 export const tableCategoryConfig = {
@@ -141,7 +143,7 @@ function columnText(category, columnId, row) {
   }
 
   if (columnId === 'winRate') {
-    return `${row.record?.winRate ?? ''}% ${recordText(row.record)}`;
+    return `${row.record?.winRate ?? ''}%${category === 'pokemon' ? '' : ` ${recordText(row.record)}`}`;
   }
 
   if (columnId === 'topSets') {
@@ -162,6 +164,7 @@ function columnText(category, columnId, row) {
 export function desktopGridTemplate({ category, columns, rows, hasActionColumn }) {
   const columnTracks = columns.map((column) => {
     const columnId = column.id ?? column.accessorKey;
+    if (columnId.startsWith('champion-')) return 55;
     const fixedWidth = COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
 
     if (fixedWidth) {

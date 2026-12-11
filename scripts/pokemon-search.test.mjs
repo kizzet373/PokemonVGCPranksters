@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { indexPokemonStats, learnableMovesForRow, matchesPokemonSearch, searchTerms } from '../src/data/pokemonSearch.js';
+import { countPokemonFilters, matchesPokemonFilters } from '../src/data/pokemonFilters.js';
+
+const learnsets = { species: { raichu: [0], raichumegay: 'raichu', taurospaldeaaqua: [1, 2], basculegionf: [1] }, moves: ['zapcannon', 'wavecrash', 'closecombat'] };
+const statsByName = indexPokemonStats([{ name: 'paldean tauros aqua breed', pokeApiName: 'tauros-paldea-aqua-breed', abilities: [{ name: 'anger-point' }] }]);
+const tauros = { id: 'tauros-paldea-aqua', name: 'paldean tauros aqua breed', topSets: [{ attacks: ['close combat'] }] };
+const mega = { id: 'raichu-mega-y', name: 'mega raichu y', megaStone: 'raichunite y', topAbilities: [{ ability: 'no guard' }], baseAbilities: [{ ability: 'lightning rod' }] };
+const matches = (row, query, snapshot = learnsets) => matchesPokemonSearch(row, { terms: searchTerms(query), statsByName, learnsets: snapshot });
+
+test('one search matches name, legal but unreported moves, and abilities together', () => {
+  assert.ok(matches(tauros, 'tauros aqua'));
+  assert.ok(matches(tauros, 'Wave Crash'));
+  assert.ok(matches(tauros, 'Anger Point'));
+  assert.ok(matches(tauros, 'tauros, wave crash, anger-point'));
+  assert.equal(matches(tauros, 'tauros, zap cannon'), false);
+});
+
+test('Mega aliases and pre-Mega ability usage are available to search', () => {
+  assert.deepEqual(learnableMovesForRow(mega, null, learnsets), ['zapcannon']);
+  assert.ok(matches(mega, 'No Guard, Zap Cannon, Lightning Rod'));
+});
+
+test('fall back to reported moves without the learnset snapshot', () => {
+  assert.ok(matches(tauros, 'close combat', null));
+  assert.equal(matches(tauros, 'wave crash', null), false);
+});
+
+test('typing and inclusive stat and percentage ranges combine without treating missing data as zero', () => {
+  const row = { typing: ['water', 'fighting'], championsStats: { speed: 120 }, usagePercent: 2.5, record: { winRate: 51 } };
+  const filters = { types: ['water', 'fighting'], ranges: { speed: { min: '120', max: '130' }, usagePercent: { min: '2.5', max: '' }, winRate: { min: '', max: '' } } };
+  assert.equal(countPokemonFilters(filters), 4);
+  assert.ok(matchesPokemonFilters(row, filters));
+  assert.equal(matchesPokemonFilters({ ...row, championsStats: undefined }, filters), false);
+  assert.equal(matchesPokemonFilters(row, { ...filters, types: ['water', 'ghost'] }), false);
+});

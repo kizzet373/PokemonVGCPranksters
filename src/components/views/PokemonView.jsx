@@ -1,31 +1,36 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { DataTable } from '../table';
 import { CategoryDataView } from '../common/CategoryDataView';
-import { indexPokemonStats, matchesPokemonSearch, searchTerms } from '../../data/pokemonSearch';
+import { formKey, indexPokemonStats, matchesPokemonSearch, searchTerms } from '../../data/pokemonSearch';
+import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters } from '../../data/pokemonFilters';
 import { loadRawDocument } from '../../data/reportDataClient';
+import { getAdjustedChampionStats } from '../../utils/championStats';
+import { PokemonFiltersModal } from '../modals/PokemonFiltersModal';
+import { typingForPokemon } from '../table/tableCells';
 import { viewConfigs } from './viewConfigs';
 
 export function PokemonView() {
   const [separateMegas, setSeparateMegas] = useState(false);
-  const [moveMode, setMoveMode] = useState('learnable');
-  const [moveSearch, setMoveSearch] = useState('');
-  const [abilitySearch, setAbilitySearch] = useState('');
   const [learnsets, setLearnsets] = useState(null);
-  const [learnsetsFailed, setLearnsetsFailed] = useState(false);
   const [pokemonStats, setPokemonStats] = useState(null);
+  const [filters, setFilters] = useState(emptyPokemonFilters);
+  const [showFilters, setShowFilters] = useState(false);
+  const filterCount = countPokemonFilters(filters);
   const loadPokemonStats = useCallback(
     (scope) => viewConfigs.pokemon.loadStats(scope, { separateMegas }),
     [separateMegas],
   );
   const statsByName = useMemo(() => indexPokemonStats(pokemonStats?.pokemon), [pokemonStats]);
-  const rowFilter = useMemo(() => {
-    const moveTerms = searchTerms(moveSearch);
-    const abilityTerms = searchTerms(abilitySearch);
-    if (!moveTerms.length && !abilityTerms.length) return undefined;
-
-    const criteria = { moveTerms, abilityTerms, moveMode, statsByName, learnsets };
-    return (row) => matchesPokemonSearch(row, criteria);
-  }, [moveSearch, abilitySearch, moveMode, statsByName, learnsets]);
+  const getRows = useCallback((report) => viewConfigs.pokemon.getRows(report).map((row) => {
+    const baseStats = row.baseStats ?? statsByName.get(formKey(row.name))?.baseStats;
+    return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
+  }), [statsByName]);
+  const getSearchFilter = useCallback((query) => {
+    const terms = searchTerms(query);
+    return terms.length || filterCount ? (row) => (!filterCount || matchesPokemonFilters(row, filters, typingForPokemon(row)))
+      && (!terms.length || matchesPokemonSearch(row, { terms, statsByName, learnsets })) : null;
+  }, [statsByName, learnsets, filterCount, filters]);
 
   useEffect(() => {
     let ignored = false;
@@ -33,12 +38,7 @@ export function PokemonView() {
       .then((data) => {
         if (!ignored) setLearnsets(data);
       })
-      .catch(() => {
-        if (!ignored) {
-          setLearnsetsFailed(true);
-          setMoveMode('top-sets');
-        }
-      });
+      .catch(() => {});
     loadRawDocument('pokemon_stats')
       .then((data) => {
         if (!ignored) setPokemonStats(data);
@@ -48,9 +48,10 @@ export function PokemonView() {
   }, []);
 
   return (
-    <CategoryDataView
+    <><CategoryDataView
       {...viewConfigs.pokemon}
       loadStats={loadPokemonStats}
+      getRows={getRows}
       renderTable={({ rows, scope, search, setSearch }) => (
         <DataTable
           category="pokemon"
@@ -58,46 +59,22 @@ export function PokemonView() {
           scope={scope}
           search={search}
           setSearch={setSearch}
-          rowFilter={rowFilter}
+          getSearchFilter={getSearchFilter}
+          searchLabel="Search Pokemon, moves, and abilities"
           toolbarControls={(
-            <>
+            <div className="pokemon-table-controls">
               <label className="table-toggle">
                 <input checked={separateMegas} onChange={(event) => setSeparateMegas(event.target.checked)} type="checkbox" />
                 <span>Split Megas</span>
               </label>
-              <div className="pokemon-search-filters">
-                <label className="table-filter pokemon-search-filters__mode">
-                  <select aria-label="Move search mode" value={moveMode} onChange={(event) => setMoveMode(event.target.value)}>
-                    <option disabled={learnsetsFailed} value="learnable">
-                      {learnsetsFailed ? 'Learnsets unavailable' : 'Learnable Moves'}
-                    </option>
-                    <option value="top-sets">Top Set Moves</option>
-                  </select>
-                </label>
-                <label className="search-box">
-                  <input
-                    aria-label="Search moves"
-                    disabled={moveMode === 'learnable' && !learnsets}
-                    onChange={(event) => setMoveSearch(event.target.value)}
-                    placeholder={moveMode === 'learnable' && !learnsets ? 'Loading moves...' : 'Search moves'}
-                    type="search"
-                    value={moveSearch}
-                  />
-                </label>
-                <label className="search-box">
-                  <input
-                    aria-label="Search abilities"
-                    onChange={(event) => setAbilitySearch(event.target.value)}
-                    placeholder="Search abilities"
-                    type="search"
-                    value={abilitySearch}
-                  />
-                </label>
-              </div>
-            </>
+              <button className="pokemon-filter-button" type="button" aria-haspopup="dialog" onClick={() => setShowFilters(true)}>
+                <SlidersHorizontal size={16} aria-hidden="true" />Filters{filterCount > 0 && <strong>{filterCount}</strong>}
+              </button>
+            </div>
           )}
         />
       )}
     />
+    {showFilters && <PokemonFiltersModal filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => { setFilters(next); setShowFilters(false); }} />}</>
   );
 }
