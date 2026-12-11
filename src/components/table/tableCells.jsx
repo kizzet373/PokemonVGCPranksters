@@ -29,13 +29,14 @@ export function PokemonTypeCell({ row }) {
 
 export function PokemonCell({ row }) {
   const pokemon = row.original;
+  const name = formatPascalCase(pokemon.name);
 
   return (
-    <div className="identity-cell identity-cell--pokemon">
+    <div className="identity-cell identity-cell--pokemon" style={{ '--pokemon-name-length': name.length }}>
       <RankPill>{row.index + 1}</RankPill>
       <span>
         <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-          <strong>{formatPascalCase(pokemon.name)}</strong>
+          <strong title={name}>{name}</strong>
         </NameWithSprite>
       </span>
     </div>

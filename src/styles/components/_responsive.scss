@@ -187,6 +187,21 @@
   .scope-select select {
     min-height: 36px;
     font-size: 0.86rem;
+    padding-inline: 8px 24px;
+  }
+
+  .workspace-header:has(.scope-picker) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .workspace-header .scope-picker {
+    justify-self: start;
+  }
+
+  .scope-select svg {
+    right: 6px;
+    bottom: 10px;
   }
 
   .pokemon-set-breakdown,

@@ -69,8 +69,21 @@
   &::-webkit-scrollbar-thumb { background: #426587; }
 }
 
-.pokemon-stat-heading .column-button { padding-inline: 7px; gap: 4px; }
-.pokemon-table-stat { color: #bce7dc; font-variant-numeric: tabular-nums; }
+.pokemon-stat-heading .column-button { justify-content: center; padding-inline: 5px; gap: 4px; }
+.table-panel--pokemon .desktop-table .identity-cell--pokemon .name-with-sprite strong {
+  font-size: clamp(0.64rem, calc(1rem - max(0, var(--pokemon-name-length) - 10) * 0.025rem), 0.88rem);
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.data-grid__cell.pokemon-stat-cell { justify-content: center; padding-inline: 5px; }
+.pokemon-stat-cell .pokemon-table-stat {
+  color: #bce7dc;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
 .pokemon-card-stats {
   display: grid;
   grid-column: 1 / -1;
@@ -220,7 +233,7 @@
 
 // Region: Desktop Data Grid
 .data-grid {
-  min-width: max($desktop-table-min-width, 100%);
+  min-width: max(var(--table-min-width, #{$desktop-table-min-width}), 100%);
   width: 100%;
 }
 

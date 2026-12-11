@@ -32,3 +32,25 @@ export function defaultMetaScope(scopes = [], minimumTournaments = defaultScopeM
 export function defaultMetaScopeId(scopes = [], minimumTournaments = defaultScopeMinimumTournaments) {
   return defaultMetaScope(scopes, minimumTournaments)?.id ?? '';
 }
+
+export function metaPeriodId(scope) {
+  return isFullScope(scope) ? 'full' : scope?.month ?? '';
+}
+
+export function groupMetaPeriods(scopes = []) {
+  const periods = new Map();
+
+  for (const scope of selectableMetaScopes(scopes)) {
+    const id = metaPeriodId(scope);
+    if (!periods.has(id)) periods.set(id, []);
+    periods.get(id).push(scope);
+  }
+
+  return periods;
+}
+
+export function scopeForMetaPeriod(scopes = [], currentScope) {
+  const currentFormat = currentScope?.format?.toLowerCase();
+  return scopes.find((scope) => currentFormat && scope.format?.toLowerCase() === currentFormat)
+    ?? defaultMetaScope(scopes);
+}

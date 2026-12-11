@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Boxes, ChevronDown } from 'lucide-react';
+import { Boxes } from 'lucide-react';
 import { Metric } from '.';
-import { formatScopeLabel } from '../../utils/format';
+import { MetaScopePicker } from './MetaScopePicker';
 
 export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable }) {
   const [scopeId, setScopeId] = useState('');
@@ -71,16 +71,7 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
           </h1>
         </div>
 
-        <label className="scope-select">
-          <select aria-label="Timeframe" value={scopeId} onChange={(event) => setScopeId(event.target.value)} disabled={!scopeOptions.length}>
-            {scopeOptions.map((scope) => (
-              <option key={scope.id} value={scope.id}>
-                {formatScopeLabel(scope)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={17} aria-hidden="true" />
-        </label>
+        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />
       </header>
 
       <section className="metrics-grid" aria-label="Metagame totals">

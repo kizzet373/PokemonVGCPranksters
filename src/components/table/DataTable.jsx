@@ -3,13 +3,14 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from 'lucide-rea
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
+import { isFullScope } from '../../data/metaScopes';
 import typeMatchups from '../../data/type-matchups.json';
 import { getMoveType } from '../../utils/assets';
 import { formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 import { PlayerProfileModal, PokemonSetsModal, TournamentStandingsModal, UsageDetailModal } from '../modals';
 import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
-import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, tableConfigFor } from './tableConfig';
+import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
 
 function ExpandPill({ label }) {
   return (
@@ -174,10 +175,10 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
           </label>
           <span className="row-count">{formatNumber(rows.length)} {rowCountLabel}</span>
         </div>
-        {isTournamentTable ? (
+        {isTournamentTable && isFullScope(scope) ? (
           <label className="table-filter">
             <span>Format</span>
-            <select value={formatFilter} onChange={(event) => setFormatFilter(event.target.value)}>
+            <select aria-label="Format" value={formatFilter} onChange={(event) => setFormatFilter(event.target.value)}>
               <option value="all">All formats</option>
               {formatOptions.map((format) => (
                 <option key={format} value={format}>
@@ -228,7 +229,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       </div>
 
       <div className="desktop-table" ref={tableScrollRef}>
-        <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate }}>
+        <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate,
+          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>
           <div className="data-grid__head" role="rowgroup">
             {table.getHeaderGroups().map((headerGroup) => (
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
@@ -276,7 +278,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                 >
                   <div className="data-grid__row data-row" role="row" onClick={() => openDetails(row)}>
                     {row.getVisibleCells().map((cell) => (
-                      <div className="data-grid__cell" key={cell.id} role="cell">
+                      <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : ''}`} key={cell.id} role="cell">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </div>
                     ))}

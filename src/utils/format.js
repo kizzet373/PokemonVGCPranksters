@@ -47,6 +47,15 @@ export function formatPercent(value) {
   return `${Math.round(value)}%`;
 }
 
+const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+
+export function formatMonth(monthId) {
+  const [year, month] = monthId.split('-').map(Number);
+  const date = new Date(year, month - 1, 1);
+
+  return Number.isFinite(date.getTime()) ? monthFormatter.format(date) : monthId;
+}
+
 export function formatScopeLabel(scope) {
   if (scope.id === 'full') {
     return 'Full';
@@ -56,16 +65,7 @@ export function formatScopeLabel(scope) {
     return scope.label;
   }
 
-  const monthId = scope.month ?? String(scope.id).match(/^\d{4}-\d{2}/)?.[0] ?? scope.id;
-  const [year, month] = monthId.split('-').map(Number);
-  const date = new Date(year, month - 1, 1);
-
-  if (!Number.isFinite(date.getTime())) {
-    return scope.id;
-  }
-
-  const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date);
-
+  const monthLabel = formatMonth(scope.month ?? String(scope.id).match(/^\d{4}-\d{2}/)?.[0] ?? scope.id);
   return scope.format ? `${monthLabel} Reg ${formatTournamentFormat(scope.format)}` : monthLabel;
 }
 

@@ -10,7 +10,7 @@
 
 .teams__controls {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: flex-end;
   gap: 10px;
   width: min(100%, 1180px);
@@ -156,15 +156,26 @@
 
   .teams__controls {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(104px, 0.75fr) minmax(0, 1fr);
     width: 100%;
     gap: 8px;
     margin-top: 0;
   }
 
-  .teams__controls .scope-select {
-    min-width: 0;
+  .teams__controls .scope-picker {
+    grid-column: 1 / -1;
+    justify-self: start;
     width: 100%;
+  }
+
+  .teams__controls > .teams-size-select {
+    grid-row: 2;
+    min-height: 42px;
+    padding-inline: 6px;
+    gap: 4px;
+
+    span { white-space: nowrap; }
+    select { min-width: 30px; }
   }
 
   .teams-size-select {
@@ -175,7 +186,8 @@
 
   .teams-sort-controls {
     display: grid;
-    grid-column: 1 / -1;
+    grid-column: 2;
+    grid-row: 2;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: end;
     gap: 8px;
@@ -187,7 +199,15 @@
   }
 
   .teams-sort-controls .sort-direction-button {
-    min-width: 86px;
+    min-width: 55px;
+    padding-inline: 5px;
+  }
+
+  .teams-sort-select {
+    padding-inline: 6px;
+
+    span { display: none; }
+    select { min-width: 0; width: 100%; }
   }
 
   .teams-table__header {

@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, UsersRound } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, UsersRound } from 'lucide-react';
 import { categoryConfig } from '../../config/categories';
 import { defaultMetaScopeId, selectableMetaScopes } from '../../data/metaScopes';
 import { loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
-import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel } from '../../utils/format';
+import { MetaScopePicker } from '../common/MetaScopePicker';
+import { formatNumber, formatPascalCase, formatPercent } from '../../utils/format';
 
 const teamSizes = [2, 3, 4, 5, 6];
 const teamSortOptions = [
@@ -180,16 +181,7 @@ export function TeamsView() {
       </section>
 
       <div className="teams__controls">
-        <label className="scope-select">
-          <select aria-label="Timeframe" value={scopeId} onChange={(event) => setScopeId(event.target.value)}>
-            {scopeOptions.map((scope) => (
-              <option key={scope.id} value={scope.id}>
-                {formatScopeLabel(scope)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={17} aria-hidden="true" />
-        </label>
+        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />
         <label className="teams-size-select">
           <span>Pokemon #</span>
           <select value={teamSize} onChange={(event) => setTeamSize(Number(event.target.value))}>
