@@ -45,11 +45,33 @@
 }
 
 .pokemon-sets-modal {
-  grid-template-rows: none;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.player-modal__scroll-body {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 4px 4px 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #486b92 transparent;
+  touch-action: pan-y pinch-zoom;
+
+  > * {
+    flex: none;
+    min-width: 0;
+  }
+}
+
+.pokemon-sets-modal .player-modal__header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .tournament-modal {

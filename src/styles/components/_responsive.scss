@@ -842,20 +842,14 @@
     font-size: 0.88rem;
   }
 
-  .pokemon-sets-modal .pokemon-aggregate--abilities,
-  .pokemon-sets-modal .pokemon-aggregate--base-abilities {
-    flex: 0.85 1 calc(42.5% - 5px);
-  }
-
-  .pokemon-sets-modal .pokemon-aggregate--items {
-    flex: 1.15 1 calc(57.5% - 5px);
+  .pokemon-sets-modal .pokemon-aggregate {
+    flex: 1 1 150px;
   }
 
   .pokemon-sets-modal .pokemon-aggregate__row {
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: start;
     gap: 6px 8px;
-    height: auto;
     min-height: 70px;
     padding: 8px;
   }
@@ -897,6 +891,7 @@
   .pokemon-sets-modal .pokemon-aggregate__stats span,
   .pokemon-sets-modal .set-detail__stats span {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: flex-start;
     gap: 4px;

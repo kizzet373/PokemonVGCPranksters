@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export function ModalShell({ ariaLabel, children, className = '', eyebrow, onClose, stats, title }) {
+export function ModalShell({ ariaLabel, children, className = '', eyebrow, onClose, scrollBody = false, stats, title }) {
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -12,6 +12,22 @@ export function ModalShell({ ariaLabel, children, className = '', eyebrow, onClo
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
+
+  const content = (
+    <>
+      {stats ? (
+        <div className="player-modal__stats">
+          {stats.map((stat) => (
+            <span key={stat.label}>
+              <strong>{stat.value}</strong>
+              <small>{stat.label}</small>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      {children}
+    </>
+  );
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
@@ -31,17 +47,9 @@ export function ModalShell({ ariaLabel, children, className = '', eyebrow, onClo
             <X size={19} aria-hidden="true" />
           </button>
         </header>
-        {stats ? (
-          <div className="player-modal__stats">
-            {stats.map((stat) => (
-              <span key={stat.label}>
-                <strong>{stat.value}</strong>
-                <small>{stat.label}</small>
-              </span>
-            ))}
-          </div>
-        ) : null}
-        {children}
+        {scrollBody ? (
+          <div className="player-modal__scroll-body" tabIndex={0}>{content}</div>
+        ) : content}
       </section>
     </div>
   );

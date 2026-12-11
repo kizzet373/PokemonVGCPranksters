@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
 import {
@@ -131,12 +132,13 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
     return null;
   }
 
-  return (
+  return createPortal(
     <ModalShell
       ariaLabel={`${formatPascalCase(pokemon.name)} sets`}
       className="pokemon-sets-modal"
       eyebrow={`${formatScopeLabel(scope)} set breakdown`}
       onClose={onClose}
+      scrollBody
       title={formatPascalCase(pokemon.name)}
       stats={[
         { label: 'Usage', value: formatPercent(pokemon.usagePercent) },
@@ -148,6 +150,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
       <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
       <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
       <PokemonSetBreakdown pokemon={pokemon} />
-    </ModalShell>
+    </ModalShell>,
+    document.body,
   );
 }

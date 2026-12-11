@@ -42,10 +42,10 @@
 
 .pokemon-aggregate__row {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) minmax(130px, 0.7fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  height: 82px;
+  gap: 6px 10px;
+  min-height: 82px;
 
   @include card-surface(#243d5d, #0b1628, 10px);
 }
@@ -72,6 +72,7 @@
 
 .pokemon-aggregate__stats {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
@@ -108,6 +109,7 @@
 
 .pokemon-champion-stats header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -207,7 +209,7 @@
 
 .set-detail {
   display: grid;
-  grid-template-columns: fit-content(230px) max-content minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) max-content;
   gap: 12px 14px;
 
   @include card-surface;
@@ -220,6 +222,11 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+
+  > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 .set-detail__header strong {
