@@ -34,13 +34,10 @@ export function PokemonCell({ row }) {
   const name = formatPascalCase(pokemon.name);
 
   return (
-    <div className="identity-cell identity-cell--pokemon">
-      <RankPill>{row.index + 1}</RankPill>
-      <span>
-        <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-          <FittedPokemonName name={name} />
-        </NameWithSprite>
-      </span>
+    <div className="identity-cell--pokemon">
+      <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
+        <FittedPokemonName name={name} />
+      </NameWithSprite>
     </div>
   );
 }

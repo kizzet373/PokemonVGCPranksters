@@ -3,6 +3,7 @@ import { flexRender } from '@tanstack/react-table';
 import { NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { FittedPokemonName } from './FittedPokemonName';
+import { PokemonTableStat } from './PokemonTableStat';
 import {
   formatCountryCode,
   formatNumber,
@@ -40,7 +41,7 @@ function MobileIdentityField({ children, label, rank }) {
   );
 }
 
-function MobilePokemonCard({ row }) {
+function MobilePokemonCard({ row, statRanges }) {
   const pokemon = row.original;
   const pokemonName = formatPascalCase(pokemon.name);
 
@@ -64,7 +65,7 @@ function MobilePokemonCard({ row }) {
         <TopSetsCell row={row} />
       </MobileMetric>
       <div className="pokemon-card-stats" aria-label="Champions stats">{championStatOrder.map((stat) => (
-        <span key={stat}><small>{championStatLabels[stat]}</small><strong>{pokemon.championsStats?.[stat] ?? '-'}</strong></span>
+        <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={pokemon.championsStats?.[stat]} range={statRanges?.[stat]} /></span>
       ))}</div>
     </div>
   );
@@ -175,9 +176,9 @@ function GenericMobileCard({ row }) {
   );
 }
 
-export function MobileCardFields({ category, row }) {
+export function MobileCardFields({ category, row, statRanges }) {
   if (category === 'pokemon') {
-    return <MobilePokemonCard row={row} />;
+    return <MobilePokemonCard row={row} statRanges={statRanges} />;
   }
 
   if (category === 'items' || category === 'moves') {

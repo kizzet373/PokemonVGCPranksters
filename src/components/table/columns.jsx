@@ -1,6 +1,8 @@
 import React from 'react';
 import { formatDate, formatNumber, formatWholeNumber } from '../../utils/format';
 import { championStatLabels, championStatOrder } from '../../utils/championStats';
+import { PokemonTableStat } from './PokemonTableStat';
+import { RankPill } from '../common/RankPill';
 import {
   EloCell,
   NameCell,
@@ -23,7 +25,7 @@ const numericCell = (formatter = formatNumber) => {
   return NumericCell;
 };
 
-export function buildColumns(category) {
+export function buildColumns(category, statRanges) {
   if (category === 'tournaments') {
     return [
       {
@@ -55,6 +57,14 @@ export function buildColumns(category) {
   if (category === 'pokemon') {
     return [
       {
+        id: 'pokemonRank',
+        accessorFn: (_row, index) => index + 1,
+        header: 'Rank',
+        sortDescFirst: false,
+        enableGlobalFilter: false,
+        cell: ({ getValue }) => <RankPill>{getValue()}</RankPill>,
+      },
+      {
         accessorKey: 'name',
         header: 'Pokemon',
         cell: PokemonCell,
@@ -83,7 +93,7 @@ export function buildColumns(category) {
         accessorFn: (row) => row.championsStats?.[stat],
         header: championStatLabels[stat],
         sortUndefined: 'last',
-        cell: ({ getValue }) => <strong className="pokemon-table-stat">{getValue() ?? '-'}</strong>,
+        cell: ({ getValue }) => <PokemonTableStat value={getValue()} range={statRanges?.[stat]} />,
       })),
       {
         id: 'topSets',

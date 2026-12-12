@@ -69,11 +69,21 @@
   &::-webkit-scrollbar-thumb { background: #426587; }
 }
 
-.pokemon-stat-heading .column-button { justify-content: center; padding-inline: 5px; gap: 4px; }
+.pokemon-stat-heading .column-button,
+.pokemon-rank-heading .column-button {
+  justify-content: center;
+  padding-inline: 2px;
+  gap: 2px;
+  font-size: 0.69rem;
+  white-space: nowrap;
+
+  svg { width: 11px; height: 11px; }
+}
 .table-panel--pokemon .desktop-table .identity-cell--pokemon {
   width: 100%;
-  gap: 8px;
 }
+.table-panel--pokemon .desktop-table .data-grid__cell:has(.identity-cell--pokemon) { padding-left: 6px; }
+.data-grid__cell.pokemon-rank-cell { justify-content: center; padding-inline: 3px; }
 .identity-cell--pokemon .name-with-sprite { display: flex; }
 .pokemon-table-name {
   display: block;
@@ -82,9 +92,10 @@
   overflow-wrap: normal;
   white-space: nowrap;
 }
-.data-grid__cell.pokemon-stat-cell { justify-content: center; padding-inline: 5px; }
-.pokemon-stat-cell .pokemon-table-stat {
-  color: #bce7dc;
+.data-grid__cell.pokemon-stat-cell { justify-content: center; padding-inline: 2px; }
+.pokemon-table-stat {
+  color: #c8d7e7;
+  color: var(--pokemon-stat-color, #c8d7e7);
   font-variant-numeric: tabular-nums;
   overflow-wrap: normal;
   white-space: nowrap;
@@ -92,15 +103,15 @@
 .pokemon-card-stats {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(6, minmax(3ch, max-content));
+  gap: 8px;
   padding-top: 5px;
   border-top: 1px solid #294463;
   text-align: center;
 
   span { display: grid; gap: 2px; min-width: 0; }
   small { color: #9fb5cc; font-size: 0.62rem; }
-  strong { color: #bce7dc; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  strong { font-size: 0.78rem; }
 }
 
 .table-search-summary {

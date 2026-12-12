@@ -8,7 +8,7 @@ const ACTION_COLUMN_WIDTH = 48;
 const CHARACTER_WIDTH = 8;
 const CELL_INLINE_PADDING = 32;
 const SORT_ICON_INLINE_WIDTH = 36;
-const CHAMPION_STAT_MIN_WIDTH = 56;
+const CHAMPION_STAT_WIDTH = 42;
 
 const COLUMN_WIDTH_LIMITS = {
   averageSize: 156,
@@ -26,7 +26,8 @@ const COLUMN_WIDTH_LIMITS = {
 };
 
 const COLUMN_FIXED_WIDTHS = {
-  'pokemon:name': 238,
+  'pokemon:pokemonRank': 56,
+  'pokemon:name': 182,
   'pokemon:typing': 88,
   'pokemon:usagePercent': 116,
   'pokemon:winRate': 105,
@@ -34,7 +35,7 @@ const COLUMN_FIXED_WIDTHS = {
 };
 
 export const POKEMON_DESKTOP_MIN_WIDTH = Object.values(COLUMN_FIXED_WIDTHS).reduce((total, width) => total + width,
-  ACTION_COLUMN_WIDTH + championStatOrder.length * CHAMPION_STAT_MIN_WIDTH);
+  ACTION_COLUMN_WIDTH + championStatOrder.length * CHAMPION_STAT_WIDTH);
 
 const COLUMN_WIDTH_MINIMUMS = {
   'items:name': 250,
@@ -170,11 +171,11 @@ function columnText(category, columnId, row) {
 export function desktopGridTemplate({ category, columns, rows, hasActionColumn }) {
   const columnTracks = columns.map((column) => {
     const columnId = column.id ?? column.accessorKey;
-    if (columnId.startsWith('champion-')) return `minmax(${CHAMPION_STAT_MIN_WIDTH}px, 1fr)`;
+    if (columnId.startsWith('champion-')) return CHAMPION_STAT_WIDTH;
     const fixedWidth = COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
 
     if (fixedWidth) {
-      return fixedWidth;
+      return category === 'pokemon' && (columnId === 'name' || columnId === 'topSets') ? `minmax(${fixedWidth}px, 1fr)` : fixedWidth;
     }
 
     const minimumHeaderWidth = headerWidth(column.header ?? columnId, category, columnId);
