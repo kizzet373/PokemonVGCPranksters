@@ -1,6 +1,7 @@
 import React from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { NameWithSprite, RankPill } from '../common';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 import {
   formatCountryCode,
   formatNumber,
@@ -76,7 +77,8 @@ function MobileUsageDetailCard({ category, row }) {
       <MobileIdentityField rank={row.index + 1}>
         <span className="mobile-card__title-line">
           <NameWithSprite kind={category} name={entry.name}>
-            <strong>{formatPascalCase(entry.name)}</strong>
+            {category === 'moves' ? <ChampionsDescription kind="moves" name={entry.name}><strong>{formatPascalCase(entry.name)}</strong></ChampionsDescription>
+              : <strong>{formatPascalCase(entry.name)}</strong>}
           </NameWithSprite>
         </span>
       </MobileIdentityField>

@@ -1,0 +1,65 @@
+.champions-description {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.champions-description__trigger {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+  text-decoration: underline dotted #6685a6;
+  text-underline-offset: 3px;
+
+  &:hover { color: #c3f0e7; }
+  &:focus-visible { outline: 2px solid #89dec5; outline-offset: 2px; }
+  > strong { min-width: 0; }
+  &:has(> svg) {
+    justify-content: center;
+    min-width: 25px;
+    min-height: 28px;
+    color: #99b9da;
+  }
+}
+
+.champions-description__popup[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(322px, calc(100vw - 16px));
+  max-height: min(50dvh, 238px);
+  overflow: auto;
+  padding: 9px 11px;
+  border: 1px solid #527594;
+  border-radius: 7px;
+  background: #15273a;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+  color: #e8f2fc;
+  font: 500 0.83rem / 1.45 system-ui, sans-serif;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  &::backdrop { pointer-events: none; }
+  > strong { display: block; margin-bottom: 3px; color: #a8e9d8; font-size: inherit; }
+}
+
+.pokemon-learnset__list .pokemon-learnset__name { grid-column: 2; }
+.damage-calc-move-picker--description { grid-template-columns: max-content minmax(0, 1fr) auto; }
+.damage-calc-ability-picker, .tb-ability-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-width: 0; }
+.damage-calc-ability-picker { align-items: center; }
+.tb-editor .tb-move { grid-template-columns: auto minmax(0, 1fr) auto; }
+.tb-ability-picker .champions-description { padding-bottom: 3px; }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 import { getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
@@ -49,7 +50,8 @@ export function NameCell({ category, row }) {
       <RankPill>{row.index + 1}</RankPill>
       <span>
         <NameWithSprite kind={category} name={row.original.name}>
-          <strong>{formatPascalCase(row.original.name)}</strong>
+          {category === 'moves' ? <ChampionsDescription kind="moves" name={row.original.name}><strong>{formatPascalCase(row.original.name)}</strong></ChampionsDescription>
+            : <strong>{formatPascalCase(row.original.name)}</strong>}
         </NameWithSprite>
       </span>
     </div>
@@ -170,7 +172,7 @@ export function TopSetsCell({ row }) {
           <strong>{formatPascalCase(set.item, 'No Item')}</strong>
         </NameWithSprite>
         <small>
-          {formatPascalCase(set.ability, 'No Ability')} - {formatPercent(set.pokemonUsagePercent)}
+          <ChampionsDescription kind="abilities" name={set.ability}>{formatPascalCase(set.ability, 'No Ability')}</ChampionsDescription> - {formatPercent(set.pokemonUsagePercent)}
         </small>
       </span>
     </div>

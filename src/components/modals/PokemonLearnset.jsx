@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { Generations } from '@smogon/calc';
 import { toId } from '../../utils/championStats';
 import { getTypeIcon } from '../../utils/assets';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 const generation = Generations.get(9);
 
@@ -29,7 +30,7 @@ export default function PokemonLearnset({ moveIds, loading }) {
     {filtered.length ? <ul className="pokemon-learnset__list">
       {filtered.map(({ id, name, type, category: kind }) => <li key={id}>
         {type && <img src={getTypeIcon(type)} alt={type} title={type} />}
-        <strong>{name}</strong>
+        <ChampionsDescription className="pokemon-learnset__name" kind="moves" name={name} label={name}><strong>{name}</strong></ChampionsDescription>
         {kind && <small data-category={kind}>{kind}</small>}
       </li>)}
     </ul> : <p className="pokemon-learnset__empty">No matching moves.</p>}

@@ -9,6 +9,7 @@ import {
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 async function loadCatalog() {
   const index = await loadUsageIndex();
@@ -154,17 +155,20 @@ function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, 
     </header>
     <div className="tb-editor-fields">
       <label className="tb-field">Nickname<input value={member.nickname} maxLength={32} placeholder={species?.name} onChange={(event) => onEdit({ nickname: event.target.value })} /></label>
-      <FieldSelect label={species?.mega ? 'Base ability' : 'Ability'} value={member.ability} options={species?.abilities ?? []} onChange={(ability) => onEdit({ ability })} />
+      <div className="tb-ability-picker">
+        <FieldSelect label={species?.mega ? 'Base ability' : 'Ability'} value={member.ability} options={species?.abilities ?? []} onChange={(ability) => onEdit({ ability })} />
+        <ChampionsDescription kind="abilities" name={member.ability} label={member.ability} />
+      </div>
       <FieldSelect label="Item" value={member.item} options={items} disabled={Boolean(species?.mega)} onChange={(item) => onEdit({ item })} />
       <FieldSelect label="Nature" value={member.nature} options={natures.map(({ name }) => name)} onChange={(nextNature) => onEdit({ nature: nextNature })} />
     </div>
-    {species?.megaAbility && <p className="tb-mega-ability">Mega ability <strong>{species.megaAbility}</strong></p>}
+    {species?.megaAbility && <p className="tb-mega-ability">Mega ability <ChampionsDescription kind="abilities" name={species.megaAbility}><strong>{species.megaAbility}</strong></ChampionsDescription></p>}
     <div className="tb-editor-section"><h3>Moves</h3>
       <div className="tb-editor-fields">{member.moves.map((selected, index) => {
         const available = moves.filter((move) => move.name === selected || !member.moves.includes(move.name));
         const display = (popular) => available.filter((move) => Boolean(move.isPopular) === popular).map((move) => <option key={move.id} value={move.name}>{move.name}</option>);
         const type = generation.moves.get(toID(selected))?.type;
-        return <label key={index} className="tb-move" aria-label={`Move ${index + 1}`}>
+        return <div key={index} className="tb-move">
           {type ? <TypeIcon type={type} /> : <span className="tb-type" aria-hidden="true" />}
           <select aria-label={`Move ${index + 1}`} value={selected} onChange={(event) => onEdit({ moves: member.moves.map((move, i) => i === index ? event.target.value : move) })}>
             <option value="">Move {index + 1}</option>
@@ -172,7 +176,8 @@ function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, 
             {available.some((move) => move.isPopular) && <optgroup label="Most played">{display(true)}</optgroup>}
             <optgroup label="All other moves">{display(false)}</optgroup>
           </select>
-        </label>;
+          <ChampionsDescription kind="moves" name={selected} label={selected} />
+        </div>;
       })}</div>
     </div>
     <div className="tb-editor-section"><header><h3>Stat points</h3><output>{points} / {maxPoints}</output></header>

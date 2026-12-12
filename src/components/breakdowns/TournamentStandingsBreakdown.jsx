@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { formatCountryCode, formatPascalCase, recordLabel } from '../../utils/format';
 import { NameWithSprite, RankPill } from '../common';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 function numericValue(value, fallback = Number.POSITIVE_INFINITY) {
   const parsed = Number(value);
@@ -85,7 +86,10 @@ export function TournamentStandingsBreakdown({ standings }) {
                     </NameWithSprite>
                     {pokemon.attacks?.length ? (
                       <span className="tournament-standing__pokemon-moves">
-                        {pokemon.attacks.map((attack) => formatPascalCase(attack)).join(', ')}
+                        {pokemon.attacks.map((attack, index) => <React.Fragment key={attack}>
+                          {index > 0 ? ', ' : null}
+                          <ChampionsDescription kind="moves" name={attack}>{formatPascalCase(attack)}</ChampionsDescription>
+                        </React.Fragment>)}
                       </span>
                     ) : null}
                   </span>

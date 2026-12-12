@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { loadPlayerDetails } from '../../data/reportDataClient';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel, recordLabel } from '../../utils/format';
 import { DetailState, NameWithSprite, RankPill } from '../common';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 function standingMatchesScope(standing, scope) {
   if (scope.type === 'full') {
@@ -112,12 +113,12 @@ export function PlayerStandingsBreakdown({ player, scope }) {
                     <NameWithSprite kind="items" name={pokemon.item} fallback="No Item">
                       {formatPascalCase(pokemon.item, 'No Item')}
                     </NameWithSprite>{' '}
-                    - {formatPascalCase(pokemon.ability, 'No Ability')}
+                    - <ChampionsDescription kind="abilities" name={pokemon.ability}>{formatPascalCase(pokemon.ability, 'No Ability')}</ChampionsDescription>
                   </small>
                   <div className="team-card__moves">
                     {(pokemon.attacks ?? []).map((attack) => (
                       <NameWithSprite key={attack} kind="moves" name={attack}>
-                        {formatPascalCase(attack)}
+                        <ChampionsDescription kind="moves" name={attack}>{formatPascalCase(attack)}</ChampionsDescription>
                       </NameWithSprite>
                     ))}
                   </div>

@@ -15,6 +15,7 @@ import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
@@ -1474,7 +1475,7 @@ function MoveDamageControl({ id, index, moveOptionsForSpecies, onMoveChange, res
 
   return (
     <div className="damage-calc-move-slot">
-      <div className="damage-calc-move-picker">
+      <div className="damage-calc-move-picker damage-calc-move-picker--description">
         <MoveTypeIcon type={moveType} />
         <SearchableField
           className="damage-calc-move-search"
@@ -1488,6 +1489,7 @@ function MoveDamageControl({ id, index, moveOptionsForSpecies, onMoveChange, res
           placeholder="Choose a move"
           value={value}
         />
+        <ChampionsDescription kind="moves" name={value} label={value ? getCanonicalMoveName(value) : undefined} />
       </div>
       <div className="damage-calc-move-total">
         {result.error ? (
@@ -1586,7 +1588,7 @@ function DamageRowsGrid({ rows }) {
           </div>
           <span className="damage-calc-analysis-row__move">
             <MoveTypeIcon type={row.moveType} />
-            <span>{row.move}</span>
+            <ChampionsDescription kind="moves" name={row.move}>{row.move}</ChampionsDescription>
           </span>
           <span>{row.percentLabel}</span>
           {row.koChanceLabel ? <small>{row.koChanceLabel}</small> : <small aria-hidden="true">&nbsp;</small>}
@@ -1732,15 +1734,18 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
       <PokemonSearchRow config={config} id={`${id}-species`} onSpeciesChange={(value) => updateField('species', value)} />
 
       <div className="damage-calc-card__controls">
-        <SearchableField
-          className="damage-calc-field"
-          id={`${id}-ability`}
-          label="Ability"
-          onChange={(value) => updateField('ability', value)}
-          options={abilityOptions}
-          placeholder="None"
-          value={abilityOptions.includes(config.ability) ? config.ability : ''}
-        />
+        <div className="damage-calc-ability-picker">
+          <SearchableField
+            className="damage-calc-field"
+            id={`${id}-ability`}
+            label="Ability"
+            onChange={(value) => updateField('ability', value)}
+            options={abilityOptions}
+            placeholder="None"
+            value={abilityOptions.includes(config.ability) ? config.ability : ''}
+          />
+          <ChampionsDescription kind="abilities" name={config.ability} label={config.ability} />
+        </div>
         <SearchableField
           className="damage-calc-field"
           id={`${id}-item`}

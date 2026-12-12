@@ -2,6 +2,7 @@ import React from 'react';
 import { NameWithSprite, RankPill } from '../common';
 import { formatPascalCase, formatPercent } from '../../utils/format';
 import { getMoveIcon } from '../../utils/assets';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 function PokemonAggregateList({ entries, kind, title, variant = kind }) {
   if (!entries?.length) {
@@ -23,7 +24,7 @@ function PokemonAggregateList({ entries, kind, title, variant = kind }) {
                   <strong>{formatPascalCase(entry.item, 'No Item')}</strong>
                 </NameWithSprite>
               ) : (
-                <strong>{formatPascalCase(entry.ability, 'No Ability')}</strong>
+                <ChampionsDescription kind="abilities" name={entry.ability}><strong>{formatPascalCase(entry.ability, 'No Ability')}</strong></ChampionsDescription>
               )}
             </span>
             <div className="pokemon-aggregate__stats">
@@ -59,14 +60,14 @@ export function PokemonSetBreakdown({ pokemon }) {
                   <NameWithSprite kind="items" name={set.item} fallback="No Item">
                     <strong>{formatPascalCase(set.item, 'No Item')}</strong>
                   </NameWithSprite>
-                  <small>{formatPascalCase(set.ability, 'No Ability')}</small>
+                  <small><ChampionsDescription kind="abilities" name={set.ability}>{formatPascalCase(set.ability, 'No Ability')}</ChampionsDescription></small>
                 </span>
               </div>
               <div className="set-detail__moves">
                 {set.attacks.map((attack) => (
                   <span className="set-detail__move" key={attack}>
                     {getMoveIcon(attack) ? <img alt="" src={getMoveIcon(attack)} /> : null}
-                    <span>{formatPascalCase(attack)}</span>
+                    <ChampionsDescription kind="moves" name={attack}>{formatPascalCase(attack)}</ChampionsDescription>
                   </span>
                 ))}
               </div>
