@@ -8,7 +8,7 @@ import {
   Pokemon as CalcPokemon,
   calcStat,
   toID,
-} from '@smogon/calc';
+} from '../../vendor/champions-calc';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
 import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
@@ -20,7 +20,7 @@ import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 
-const GEN = 9;
+const GEN = 0;
 const CHAMPIONS_LEVEL = 50;
 const CHAMPIONS_GAME_TYPE = 'Doubles';
 const CHAMPIONS_MAX_STAT_POINTS = 32;
@@ -39,6 +39,10 @@ const statLabels = {
 };
 const weatherOptions = ['', 'Sun', 'Rain', 'Sand', 'Snow'];
 const terrainOptions = ['', 'Electric', 'Grassy', 'Misty', 'Psychic'];
+const statusOptions = [
+  ['', 'None'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['psn', 'Poisoned'],
+  ['tox', 'Badly Poisoned'], ['slp', 'Asleep'], ['frz', 'Frozen'],
+];
 const matchupCategories = {
   immune: 'Immune',
   extremeResist: 'Extreme Resist',
@@ -68,7 +72,6 @@ const typeEffectivenessChart = {
   Fairy: { Fire: 0.5, Fighting: 2, Poison: 0.5, Dragon: 2, Dark: 2, Steel: 0.5 },
 };
 
-let championItemIds = new Set();
 let recentPokemonUsageStats = null;
 let pokemonUsageStats = null;
 let recentPokemonEntries = [];
@@ -95,7 +98,6 @@ const statStageOptions = Array.from({ length: 13 }, (_, index) => index - 6);
 let rankedMovesBySpecies = {};
 
 function initializeDamageCalcData({
-  fullItemUsageStats,
   fullPokemonUsageStats,
   recentPokemonStats,
   pokemonStatsData,
@@ -103,7 +105,6 @@ function initializeDamageCalcData({
   learnsets,
   spreads,
 }) {
-  championItemIds = new Set((fullItemUsageStats.items ?? []).map((item) => toID(item.name)));
   recentPokemonUsageStats = recentPokemonStats;
   championsLearnsets = learnsets;
   championsSpreads = spreads;
@@ -129,7 +130,7 @@ function initializeDamageCalcData({
     });
 
   itemOptions = [...generation.items]
-    .filter((item) => !item.isNonstandard && championItemIds.has(item.id))
+    .filter((item) => !item.isNonstandard)
     .sort((a, b) => a.name.localeCompare(b.name));
   speciesById = buildSpeciesLookup(speciesOptions);
   moveById = new Map(championsLearnsets.moves
@@ -144,7 +145,6 @@ async function loadDamageCalcData() {
   const defaultScope = defaultMetaScope(usageIndex.scopes);
   const fullScope = usageIndex.scopes.find((scope) => scope.id === 'full') ?? defaultScope;
   const [
-    fullItemUsageStats,
     fullPokemonUsageStats,
     recentPokemonStats,
     pokemonStatsData,
@@ -152,7 +152,6 @@ async function loadDamageCalcData() {
     learnsets,
     spreads,
   ] = await Promise.all([
-    loadUsageReport(fullScope, 'items'),
     loadUsageReport(fullScope, 'pokemon', { separateMegas: true }),
     loadUsageReport(defaultScope, 'pokemon', { separateMegas: true }),
     loadRawDocument('pokemon_stats'),
@@ -162,7 +161,6 @@ async function loadDamageCalcData() {
   ]);
 
   initializeDamageCalcData({
-    fullItemUsageStats,
     fullPokemonUsageStats,
     recentPokemonStats,
     pokemonStatsData,
@@ -175,6 +173,8 @@ async function loadDamageCalcData() {
 const defaultIvs = Object.fromEntries(stats.map((stat) => [stat, 31]));
 const defaultBoosts = Object.fromEntries(boostStats.map((stat) => [stat, 0]));
 const defaultBattleModifiers = {
+  status: '',
+  isFireBoost: false,
   isCrit: false,
   isHelpingHand: false,
   isLightScreen: false,
@@ -403,7 +403,9 @@ function getBaseAbilitiesForSpecies(name) {
   const calcAbilities = Object.values(species?.abilities ?? {}).filter(Boolean);
   const statsAbilities = pokemonStats?.abilities?.map((ability) => formatPascalCase(ability.name)) ?? [];
 
-  return [...new Set([...calcAbilities, ...statsAbilities])];
+  return [...new Map([...calcAbilities, ...statsAbilities].map((ability) => [
+    toID(ability), generation.abilities.get(toID(ability))?.name,
+  ])).values()].filter(Boolean);
 }
 
 function getAbilityUsageForSpecies(speciesName, abilityName) {
@@ -631,7 +633,7 @@ function makePokemonConfigFromUsage(pokemon) {
 
   return {
     species,
-    ability: getCanonicalAbilityName(species, topSet?.ability),
+    ability: getCanonicalAbilityName(species, topSet?.ability) || getBaseAbilitiesForSpecies(species)[0] || '',
     item,
     moves,
     nature: nature ?? defaultSpread.nature,
@@ -700,7 +702,7 @@ function calcChampionsStat(species, nature, stat, statPoints) {
     stat,
     species.baseStats[stat],
     defaultIvs[stat],
-    0,
+    clampNumber(statPoints?.[stat], 0, CHAMPIONS_MAX_STAT_POINTS),
     CHAMPIONS_LEVEL,
     isCustomNature ? 'Serious' : nature,
   );
@@ -713,7 +715,7 @@ function calcChampionsStat(species, nature, stat, statPoints) {
     }
   }
 
-  return baseStat + clampNumber(statPoints?.[stat], 0, CHAMPIONS_MAX_STAT_POINTS);
+  return baseStat;
 }
 
 function getChampionsStats(config) {
@@ -765,7 +767,7 @@ function makePokemon(config) {
   const statPoints = normalizeStatPoints(config.statPoints);
   const nature = customNatureNames.has(config.nature) ? 'Serious' : config.nature || 'Serious';
 
-  return applyChampionsStats(new CalcPokemon(GEN, species, {
+  const pokemon = new CalcPokemon(GEN, species, {
     ability: config.ability || undefined,
     boosts: normalizeBoosts(config.boosts),
     evs: statPoints,
@@ -773,7 +775,9 @@ function makePokemon(config) {
     ivs: defaultIvs,
     level: CHAMPIONS_LEVEL,
     nature,
-  }), getChampionsStats(config));
+    status: getBattleModifiers(config).status,
+  });
+  return customNatureNames.has(config.nature) ? applyChampionsStats(pokemon, getChampionsStats(config)) : pokemon;
 }
 
 function getDamageRollTotals(damage) {
@@ -1438,7 +1442,7 @@ function StatEditor({ config, id, onNatureChange, onStatChange }) {
   );
 }
 
-function BattleModifiersEditor({ config, onChange }) {
+function BattleModifiersEditor({ config, id, onChange }) {
   const modifiers = {
     ...defaultBattleModifiers,
     ...(config.battleModifiers ?? {}),
@@ -1447,7 +1451,14 @@ function BattleModifiersEditor({ config, onChange }) {
   return (
     <section className="damage-calc-section damage-calc-battle-section">
       <span className="damage-calc-section__label">Battle</span>
+      <label className="damage-calc-field" htmlFor={`${id}-status`}>
+        <span>Status</span>
+        <select id={`${id}-status`} value={modifiers.status} onChange={(event) => onChange('status', event.target.value)}>
+          {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
       <div className="damage-calc-toggle-grid">
+        <ToggleField checked={modifiers.isFireBoost} label="Fire Boost" onChange={(value) => onChange('isFireBoost', value)} />
         <ToggleField
           checked={modifiers.isHelpingHand}
           label="Helping Hand"
@@ -1779,7 +1790,7 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
       <hr className="damage-calc-divider" />
 
-      <BattleModifiersEditor config={config} onChange={updateBattleModifier} />
+      <BattleModifiersEditor config={config} id={id} onChange={updateBattleModifier} />
 
       <hr className="damage-calc-divider" />
 
@@ -1811,6 +1822,7 @@ function makeDamageField(field, attacker, defender) {
     terrain: field.terrain || undefined,
     weather: field.weather || undefined,
     attackerSide: {
+      isFireBoost: attackerModifiers.isFireBoost,
       isHelpingHand: attackerModifiers.isHelpingHand,
     },
     defenderSide: {

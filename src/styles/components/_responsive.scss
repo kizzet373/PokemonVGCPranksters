@@ -385,8 +385,11 @@
   }
 
   .table-panel--pokemon .mobile-card {
+    padding-right: 36px;
     overflow: hidden;
   }
+
+  .table-panel--pokemon .mobile-card > .expand-pill { right: 6px; }
 
   .mobile-card--expanded {
     background: #132a49;
@@ -545,7 +548,7 @@
   }
 
   .mobile-card__fields--pokemon .mobile-card__title-line .name-with-sprite {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     white-space: nowrap;
   }
 
@@ -555,13 +558,13 @@
   }
 
   .mobile-card__fields--pokemon .mobile-card__title-line .name-with-sprite strong {
-    display: block;
-    overflow: hidden;
-    font-size: clamp(0.64rem, calc(1.05rem - (var(--pokemon-name-length, 12) * 0.01rem)), 0.98rem);
     line-height: 1.05;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
+
+  .mobile-card__fields--pokemon .identity-cell { gap: 7px; }
+  .mobile-card__fields--pokemon .mobile-card__title-line .name-with-sprite { gap: 5px; }
+  .mobile-card__fields--pokemon .mobile-card__title-line .name-with-sprite__image { width: 34px; height: 34px; }
+  .mobile-card__fields--pokemon .mobile-card__title-line .type-icon { width: 19px; }
 
   .mobile-card > .expand-pill {
     position: absolute;

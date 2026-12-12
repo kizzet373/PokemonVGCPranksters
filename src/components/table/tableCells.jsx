@@ -1,6 +1,7 @@
 import React from 'react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { FittedPokemonName } from './FittedPokemonName';
 import { getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
@@ -33,11 +34,11 @@ export function PokemonCell({ row }) {
   const name = formatPascalCase(pokemon.name);
 
   return (
-    <div className="identity-cell identity-cell--pokemon" style={{ '--pokemon-name-length': name.length }}>
+    <div className="identity-cell identity-cell--pokemon">
       <RankPill>{row.index + 1}</RankPill>
       <span>
         <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-          <strong title={name}>{name}</strong>
+          <FittedPokemonName name={name} />
         </NameWithSprite>
       </span>
     </div>

@@ -49,7 +49,12 @@ export function ChampionsDescription({ kind, name, label, children, className = 
     if (!open) return;
     let ignore = false;
     loadDescriptions().then((data) => {
-      if (!ignore) setText({ name, value: data?.[kind]?.[toId(name)] ?? 'No Champions description available.' });
+      if (!ignore) {
+        const id = toId(name);
+        const accuracy = kind === 'moves' ? data?.accuracy?.[id] : undefined;
+        const description = data?.[kind]?.[id] ?? 'No Champions description available.';
+        setText({ name, value: accuracy ? `${description} Accuracy: ${accuracy}%.` : description });
+      }
     });
     return () => { ignore = true; };
   }, [open, name, kind]);

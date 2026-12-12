@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { parseDescriptions } from './sync-champions-descriptions.mjs';
+import { parseDescriptions, parseMoveAccuracy } from './sync-champions-descriptions.mjs';
 
 test('prefers Champions descriptions over base text and ignores other game overrides', () => {
   const records = parseDescriptions(`export const MovesText = {
@@ -19,5 +19,9 @@ test('generated text uses Champions-specific mechanics and covers the learnset',
   const [records, learnsets] = await Promise.all([load('champions-descriptions'), load('champions-learnsets')]);
   assert.match(records.moves.direclaw, /30%/);
   assert.match(records.abilities.piercingdrill, /1\/4/);
+  assert.match(records.abilities.flashfire, /after Mega Evolution/);
+  assert.match(records.moves.rockslide, /20%/);
+  assert.equal(records.accuracy.rockslide, 95);
+  assert.deepEqual(parseMoveAccuracy('export const Moves = { foo: { accuracy: 95 }, bar: { accuracy: true } }'), { foo: 95 });
   assert.deepEqual(learnsets.moves.filter((id) => !records.moves[id]), []);
 });

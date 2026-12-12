@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { pathToFileURL } from 'node:url';
 
 const root = 'https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/text/';
+const moveRulesUrl = 'https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/mods/champions/moves.ts';
 const output = new URL('../public/data/champions-descriptions.json', import.meta.url);
 const temporary = new URL('champions-descriptions.json.tmp', output);
 
@@ -13,6 +14,18 @@ function property(object, name) {
 function readText(object, name) {
   const value = property(object, name);
   return value && ts.isStringLiteralLike(value) ? value.text.trim() : '';
+}
+
+export function parseMoveAccuracy(source) {
+  const file = ts.createSourceFile('moves.ts', source, ts.ScriptTarget.Latest);
+  const table = file.statements.filter(ts.isVariableStatement).flatMap((statement) => [...statement.declarationList.declarations])
+    .find((entry) => entry.name.text === 'Moves')?.initializer;
+  if (file.parseDiagnostics.length || !table || !ts.isObjectLiteralExpression(table)) throw new Error('Unexpected Champions move data');
+
+  return Object.fromEntries(table.properties.filter(ts.isPropertyAssignment).flatMap((entry) => {
+    const accuracy = property(entry.initializer, 'accuracy');
+    return accuracy && ts.isNumericLiteral(accuracy) ? [[entry.name.text, Number(accuracy.text)]] : [];
+  }));
 }
 
 export function parseDescriptions(source, declarationName) {
@@ -48,7 +61,12 @@ async function main() {
     if (Object.keys(records.moves).length < 500 || Object.keys(records.abilities).length < 250) {
       throw new Error('Too few Showdown descriptions');
     }
-    const next = JSON.stringify({ ...records, license: 'champions-learnsets-license.txt' }) + '\n';
+    const moveRules = await fetch(moveRulesUrl, { signal: AbortSignal.timeout(20_000) });
+    if (!moveRules.ok) throw new Error(`Champions move data: HTTP ${moveRules.status}`);
+    const accuracy = parseMoveAccuracy(await moveRules.text());
+    // The December patch decouples Fire Boost from keeping the Flash Fire ability.
+    records.abilities.flashfire = 'Grants immunity to Fire-type moves. Being hit by one grants Fire Boost, increasing Fire-type damage by 50% even after Mega Evolution.';
+    const next = JSON.stringify({ ...records, accuracy, license: 'champions-learnsets-license.txt' }) + '\n';
     if (next !== previous) {
       await writeFile(temporary, next);
       await rename(temporary, output);

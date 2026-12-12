@@ -9,3 +9,5 @@ Damage Calc and Pokemon details load small, preprocessed shards under `public/da
 When there is no form-specific ladder spread, the refresh can use nature and points from [VGCPastes shared builds via MunchStats](https://www.munchstats.com/teams/), with sample counts shown in the modal. A Mega's top spread can also be inferred from MetaRoll when even assigning every non-Mega build to that spread cannot change its first-place rank. We do not infer a Mega-specific usage percentage.
 
 Team Builder saves Champions Doubles teams to browser local storage without an expiration. Teams stay on the current browser profile and site origin. Showdown text can be shared or imported, and JSON can back up the current team or the entire library.
+
+Damage Calc uses the upstream Smogon Champions engine. Until the Champions fixes are included in a published npm release, `node scripts/vendor-champions-calc.mjs` rebuilds the MIT-licensed bundle from its pinned upstream revision. Move accuracy and descriptions are refreshed from Showdown with `npm run sync:champions-descriptions`.

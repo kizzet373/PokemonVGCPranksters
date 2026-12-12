@@ -26,7 +26,7 @@ const COLUMN_WIDTH_LIMITS = {
 };
 
 const COLUMN_FIXED_WIDTHS = {
-  'pokemon:name': 216,
+  'pokemon:name': 238,
   'pokemon:typing': 88,
   'pokemon:usagePercent': 116,
   'pokemon:winRate': 105,

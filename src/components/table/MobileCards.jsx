@@ -2,6 +2,7 @@ import React from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { FittedPokemonName } from './FittedPokemonName';
 import {
   formatCountryCode,
   formatNumber,
@@ -46,9 +47,9 @@ function MobilePokemonCard({ row }) {
   return (
     <div className="mobile-card__fields mobile-card__fields--pokemon">
       <MobileIdentityField rank={row.index + 1}>
-        <span className="mobile-card__title-line" style={{ '--pokemon-name-length': pokemonName.length }}>
+        <span className="mobile-card__title-line">
           <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-            <strong>{pokemonName}</strong>
+            <FittedPokemonName name={pokemonName} />
           </NameWithSprite>
           <TypeIcons types={typingForPokemon(pokemon)} />
         </span>
