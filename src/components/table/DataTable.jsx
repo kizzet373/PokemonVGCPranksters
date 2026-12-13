@@ -13,7 +13,9 @@ import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
 import { PokemonSearchField } from './PokemonSearchField';
 import { getPokemonStatRanges } from './pokemonStatScale';
-import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
+import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, TOURNAMENT_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
+
+const isRankColumn = (id) => id === 'pokemonRank' || id === 'tournamentRank';
 
 function ExpandPill({ label }) {
   return (
@@ -34,6 +36,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   );
   const columns = useMemo(() => buildColumns(category, statRanges, pokedex), [category, statRanges, pokedex]);
   const isTournamentTable = category === 'tournaments';
+  const hasSingleActiveSort = isPokemonTable || isTournamentTable;
   const hasMoveTypeFilter = category === 'moves';
   const tableScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
@@ -92,8 +95,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       globalFilter: getSearchFilter ? '' : search,
     },
     onSortingChange: setSorting,
-    enableSortingRemoval: !isPokemonTable,
-    enableMultiSort: !isPokemonTable,
+    enableSortingRemoval: !hasSingleActiveSort,
+    enableMultiSort: !hasSingleActiveSort,
     onGlobalFilterChange: setSearch,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -114,7 +117,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const configuredSortOptions = mobileSorts
     ? mobileSorts.map((sortId) => desktopSortOptions.find((option) => option.id === sortId)).filter(Boolean)
     : desktopSortOptions;
-  const extraSort = isPokemonTable && !configuredSortOptions.some((option) => option.id === activeSort.id)
+  const extraSort = hasSingleActiveSort && !configuredSortOptions.some((option) => option.id === activeSort.id)
     ? desktopSortOptions.find((option) => option.id === activeSort.id) : undefined;
   const sortOptions = extraSort ? [...configuredSortOptions, extraSort] : configuredSortOptions;
   const mobileActiveSort = sortOptions.some((option) => option.id === activeSort.id) ? activeSort : {
@@ -234,6 +237,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
           <label className="table-filter table-filter--sort">
             <span>Sort</span>
             <select
+              aria-label="Sort"
               value={mobileActiveSort.id}
               onChange={(event) => setSorting([{ id: event.target.value, desc: mobileActiveSort.desc }])}
             >
@@ -258,15 +262,15 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
       <div className="desktop-table" ref={tableScrollRef}>
         <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate,
-          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>
+          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : isTournamentTable ? `${TOURNAMENT_DESKTOP_MIN_WIDTH}px` : undefined }}>
           <div className="data-grid__head" role="rowgroup">
             {table.getHeaderGroups().map((headerGroup) => (
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
                 {headerGroup.headers.map((header) => (
-                  <div className={`data-grid__header${header.id.startsWith('champion-') ? ' pokemon-stat-heading' : ['pokemonRank', 'dexNumber'].includes(header.id) ? ' pokemon-rank-heading' : ''}`}
+                  <div className={`data-grid__header${header.id.startsWith('champion-') ? ' pokemon-stat-heading' : isRankColumn(header.id) || header.id === 'dexNumber' ? ' pokemon-rank-heading' : ''}`}
                     key={header.id} role="columnheader" title={header.id.startsWith('champion-') ? (pokedex ? 'Base stat' : 'Champions base stat') : undefined}
                     aria-sort={header.column.getIsSorted() === 'asc' ? 'ascending' : header.column.getIsSorted() === 'desc' ? 'descending' : undefined}>
-                    {header.id === 'pokemonRank' ? <span className="column-button">Rank</span> : <button
+                    {isRankColumn(header.id) ? <span className="column-button">Rank</span> : <button
                       className="column-button"
                       disabled={!header.column.getCanSort()}
                       onClick={header.column.getToggleSortingHandler()}
@@ -306,8 +310,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                 >
                   <div className="data-grid__row data-row" role="row" onClick={() => openDetails(row)}>
                     {row.getVisibleCells().map((cell) => (
-                      <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : ['pokemonRank', 'dexNumber'].includes(cell.column.id) ? ' pokemon-rank-cell' : ''}`} key={cell.id} role="cell">
-                        {cell.column.id === 'pokemonRank' ? <RankPill>{virtualRow.index + 1}</RankPill>
+                      <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : isRankColumn(cell.column.id) || cell.column.id === 'dexNumber' ? ' pokemon-rank-cell' : ''}`} key={cell.id} role="cell">
+                        {isRankColumn(cell.column.id) ? <RankPill>{virtualRow.index + 1}</RankPill>
                           : flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </div>
                     ))}

@@ -240,7 +240,7 @@
     width: 100%;
   }
 
-  .table-panel--tournaments .table-filter span {
+  .table-panel--tournaments .table-filter:not(.table-filter--sort) span {
     display: none;
   }
 
@@ -354,8 +354,8 @@
     color: #8be4d1;
   }
 
-  .table-panel--pokemon .mobile-sort-controls .table-filter--sort select,
-  .table-panel--pokemon .mobile-sort-controls .sort-direction-button {
+  :is(.table-panel--pokemon, .table-panel--tournaments) .mobile-sort-controls .table-filter--sort select,
+  :is(.table-panel--pokemon, .table-panel--tournaments) .mobile-sort-controls .sort-direction-button {
     border-color: #508e85;
     background: #17343d;
     color: #c9f8ed;

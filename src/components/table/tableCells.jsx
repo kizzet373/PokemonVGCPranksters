@@ -75,16 +75,7 @@ export function PlayerCell({ row }) {
 }
 
 export function TournamentCell({ row }) {
-  const tournament = row.original;
-
-  return (
-    <div className="identity-cell">
-      <RankPill>{row.index + 1}</RankPill>
-      <span>
-        <strong>{formatPascalCase(tournament.name)}</strong>
-      </span>
-    </div>
-  );
+  return <strong>{formatPascalCase(row.original.name)}</strong>;
 }
 
 export function WinnerTeam({ team, winnerName }) {

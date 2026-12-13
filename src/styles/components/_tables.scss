@@ -367,12 +367,12 @@
   cursor: default;
 }
 
-.table-panel--pokemon .column-button:enabled:hover {
+:is(.table-panel--pokemon, .table-panel--tournaments) .column-button:enabled:hover {
   background: #172e47;
   color: #eef7ff;
 }
 
-.table-panel--pokemon .data-grid__header[aria-sort] {
+:is(.table-panel--pokemon, .table-panel--tournaments) .data-grid__header[aria-sort] {
   color: #b9f7e8;
   background: #193b43;
   box-shadow: inset 0 -2px #7bd8c2;
@@ -649,6 +649,26 @@
   margin-top: 3px;
   color: #8fa39a;
   font-size: 0.76rem;
+}
+
+.table-panel--tournaments .desktop-table {
+  scrollbar-width: thin;
+  scrollbar-color: #426587 #0a1423;
+
+  &::-webkit-scrollbar { display: initial; height: 8px; width: 8px; }
+  &::-webkit-scrollbar-thumb { background: #426587; }
+
+  .data-grid__cell { padding-inline: 8px; }
+  .tournament-table-date { font-size: 0.77rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .winner-cell {
+    width: 100%;
+    grid-template-columns: 90px minmax(0, 1fr);
+    font-size: 0.85rem;
+  }
+
+  .winner-team { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); }
+  .winner-pokemon .tournament-pokemon-loadout > .name-with-sprite { max-width: none; }
 }
 
 .winner-team {

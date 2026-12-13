@@ -28,6 +28,7 @@ const numericCell = (formatter = formatNumber) => {
 export function buildColumns(category, statRanges, pokedex = false) {
   if (category === 'tournaments') {
     return [
+      { id: 'tournamentRank', header: 'Rank', enableSorting: false, enableGlobalFilter: false },
       {
         accessorKey: 'name',
         header: 'Tournament',
@@ -37,7 +38,7 @@ export function buildColumns(category, statRanges, pokedex = false) {
       {
         accessorKey: 'date',
         header: 'Date',
-        cell: numericCell(formatDate),
+        cell: ({ getValue }) => <strong className="tournament-table-date">{formatDate(getValue())}</strong>,
       },
       {
         accessorKey: 'players',

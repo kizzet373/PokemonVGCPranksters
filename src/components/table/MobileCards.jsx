@@ -96,13 +96,13 @@ function MobileUsageDetailCard({ category, row }) {
   );
 }
 
-function MobileTournamentCard({ row }) {
+function MobileTournamentCard({ row, rank }) {
   const tournament = row.original;
   const winner = tournament.winner;
 
   return (
     <div className="mobile-card__fields mobile-card__fields--tournament">
-      <MobileIdentityField rank={row.index + 1}>
+      <MobileIdentityField rank={rank}>
         <span className="mobile-card__title-line">
           <strong>{formatPascalCase(tournament.name)}</strong>
         </span>
@@ -188,7 +188,7 @@ export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
   }
 
   if (category === 'tournaments') {
-    return <MobileTournamentCard row={row} />;
+    return <MobileTournamentCard row={row} rank={rank} />;
   }
 
   if (category === 'players') {
