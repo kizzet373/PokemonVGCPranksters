@@ -6,7 +6,7 @@ import { defaultMetaScope } from '../../data/metaScopes';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
-  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
+  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
@@ -246,7 +246,7 @@ function WorstMatchups({ slots, catalog }) {
   return <section className="tb-coverage tb-matchups" aria-labelledby="tb-matchups-title">
     <header className="tb-matchups__head">
       <h2 id="tb-matchups-title"><Swords size={16} aria-hidden="true" />Worst Pokemon Matchups</h2>
-      {scope && <small>{scopeLabel}</small>}
+      <small>Top {matchupOpponentLimit} by usage{scope ? ` / ${scopeLabel}` : ''}</small>
     </header>
     {visibleMatchups.length ? <ol className="tb-matchups__list">{visibleMatchups.map(({ species, types, moves, members, bestHit, weak }, index) => (
       <li key={species.id}>
@@ -273,7 +273,7 @@ function WorstMatchups({ slots, catalog }) {
           </div>
         </details>
       </li>
-    ))}</ol> : <p className="tb-muted">No unfavorable type matchups found in this meta.</p>}
+    ))}</ol> : <p className="tb-muted">No unfavorable type matchups found among the top {matchupOpponentLimit}.</p>}
     {matchups.length > matchupPreviewSize && <button className="tb-button tb-matchups__more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
       {expanded ? 'Show fewer' : `Show all ${matchups.length}`}<ChevronDown size={15} aria-hidden="true" />
     </button>}

@@ -11,6 +11,7 @@ export const slotCount = 6;
 export const storageKey = 'vgc-pranksters:teams:v1';
 export const maxPoints = 66;
 export const maxPerStat = 32;
+export const matchupOpponentLimit = 50;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
 const championsGeneration = ChampionsGenerations.get(0);
@@ -93,10 +94,14 @@ export function buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage, sprea
     }).sort((a, b) => (b.report?.count ?? 0) - (a.report?.count ?? 0) || a.name.localeCompare(b.name));
   const byId = new Map(species.map((entry) => [entry.id, entry]));
   const lookup = new Map(species.flatMap((entry) => [[entry.id, entry], [toID(entry.name), entry]]));
+  const matchupOpponents = [...entries]
+    .sort(([aId, a], [bId, b]) => (b.count ?? 0) - (a.count ?? 0) || (a.name ?? aId).localeCompare(b.name ?? bId))
+    .slice(0, matchupOpponentLimit)
+    .map(([id]) => byId.get(id)).filter(Boolean);
   const items = [...new Set((itemUsage.items ?? []).map(({ name }) => generation.items.get(toID(name)))
     .filter((item) => item && !item.isNonstandard && !item.megaStone).map(({ name }) => name))].sort((a, b) => a.localeCompare(b));
 
-  return { species, byId, lookup, items, learnsets, moveUsage: moveUsage?.species ?? {}, spreads, metaScope };
+  return { species, byId, lookup, items, learnsets, moveUsage: moveUsage?.species ?? {}, matchupOpponents, spreads, metaScope };
 }
 
 export function moveOptions(catalog, species) {
@@ -219,7 +224,7 @@ export function getWorstMatchups(slots, catalog) {
   });
   if (!team.length) return [];
 
-  return catalog.species.flatMap((species) => {
+  return catalog.matchupOpponents.flatMap((species) => {
     const commonSet = species.report?.topSets?.[0];
     if (!commonSet?.attacks?.length) return [];
     const types = matchupTyping(species);

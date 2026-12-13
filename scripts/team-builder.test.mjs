@@ -72,7 +72,7 @@ test('worst matchups combine dual typing, current moves, and the opponents\' top
   const fireFlying = makeOpponent('fire-flying', ['fire', 'flying'], ['Heat Wave', 'Will-O-Wisp'], 20);
   const rock = makeOpponent('rock', ['rock'], ['Rock Slide'], 50);
   const steam = makeOpponent('steam', ['water', 'fire'], ['Heat Wave', 'Ice Beam'], 10);
-  const matchupCatalog = { species: [rock, fireFlying, steam], byId: new Map([[scizor.id, scizor], [gastrodon.id, gastrodon]]) };
+  const matchupCatalog = { matchupOpponents: [rock, fireFlying, steam], byId: new Map([[scizor.id, scizor], [gastrodon.id, gastrodon]]) };
   const slots = [{ species: 'scizor', moves: ['X-Scissor', 'Will-O-Wisp'] }, { species: 'gastrodon', moves: ['Earth Power'] }];
   const worst = getWorstMatchups(slots, matchupCatalog);
   assert.equal(worst[0].species, fireFlying);
@@ -93,10 +93,27 @@ test('unscouted sets are omitted and support-only teammates do not get a fake 0x
   const scizor = { id: 'scizor', name: 'Scizor', types: ['Bug', 'Steel'] };
   const withFire = { id: 'with-fire', name: 'Fire threat', report: { typing: ['fire'], topSets: [{ attacks: ['Will-O-Wisp', 'Heat Wave'] }] } };
   const support = { id: 'support', name: 'Support', report: { typing: ['fire'], topSets: [{ attacks: ['Will-O-Wisp'] }] } };
-  const matchupCatalog = { species: [withFire, support, scizor], byId: new Map([[scizor.id, scizor]]) };
+  const matchupCatalog = { matchupOpponents: [withFire, support, scizor], byId: new Map([[scizor.id, scizor]]) };
   const results = getWorstMatchups([member, null], matchupCatalog);
   assert.equal(results.length, 1);
   assert.equal(results[0].bestHit, null);
   assert.equal(results[0].members[0].incoming, 4);
   assert.deepEqual(getWorstMatchups([null], matchupCatalog), []);
+});
+
+test('only the top 50 by usage are scored, even if lower ranks would be worse matchups', () => {
+  const matchupCatalog = buildTeamCatalog({
+    learnsets: { species: { scizor: [], rillaboom: [], charizard: [] } },
+    usage: { pokemon: [
+      { id: 'charizard', count: 9, topSets: [{ attacks: ['Heat Wave'] }] },
+      { id: 'rillaboom', count: 10, topSets: [{ attacks: ['Wood Hammer'] }] },
+      ...Array.from({ length: 49 }, (_, i) => ({ id: `missing-${i}`, count: 11 + i })),
+    ] },
+    itemUsage: {}, pokemonStats: {},
+  });
+  assert.deepEqual(matchupCatalog.matchupOpponents.map(({ id }) => id), ['rillaboom']);
+  const team = [{ species: 'scizor', moves: ['Protect'] }];
+  const charizard = matchupCatalog.byId.get('charizard');
+  assert.equal(getWorstMatchups(team, { ...matchupCatalog, matchupOpponents: [charizard] })[0].species.id, 'charizard');
+  assert.deepEqual(getWorstMatchups(team, matchupCatalog), []);
 });
