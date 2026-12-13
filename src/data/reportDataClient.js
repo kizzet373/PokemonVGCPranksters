@@ -6,6 +6,7 @@ import { publicDataUrl } from './publicDataUrl';
 import { normalizeDataValues } from '../utils/dataNormalization';
 import { spreadSourcesForScope } from './championsSpreads';
 import { defaultMetaScope, isFullScope } from './metaScopes';
+import { withTournamentSpreads } from './tournamentSpreads';
 
 const jsonCache = new Map();
 
@@ -87,8 +88,17 @@ export async function loadPlayerReport(scope) {
   return fetchJson(scope.file, scope.label ?? scope.id);
 }
 
+async function loadTournamentSpreads() {
+  return fetchJson('tournament-spreads.json', 'tournament spreads', false).then(({ tournaments }) => tournaments).catch(() => null);
+}
+
 export async function loadPlayerDetails(playerId) {
-  return fetchJson(`prankster-elo/players/${safeFileSegment(playerId)}.json`, `player ${playerId}`);
+  const [details, spreads] = await Promise.all([
+    fetchJson(`prankster-elo/players/${safeFileSegment(playerId)}.json`, `player ${playerId}`),
+    loadTournamentSpreads(),
+  ]);
+  return { ...details, standings: (details.standings ?? []).map((standing) =>
+    withTournamentSpreads(standing, standing.tournamentId, standing.placing, spreads, [details.player?.name, playerId])) };
 }
 
 function tournamentMatchesScope(tournament, scope) {
@@ -106,9 +116,14 @@ function tournamentMatchesScope(tournament, scope) {
 }
 
 export async function loadTournamentReport(scope) {
-  const tournamentsData = await loadRawDocument('tournament_index');
+  const [tournamentsData, spreads] = await Promise.all([loadRawDocument('tournament_index'), loadTournamentSpreads()]);
   const tournaments = (tournamentsData.tournaments ?? [])
     .filter((tournament) => tournamentMatchesScope(tournament, scope))
+    .map((tournament) => {
+      if (!tournament.winner) return tournament;
+      const winner = withTournamentSpreads(tournament.winner, tournament.id, 1, spreads);
+      return { ...tournament, winner };
+    })
     .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
   const playerTotal = tournaments.reduce((total, tournament) => total + (tournament.players ?? 0), 0);
 
@@ -133,7 +148,9 @@ export async function loadStandings(tournamentId) {
     return null;
   }
 
-  return fetchJson(entry.file, `standings ${tournamentId}`);
+  const [report, spreads] = await Promise.all([fetchJson(entry.file, `standings ${tournamentId}`), loadTournamentSpreads()]);
+  return { ...report, standings: (report.standings ?? []).map((standing) =>
+    withTournamentSpreads(standing, tournamentId, standing.placing, spreads)) };
 }
 
 export async function loadPokemonResults(scopeId, pokemonId, separateMegas) {

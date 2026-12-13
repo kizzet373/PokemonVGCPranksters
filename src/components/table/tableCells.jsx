@@ -2,6 +2,7 @@ import React from 'react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
+import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { FittedPokemonName } from './FittedPokemonName';
 import { getPokedexSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
@@ -86,9 +87,7 @@ export function WinnerTeam({ team, winnerName }) {
     <span className="winner-team">
       {team.map((pokemon) => (
         <span className="winner-pokemon" key={`${winnerName}-${pokemon.id}-${pokemon.item}`}>
-          <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-            <strong>{formatPascalCase(pokemon.name)}</strong>
-          </NameWithSprite>
+          <TournamentPokemonName pokemon={pokemon} />
           <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
         </span>
       ))}

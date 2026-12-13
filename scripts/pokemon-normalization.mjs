@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readStatPoints } from '../src/data/tournamentSpreads.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataCorrections = JSON.parse(readFileSync(path.join(__dirname, 'data-corrections.json'), 'utf8'));
@@ -75,13 +76,16 @@ function normalizePokemonName({ id, name }) {
 }
 
 export function normalizePokemon(pokemon) {
+  const { statPoints: rawPoints, ...other } = pokemon;
+  const statPoints = readStatPoints(rawPoints);
   const item = correctedValue('items', pokemon.item);
   const id = normalizePokemonId(pokemon.id);
   const isFloettiteFloette = item === 'floettite' && (id === 'floette' || id === eternalFloetteId);
   const normalizedId = isFloettiteFloette ? eternalFloetteId : id;
 
   return {
-    ...pokemon,
+    ...other,
+    ...(statPoints ? { statPoints } : {}),
     id: normalizedId,
     name: isFloettiteFloette ? eternalFloetteName : correctedValue('pokemonNames', normalizePokemonName({ ...pokemon, id: normalizedId })),
     ability: correctedValue('abilities', pokemon.ability),

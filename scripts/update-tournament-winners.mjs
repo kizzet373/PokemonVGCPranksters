@@ -48,6 +48,7 @@ function winnerFromStandings(tournamentStandings) {
         name: normalizedPokemon.name ?? null,
         item: normalizedPokemon.item ?? null,
         ability: normalizedPokemon.ability ?? null,
+        ...(normalizedPokemon.statPoints ? { statPoints: normalizedPokemon.statPoints } : {}),
       };
     }),
   };

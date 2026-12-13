@@ -377,6 +377,7 @@ function normalizeTeam(rawTeam, legalPokemonLookup) {
         name: fallbackName,
         ability: rawPokemon.ability,
         item: rawPokemon.item,
+        statPoints: rawPokemon.statPoints,
         attacks: Array.isArray(rawPokemon.badges) ? rawPokemon.badges : rawPokemon.attacks ?? [],
       }));
       continue;
@@ -387,6 +388,7 @@ function normalizeTeam(rawTeam, legalPokemonLookup) {
       name: legalPokemon.name,
       ability: rawPokemon.ability,
       item: rawPokemon.item,
+      statPoints: rawPokemon.statPoints,
       ...(rawPokemon.nature ? { nature: rawPokemon.nature } : {}),
       attacks: Array.isArray(rawPokemon.badges) ? rawPokemon.badges : rawPokemon.attacks ?? [],
     }));

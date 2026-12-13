@@ -4,9 +4,10 @@ import { ChevronDown, Search } from 'lucide-react';
 import { formatCountryCode, formatPascalCase, recordLabel } from '../../utils/format';
 import { compareTournamentStandings, matchesStandingPlayer, standingGroup, standingPlacement } from '../../data/tournamentStandings';
 import { getPokemonSprite } from '../../utils/assets';
-import { NameWithSprite, RankPill } from '../common';
+import { RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
+import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { useViewParams } from '../../hooks/useViewParams';
 
 export function TournamentStandingsBreakdown({ standings }) {
@@ -105,9 +106,7 @@ export function TournamentStandingsBreakdown({ standings }) {
               {team.length > 0 && <div className="tournament-standing__team" id={teamId} hidden={!isExpanded}>
                 {isExpanded && team.map((pokemon, index) => (
                   <span className="tournament-standing__pokemon" key={`${pokemon.id}-${index}`}>
-                    <NameWithSprite className="tournament-standing__pokemon-name" kind="pokemon" id={pokemon.id} name={pokemon.name}>
-                      {formatPascalCase(pokemon.name)}
-                    </NameWithSprite>
+                    <TournamentPokemonName className="tournament-standing__pokemon-name" pokemon={pokemon} />
                     <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
                     {pokemon.attacks?.length ? (
                       <span className="tournament-standing__pokemon-moves">

@@ -4,6 +4,7 @@ import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel, record
 import { DetailState, NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
+import { TournamentPokemonName } from '../common/TournamentPokemonName';
 
 function standingMatchesScope(standing, scope) {
   if (scope.type === 'full') {
@@ -107,9 +108,7 @@ export function PlayerStandingsBreakdown({ player, scope }) {
             <div className="team-grid standing-detail__team">
               {(standing.team ?? []).map((pokemon) => (
                 <article className="team-card" key={`${standing.tournamentId}-${pokemon.id}-${pokemon.item}-${pokemon.ability}`}>
-                  <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
-                    <strong>{formatPascalCase(pokemon.name)}</strong>
-                  </NameWithSprite>
+                  <TournamentPokemonName pokemon={pokemon} />
                   <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
                   <div className="team-card__moves">
                     {(pokemon.attacks ?? []).map((attack) => (

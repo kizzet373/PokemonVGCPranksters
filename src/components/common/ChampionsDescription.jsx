@@ -4,7 +4,7 @@ import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { toId } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 
-export function ChampionsDescription({ kind, name, label, children, className = '' }) {
+export function ChampionsDescription({ kind, name, label, children, className = '', content }) {
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState();
   const trigger = useRef(null);
@@ -35,7 +35,7 @@ export function ChampionsDescription({ kind, name, label, children, className = 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
-    if (!open || !hasEntry) return;
+    if (!open || !hasEntry || content) return;
     let ignore = false;
     loadChampionsDescriptions().then((data) => {
       if (!ignore) {
@@ -48,7 +48,7 @@ export function ChampionsDescription({ kind, name, label, children, className = 
       }
     });
     return () => { ignore = true; };
-  }, [open, entryId, kind, hasEntry]);
+  }, [open, entryId, kind, hasEntry, content]);
 
   const currentDetails = details?.entryId === entryId && details.kind === kind ? details : undefined;
   const description = currentDetails ? currentDetails.description ?? 'No Champions description available.' : 'Loading description...';
@@ -105,7 +105,7 @@ export function ChampionsDescription({ kind, name, label, children, className = 
       window.removeEventListener('scroll', scroll, true);
       window.removeEventListener('resize', position);
     };
-  }, [open, hasEntry, currentDetails]);
+  }, [open, hasEntry, currentDetails, content]);
 
   if (!hasEntry) return children ?? null;
   return <span className={`champions-description ${className}`.trim()}>
@@ -131,7 +131,7 @@ export function ChampionsDescription({ kind, name, label, children, className = 
           <span>Accuracy <b>{accuracy === true ? 'No check' : accuracy == null ? '\u2013' : `${accuracy}%`}</b></span>
         </span>
       )}
-      <span>{description}</span>
+      {content ?? <span>{description}</span>}
     </span>}
   </span>;
 }

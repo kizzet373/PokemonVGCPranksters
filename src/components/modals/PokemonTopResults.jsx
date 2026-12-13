@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { loadPokemonResults, loadStandings } from '../../data/reportDataClient';
 import { getPokemonSprite } from '../../utils/assets';
 import { formatDate, formatNumber, formatPascalCase, formatTournamentFormat, recordLabel } from '../../utils/format';
-import { NameWithSprite } from '../common/NameWithSprite';
+import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 
@@ -25,11 +25,12 @@ function ResultTeam({ tournamentId, standingIndex, player, placing, team, pokemo
   if (!members) return <p className="pokemon-result__status" role="status">{members === null ? 'Team details unavailable.' : 'Loading team...'}</p>;
 
   return <ul className="pokemon-result__team" aria-label={`${player}'s team`}>
-    {members.map(({ name, item, ability, attacks }, index) => {
+    {members.map((pokemon, index) => {
+      const { name, item, ability, attacks } = pokemon;
       const id = team[index];
       const label = resultPokemonName(id, name);
       return <li key={`${id}-${index}`} data-selected={id === pokemonId || undefined}>
-        <NameWithSprite kind="pokemon" id={id} name={label}><strong>{label}</strong></NameWithSprite>
+        <TournamentPokemonName pokemon={pokemon} id={id} label={label} />
         <TournamentPokemonLoadout item={item} ability={ability} />
         {attacks?.length > 0 && <div className="pokemon-result__moves">
           {attacks.map((move, i) => <ChampionsDescription key={`${move}-${i}`} kind="moves" name={move}>{formatPascalCase(move)}</ChampionsDescription>)}
