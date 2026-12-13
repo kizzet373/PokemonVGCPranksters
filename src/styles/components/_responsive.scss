@@ -4,13 +4,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .tournament-standing {
-    grid-template-columns: 74px 180px 150px minmax(360px, 1fr);
-  }
-
-  .tournament-standing__team {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 // Region: Compact Desktop Layout
@@ -783,6 +776,7 @@
   }
 
   .tournament-modal.player-modal--native { width: 100%; }
+  .tournament-modal:has(.tournament-standings-panel) { height: 100dvh; }
 
   .player-modal__header {
     align-items: start;
@@ -991,14 +985,6 @@
     grid-column: auto;
   }
 
-  .tournament-standing {
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: start;
-    gap: 8px 10px;
-    min-width: 0;
-    padding: 10px;
-  }
-
   .standing-placement {
     justify-self: start;
   }
@@ -1021,15 +1007,6 @@
     display: block;
     margin-left: 0;
     margin-top: 5px;
-  }
-
-  .tournament-standing .standing-detail__record {
-    grid-column: 1 / -1;
-  }
-
-  .tournament-standing__team {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tournament-standing__pokemon {

@@ -59,7 +59,7 @@ export function TournamentStandingsModal({ tournament, onClose }) {
       {error ? <DetailState>Could not load standings for {formatPascalCase(tournament.name)}.</DetailState> : null}
       {unavailable ? <DetailState>Standings are not available yet.</DetailState> : null}
       {!error && !details && !unavailable ? <DetailState>Loading standings for {formatPascalCase(tournament.name)}...</DetailState> : null}
-      {details ? <TournamentStandingsBreakdown standings={standings} /> : null}
+      {details ? <TournamentStandingsBreakdown key={tournament.id} standings={standings} /> : null}
     </ModalShell>
   );
 }

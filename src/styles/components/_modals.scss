@@ -172,6 +172,31 @@
 }
 
 // Region: Tournament Standings Modal
+.tournament-standings-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tournament-modal:has(.tournament-standings-panel) { height: min(860px, calc(100dvh - 48px)); }
+
+.tournament-standings__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) max-content;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  .search-box { min-height: 36px; }
+  .search-box svg { flex: none; }
+  .search-box input { font-size: 0.84rem; }
+  .row-count { font-size: 0.75rem; }
+}
+
+.tournament-standings__empty { margin: 12px; color: #aac0db; font-size: 0.87rem; }
+
 .tournament-standings {
   container: standings-list / inline-size;
   min-height: 0;
@@ -189,14 +214,53 @@
   position: absolute;
   left: 0;
   display: grid;
-  grid-template-columns: 74px 180px 150px minmax(520px, 1fr);
-  align-items: start;
+  grid-template-columns: 74px minmax(0, 1fr) 138px minmax(250px, 0.9fr);
+  align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 148px;
+  min-height: 64px;
   padding: 12px;
   border-bottom: 1px solid #1d3554;
 }
+
+.tournament-standing .standing-placement { justify-self: start; white-space: nowrap; }
+.tournament-standing .standing-placement--unplaced { background: #253a50; color: #d4e2f1; font-size: 0.7rem; }
+.tournament-standing .standing-placement--drop { background: #443449; color: #f2d5ef; font-size: 0.7rem; }
+
+.tournament-standing__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-height: 36px;
+  min-width: 0;
+  padding: 4px 7px;
+  justify-self: end;
+  border: 1px solid #31557d;
+  border-radius: 6px;
+  background: #10233d;
+  color: #dcecff;
+  font-size: 0.74rem;
+  white-space: nowrap;
+
+  &:hover, &[aria-expanded='true'] { border-color: #72b4a9; }
+  &:focus-visible { outline: 2px solid #8be4d1; outline-offset: 2px; }
+  &[aria-expanded='true'] svg { transform: rotate(180deg); }
+  svg { flex: none; }
+}
+
+.tournament-standing__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+
+  > * { flex: none; width: 23px; height: 23px; object-fit: contain; }
+  > span { display: grid; place-items: center; font-size: 0.65rem; }
+}
+
+.tournament-standing__no-team { justify-self: end; color: #a9bfd8; font-size: 0.75rem; }
 
 .tournament-standing__player {
   min-width: 0;
@@ -232,20 +296,25 @@
 
 .tournament-standing__team {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
+
+  &[hidden] { display: none; }
 }
 
-@container standings-list (max-width: 925px) {
-  .tournament-standings .tournament-standing { grid-template-columns: max-content minmax(0, 1fr) max-content; }
-  .tournament-standings .tournament-standing__team { grid-column: 1 / -1; }
-  .tournament-standings .tournament-standing .standing-detail__record { grid-column: 3; }
+@container standings-list (max-width: 780px) {
+  .tournament-standings .tournament-standing { grid-template-columns: 66px minmax(0, 1fr) max-content; gap: 7px 10px; }
+  .tournament-standing__toggle, .tournament-standing__no-team { grid-column: 2 / -1; justify-self: start; }
+  .tournament-standing__team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @container standings-list (max-width: 520px) {
-  .tournament-standings .tournament-standing { grid-template-columns: max-content minmax(0, 1fr); }
-  .tournament-standings .tournament-standing .standing-detail__record { grid-column: 1 / -1; }
+  .tournament-standings .tournament-standing { grid-template-columns: max-content minmax(0, 1fr); padding: 9px; }
+  .tournament-standings .tournament-standing .standing-detail__record { grid-column: 2; }
+  .tournament-standing__toggle, .tournament-standing__no-team { grid-column: 1 / -1; }
+  .tournament-standing__toggle { justify-self: stretch; justify-content: space-between; }
 }
 
 .tournament-standing__pokemon {

@@ -1,54 +1,60 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { ChevronDown, Search } from 'lucide-react';
 import { formatCountryCode, formatPascalCase, recordLabel } from '../../utils/format';
+import { compareTournamentStandings, matchesStandingPlayer, standingGroup, standingPlacement } from '../../data/tournamentStandings';
+import { getPokemonSprite } from '../../utils/assets';
 import { NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 
-function numericValue(value, fallback = Number.POSITIVE_INFINITY) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function isDropped(standing) {
-  return numericValue(standing.drop, 0) > 0;
-}
-
-function sortStandingsForDisplay(a, b) {
-  const dropDifference = Number(isDropped(a)) - Number(isDropped(b));
-
-  if (dropDifference !== 0) {
-    return dropDifference;
-  }
-
-  return (
-    numericValue(a.placing) - numericValue(b.placing) ||
-    numericValue(a.drop) - numericValue(b.drop) ||
-    String(a.name ?? a.player ?? '').localeCompare(String(b.name ?? b.player ?? ''))
-  );
-}
-
 export function TournamentStandingsBreakdown({ standings }) {
   const scrollRef = useRef(null);
-  const sortedStandings = useMemo(() => [...standings].sort(sortStandingsForDisplay), [standings]);
+  const listId = useId();
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(() => new Set());
+  const sortedStandings = useMemo(() => standings.map((standing, key) => ({ standing, key }))
+    .sort((a, b) => compareTournamentStandings(a.standing, b.standing)), [standings]);
+  const results = useMemo(() => sortedStandings.filter(({ standing }) => matchesStandingPlayer(standing, query)), [sortedStandings, query]);
   const standingsVirtualizer = useVirtualizer({
-    count: sortedStandings.length,
+    count: results.length,
+    getItemKey: (index) => results[index].key,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 148,
+    estimateSize: () => 74,
     measureElement: (element) => element.offsetHeight,
     overscan: 10,
   });
   const virtualStandings = standingsVirtualizer.getVirtualItems();
 
-  useEffect(() => {
-    standingsVirtualizer.measure();
-  }, [sortedStandings.length, standingsVirtualizer]);
+  function toggleTeam(key) {
+    setExpanded((previous) => {
+      const next = new Set(previous);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
 
   return (
-    <div className="tournament-standings" ref={scrollRef} role="region" aria-label="Standings list" tabIndex={0}>
+    <section className="tournament-standings-panel" aria-label="Standings">
+      <div className="tournament-standings__tools">
+        <label className="search-box">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" aria-label="Search players" aria-controls={listId} placeholder="Search players" value={query}
+            onChange={(event) => { setQuery(event.target.value); if (scrollRef.current) scrollRef.current.scrollTop = 0; }} />
+        </label>
+        <small className="row-count" role="status">{results.length} {results.length === 1 ? 'player' : 'players'}</small>
+      </div>
+    <div className="tournament-standings" id={listId} ref={scrollRef} role="region" aria-label="Standings list" tabIndex={0}>
+      {!results.length && <p className="tournament-standings__empty">{query.trim() ? 'No matching players.' : 'No standings available.'}</p>}
       <div className="tournament-standings__spacer" style={{ height: `${standingsVirtualizer.getTotalSize()}px` }}>
         {virtualStandings.map((virtualRow) => {
-          const standing = sortedStandings[virtualRow.index];
+          const { standing, key } = results[virtualRow.index];
+          const name = formatPascalCase(standing.name || standing.player, 'Unknown player');
+          const group = standingGroup(standing);
+          const team = standing.team ?? [];
+          const teamId = `${listId}-team-${key}`;
+          const isExpanded = expanded.has(key);
           const reportingIssues = standing.reporting?.issues ?? [];
           const reportingIssueText = reportingIssues.map((issue) => issue.message).join(' ');
 
@@ -56,15 +62,15 @@ export function TournamentStandingsBreakdown({ standings }) {
             <article
               className="tournament-standing"
               data-index={virtualRow.index}
-              key={`${standing.player ?? standing.name}-${virtualRow.index}`}
+              key={key}
               ref={standingsVirtualizer.measureElement}
               style={{ transform: `translateY(${virtualRow.start}px)` }}
             >
-              <RankPill className="standing-placement">
-                {standing.placing ? `#${standing.placing}` : standing.drop ? `Drop ${standing.drop}` : '-'}
+              <RankPill className={`standing-placement standing-placement--${group}`}>
+                {group === 'drop' ? `Drop ${standing.drop}` : group === 'ranked' ? `#${standingPlacement(standing)}` : 'Unplaced'}
               </RankPill>
               <span className="tournament-standing__player">
-                <strong>{formatPascalCase(standing.name)}</strong>
+                <strong>{name}</strong>
                 <small>({formatCountryCode(standing.country)})</small>
                 {standing.reporting?.valid === false ? (
                   <span className="tournament-standing__invalid" title={reportingIssueText}>
@@ -76,9 +82,21 @@ export function TournamentStandingsBreakdown({ standings }) {
                 <strong>{recordLabel(standing.record)}</strong>
                 <small>Record</small>
               </span>
-              <span className="tournament-standing__team">
-                {(standing.team ?? []).map((pokemon) => (
-                  <span className="tournament-standing__pokemon" key={`${standing.player}-${pokemon.id}-${pokemon.item}`}>
+              {team.length > 0 ? <button className="tournament-standing__toggle" type="button" aria-expanded={isExpanded}
+                aria-controls={teamId} aria-label={`${isExpanded ? 'Hide' : 'Show'} team for ${name}`} onClick={() => toggleTeam(key)}>
+                <span className="tournament-standing__preview" aria-hidden="true">
+                  {team.map((pokemon, index) => {
+                    const sprite = getPokemonSprite(pokemon.id) ?? getPokemonSprite(pokemon.name);
+                    return sprite ? <img key={index} src={sprite} alt="" title={formatPascalCase(pokemon.name)} loading="lazy" />
+                      : <span key={index} title={formatPascalCase(pokemon.name)}>{formatPascalCase(pokemon.name).slice(0, 2)}</span>;
+                  })}
+                </span>
+                <span>{isExpanded ? 'Hide team' : 'Show team'}</span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </button> : <small className="tournament-standing__no-team">No public team</small>}
+              {team.length > 0 && <div className="tournament-standing__team" id={teamId} hidden={!isExpanded}>
+                {isExpanded && team.map((pokemon, index) => (
+                  <span className="tournament-standing__pokemon" key={`${pokemon.id}-${index}`}>
                     <NameWithSprite className="tournament-standing__pokemon-name" kind="pokemon" id={pokemon.id} name={pokemon.name}>
                       {formatPascalCase(pokemon.name)}
                     </NameWithSprite>
@@ -93,11 +111,12 @@ export function TournamentStandingsBreakdown({ standings }) {
                     ) : null}
                   </span>
                 ))}
-              </span>
+              </div>}
             </article>
           );
         })}
       </div>
     </div>
+    </section>
   );
 }
