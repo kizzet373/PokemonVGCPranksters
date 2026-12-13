@@ -131,6 +131,7 @@ export function EloCell({ getValue }) {
 
 export function UsageCell({ category, getValue, row }) {
   const value = getValue();
+  if (row.original.dexNumber && value == null) return <span className="muted">&ndash;</span>;
   const countLabel = category === 'moves' ? 'Pokemon' : 'Teams';
 
   return (
@@ -148,6 +149,7 @@ export function UsageCell({ category, getValue, row }) {
 
 export function WinRateCell({ row, showRecord = true }) {
   const { record } = row.original;
+  if (row.original.dexNumber && record?.winRate == null) return <span className="muted">&ndash;</span>;
 
   return (
     <div className="stacked-cell">
@@ -161,7 +163,7 @@ export function TopSetsCell({ row }) {
   const set = row.original.topAbilityItems?.[0] ?? row.original.topSets?.[0];
 
   if (!set) {
-    return <span className="muted">No public set</span>;
+    return <span className="muted">{row.original.dexNumber && !row.original.meta ? '\u2013' : 'No public set'}</span>;
   }
 
   return (

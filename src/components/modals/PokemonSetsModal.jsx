@@ -180,11 +180,13 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
   }
 
   const stats = statsByName.get(formKey(pokemon.name));
-  const moves = learnableMovesForRow(pokemon, stats, learnsets);
+  const meta = pokedex ? pokemon.meta : pokemon;
+  const dexMoves = learnableMovesForRow(pokemon, stats, learnsets);
+  const moves = dexMoves.length || !pokedex || !meta ? dexMoves : learnableMovesForRow(meta, stats, learnsets);
   const sprite = pokedex ? getPokedexSprite(pokemon.id, pokemon.pokeApiId)
     : getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
   const title = pokedex ? pokemon.name : formatPascalCase(pokemon.name);
-  const reportedTypes = pokemon.typing?.length ? pokemon.typing : stats?.typing ?? [];
+  const reportedTypes = meta?.typing?.length ? meta.typing : pokemon.typing?.length ? pokemon.typing : stats?.typing ?? [];
   const types = [...new Set(reportedTypes.map(toId))].filter((type) => typeList.includes(type));
 
   function selectTab(next) {
@@ -198,7 +200,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
     <ModalShell
       ariaLabel={`${title} ${pokedex ? 'details' : 'sets'}`}
       className="pokemon-sets-modal"
-      eyebrow={pokedex ? `Pok\u00e9dex #${pokemon.dexNumber}` : formatScopeLabel(scope)}
+      eyebrow={meta && scope ? formatScopeLabel(scope) : `Pok\u00e9dex #${pokemon.dexNumber}`}
       onClose={onClose}
       scrollBody
       title={title}
@@ -222,24 +224,27 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
             document.getElementById(`${id}-${next}`)?.focus();
           }}><Icon size={16} aria-hidden="true" />{label}{key === 'learnset' && moves.length > 0 && <small>{moves.length}</small>}</button>)}
       </div>}
-      stats={tab === 'overview' && !pokedex ? [
-        { label: 'Usage', value: formatPercent(pokemon.usagePercent) },
-        { label: 'Winrate', value: formatPercent(pokemon.record?.winRate) },
-        { label: 'Teams', value: formatNumber(pokemon.count) },
-        { label: 'Public sets', value: formatNumber(pokemon.topSets?.length ?? 0) },
+      stats={tab === 'overview' && meta ? [
+        { label: 'Usage', value: formatPercent(meta.usagePercent) },
+        { label: 'Winrate', value: formatPercent(meta.record?.winRate) },
+        { label: 'Teams', value: formatNumber(meta.count) },
+        { label: 'Public sets', value: formatNumber(meta.topSets?.length ?? 0) },
       ] : null}
     >
       {tab === 'overview' ? <>
         <div className="pokemon-modal-stats">
-          <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} pokedex={pokedex} />
-          {!pokedex && <ObservedSpreadStrip pokemon={pokemon} scope={scope} />}
+          <ChampionStatsStrip pokemon={meta ?? pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} pokedex={!meta} />
+          {meta && scope && <ObservedSpreadStrip pokemon={meta} scope={scope} />}
         </div>
-        {pokedex ? (pokemon.abilities?.length > 0 && <section className="pokemon-champion-stats pokemon-dex-abilities" aria-label="Abilities">
+        {meta ? <PokemonSetBreakdown pokemon={meta} /> : <>
+          <p className="pokemon-learnset__empty">No tournament data for this Pokemon in the selected scope.</p>
+          {pokemon.abilities?.length > 0 && <section className="pokemon-champion-stats pokemon-dex-abilities" aria-label="Abilities">
           <header><span>Abilities</span></header>
           <ul>{pokemon.abilities.map((ability) => <li key={ability}>
             <ChampionsDescription kind="abilities" name={ability}>{formatPascalCase(ability)}</ChampionsDescription>
           </li>)}</ul>
-        </section>) : <PokemonSetBreakdown pokemon={pokemon} />}
+          </section>}
+        </>}
       </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
         <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
       </Suspense>}

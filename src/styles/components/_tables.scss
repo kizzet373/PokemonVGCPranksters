@@ -39,9 +39,8 @@
   flex-wrap: wrap;
 }
 
-.workspace.workspace--unscoped { grid-template-rows: auto minmax(0, 1fr); }
+.workspace.workspace--no-metrics { grid-template-rows: auto minmax(0, 1fr); }
 .workspace-header__with-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
-.workspace--unscoped .workspace-header { grid-template-columns: minmax(0, 1fr); }
 
 .pokemon-view-switch {
   display: inline-flex;

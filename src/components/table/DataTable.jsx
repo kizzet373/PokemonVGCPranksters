@@ -13,7 +13,7 @@ import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
 import { PokemonSearchField } from './PokemonSearchField';
 import { getPokemonStatRanges } from './pokemonStatScale';
-import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEDEX_DESKTOP_MIN_WIDTH, POKEDEX_MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
+import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
 
 function ExpandPill({ label }) {
   return (
@@ -28,7 +28,6 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const isPokemonTable = category === 'pokemon';
   const actionLabel = pokedex ? 'Open Pokemon details' : tableConfig.actionLabel;
   const defaultSort = pokedex ? 'dexNumber' : tableConfig.defaultSort;
-  const mobileCardHeight = pokedex ? POKEDEX_MOBILE_CARD_HEIGHT : MOBILE_CARD_HEIGHT;
   const statRanges = useMemo(
     () => category === 'pokemon' && !pokedex ? getPokemonStatRanges(data, tableConfig.defaultMinimum) : undefined,
     [category, data, pokedex, tableConfig.defaultMinimum],
@@ -111,7 +110,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       label: typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id,
     }));
   const activeSort = sorting[0] ?? { id: defaultSort, desc: !pokedex };
-  const mobileSorts = pokedex ? ['dexNumber', 'name'] : tableConfig.mobileSorts;
+  const mobileSorts = pokedex ? ['dexNumber', 'name', ...tableConfig.mobileSorts] : tableConfig.mobileSorts;
   const configuredSortOptions = mobileSorts
     ? mobileSorts.map((sortId) => desktopSortOptions.find((option) => option.id === sortId)).filter(Boolean)
     : desktopSortOptions;
@@ -152,13 +151,13 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const mobileVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => mobileScrollRef.current,
-    estimateSize: () => mobileCardHeight,
+    estimateSize: () => MOBILE_CARD_HEIGHT,
     ...(usesFixedPokemonRows ? {} : { measureElement: (element) => element.offsetHeight }),
     overscan: 5,
   });
   const mobileVirtualRows = mobileVirtualizer.getVirtualItems();
   const desktopTableHeight = usesFixedPokemonRows ? rows.length * DESKTOP_TABLE_ROW_HEIGHT : virtualizer.getTotalSize();
-  const mobileListHeight = usesFixedPokemonRows ? rows.length * mobileCardHeight : mobileVirtualizer.getTotalSize();
+  const mobileListHeight = usesFixedPokemonRows ? rows.length * MOBILE_CARD_HEIGHT : mobileVirtualizer.getTotalSize();
   const gridTemplate = useMemo(
     () => desktopGridTemplate({ category, columns, rows, hasActionColumn: Boolean(tableConfig.detailType) }),
     [category, columns, rows, tableConfig.detailType],
@@ -180,6 +179,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
   const openDetails = (row) => setSelectedEntry(row.original);
   const closeDetails = () => setSelectedEntry(null);
+  const pokemonModalEntries = useMemo(() => pokedex ? data.flatMap((entry) => entry.meta ? [entry.meta] : []) : data, [data, pokedex]);
 
   return (
     <section className={`table-panel table-panel--${category}${pokedex ? ' table-panel--pokedex' : ''}`}>
@@ -258,7 +258,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
       <div className="desktop-table" ref={tableScrollRef}>
         <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate,
-          '--table-min-width': usesFixedPokemonRows ? `${pokedex ? POKEDEX_DESKTOP_MIN_WIDTH : POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>
+          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>
           <div className="data-grid__head" role="rowgroup">
             {table.getHeaderGroups().map((headerGroup) => (
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
@@ -329,7 +329,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
           {mobileVirtualRows.map((virtualRow) => {
             const row = rows[virtualRow.index];
             const rowKey = row?.original?.id ?? row?.original?.name ?? row.id;
-            const rowY = usesFixedPokemonRows ? virtualRow.index * mobileCardHeight : virtualRow.start;
+            const rowY = usesFixedPokemonRows ? virtualRow.index * MOBILE_CARD_HEIGHT : virtualRow.start;
 
             return (
               <article
@@ -339,7 +339,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                 ref={usesFixedPokemonRows ? null : mobileVirtualizer.measureElement}
                 onClick={() => openDetails(row)}
                 style={{
-                  height: usesFixedPokemonRows ? `${mobileCardHeight}px` : undefined,
+                  height: usesFixedPokemonRows ? `${MOBILE_CARD_HEIGHT}px` : undefined,
                   transform: `translateY(${rowY}px)`,
                 }}
               >
@@ -354,7 +354,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       {rows.length === 0 ? <p className="empty-state">{categoryConfig[category].empty}</p> : null}
       {tableConfig.detailType === 'player' ? <PlayerProfileModal player={selectedEntry} scope={scope} onClose={closeDetails} /> : null}
       {tableConfig.detailType === 'pokemon' ? (
-        selectedEntry ? <PokemonSetsModal key={selectedEntry.id ?? selectedEntry.name} pokemon={selectedEntry} pokemonEntries={data} scope={scope} pokedex={pokedex} onClose={closeDetails} /> : null
+        selectedEntry ? <PokemonSetsModal key={selectedEntry.id ?? selectedEntry.name} pokemon={selectedEntry} pokemonEntries={pokemonModalEntries} scope={scope} pokedex={pokedex} onClose={closeDetails} /> : null
       ) : null}
       {tableConfig.detailType === 'usage' ? (
         <UsageDetailModal category={category} entry={selectedEntry} scope={scope} onClose={closeDetails} />

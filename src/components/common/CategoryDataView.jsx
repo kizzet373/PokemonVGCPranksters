@@ -3,10 +3,11 @@ import { Boxes } from 'lucide-react';
 import { Metric } from '.';
 import { MetaScopePicker } from './MetaScopePicker';
 
-export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable, headerControls, unscoped = false }) {
+export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable, headerControls, hideMetrics = false }) {
   const [scopeId, setScopeId] = useState('');
   const [scopeOptions, setScopeOptions] = useState([]);
   const [stats, setStats] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const activeScope = scopeOptions.find((scope) => scope.id === scopeId) ?? scopeOptions[0] ?? null;
 
@@ -42,13 +43,14 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
     }
 
     setStats(null);
+    setLoadError(false);
     setSearch('');
 
     loadStats(activeScope).then((nextStats) => {
       if (!ignored) {
         setStats(nextStats);
       }
-    });
+    }).catch(() => { if (!ignored) setLoadError(true); });
 
     return () => {
       ignored = true;
@@ -57,12 +59,12 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
 
   const rows = useMemo(() => getRows(stats), [getRows, stats]);
   const metrics = useMemo(
-    () => (activeScope ? getMetrics({ activeScope, rows, stats }) : []),
-    [activeScope, getMetrics, rows, stats],
+    () => (activeScope && !hideMetrics ? getMetrics({ activeScope, rows, stats }) : []),
+    [activeScope, getMetrics, hideMetrics, rows, stats],
   );
 
   return (
-    <section className={`workspace${unscoped ? ' workspace--unscoped' : ''}`}>
+    <section className={`workspace${hideMetrics ? ' workspace--no-metrics' : ''}`}>
       <header className="workspace-header">
         <div className={headerControls ? 'workspace-header__with-controls' : undefined}>
           <h1>
@@ -72,21 +74,21 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
           {headerControls}
         </div>
 
-        {!unscoped && <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />}
+        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />
       </header>
 
-      {!unscoped && <section className="metrics-grid" aria-label="Metagame totals">
+      {!hideMetrics && <section className="metrics-grid" aria-label="Metagame totals">
         {metrics.map((metric) => (
           <Metric key={metric.label} {...metric} />
         ))}
       </section>}
 
-      {stats || unscoped ? (
+      {stats || hideMetrics ? (
         renderTable({ rows, scope: activeScope, search, setSearch })
       ) : (
         <section className="table-panel table-panel--loading">
           <Boxes size={24} aria-hidden="true" />
-          <strong>Loading {label.toLowerCase()}</strong>
+          <strong>{loadError ? `Could not load ${label.toLowerCase()}` : `Loading ${label.toLowerCase()}`}</strong>
         </section>
       )}
     </section>

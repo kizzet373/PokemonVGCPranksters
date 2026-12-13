@@ -4,6 +4,7 @@ import { DataTable } from '../table';
 import { CategoryDataView } from '../common/CategoryDataView';
 import { formKey, indexPokemonStats, matchesPokemonSearch, searchTerms } from '../../data/pokemonSearch';
 import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters } from '../../data/pokemonFilters';
+import { withPokedexMeta } from '../../data/pokedexMeta';
 import { loadRawDocument } from '../../data/reportDataClient';
 import { getAdjustedChampionStats } from '../../utils/championStats';
 import { PokemonFiltersModal } from '../modals/PokemonFiltersModal';
@@ -22,15 +23,20 @@ export function PokemonView() {
   const filters = modeFilters[mode];
   const filterCount = countPokemonFilters(filters);
   const pokedex = mode === 'pokedex';
+  const splitReport = pokedex || separateMegas;
   const loadPokemonStats = useCallback(
-    (scope) => viewConfigs.pokemon.loadStats(scope, { separateMegas }),
-    [separateMegas],
+    (scope) => viewConfigs.pokemon.loadStats(scope, { separateMegas: splitReport }),
+    [splitReport],
   );
   const statsByName = useMemo(() => indexPokemonStats(pokemonStats?.pokemon), [pokemonStats]);
-  const getRows = useCallback((report) => viewConfigs.pokemon.getRows(report).map((row) => {
-    const baseStats = row.baseStats ?? statsByName.get(formKey(row.name))?.baseStats;
-    return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
-  }), [statsByName]);
+  const getRows = useCallback((report) => {
+    const rows = viewConfigs.pokemon.getRows(report);
+    if (pokedex) return withPokedexMeta(dexRows ?? [], rows, statsByName);
+    return rows.map((row) => {
+      const baseStats = row.baseStats ?? statsByName.get(formKey(row.name))?.baseStats;
+      return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
+    });
+  }, [dexRows, pokedex, statsByName]);
   const getSearchFilter = useCallback((query) => {
     const terms = query.trim().length >= 2 ? searchTerms(query) : [];
     return terms.length || filterCount ? (row) => (!filterCount || matchesPokemonFilters(row, filters, typingForPokemon(row)))
@@ -69,7 +75,7 @@ export function PokemonView() {
       {...viewConfigs.pokemon}
       loadStats={loadPokemonStats}
       getRows={getRows}
-      unscoped={pokedex}
+      hideMetrics={pokedex}
       headerControls={<div className="pokemon-view-switch" role="group" aria-label="Pokemon view">
         <button type="button" aria-pressed={!pokedex} onClick={() => setMode('meta')}>Meta</button>
         <button type="button" aria-pressed={pokedex} onClick={() => setMode('pokedex')}>Pok&eacute;dex</button>
@@ -80,7 +86,7 @@ export function PokemonView() {
           key={mode}
           category="pokemon"
           pokedex={pokedex}
-          data={pokedex ? dexRows : rows}
+          data={rows}
           scope={scope}
           search={search}
           setSearch={setSearch}

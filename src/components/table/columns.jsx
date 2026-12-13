@@ -78,17 +78,20 @@ export function buildColumns(category, statRanges, pokedex = false) {
         cell: PokemonTypeCell,
         enableSorting: false,
       },
-      ...(!pokedex ? [{
-        accessorKey: 'usagePercent',
+      {
+        id: 'usagePercent',
+        accessorFn: (row) => row.usagePercent ?? undefined,
         header: 'Usage',
+        sortUndefined: 'last',
         cell: (context) => <UsageCell {...context} category={category} />,
       },
       {
         id: 'winRate',
-        accessorFn: (row) => row.record?.winRate ?? 0,
+        accessorFn: (row) => pokedex ? row.record?.winRate ?? undefined : row.record?.winRate ?? 0,
         header: 'Winrate',
+        sortUndefined: 'last',
         cell: (context) => <WinRateCell {...context} showRecord={false} />,
-      }] : []),
+      },
       ...championStatOrder.map((stat) => ({
         id: `champion-${stat}`,
         accessorFn: (row) => (pokedex ? row.baseStats : row.championsStats)?.[stat],
@@ -96,12 +99,12 @@ export function buildColumns(category, statRanges, pokedex = false) {
         sortUndefined: 'last',
         cell: ({ getValue }) => <PokemonTableStat value={getValue()} range={statRanges?.[stat]} />,
       })),
-      ...(!pokedex ? [{
+      {
         id: 'topSets',
         header: 'Top Set',
         enableSorting: false,
         cell: TopSetsCell,
-      }] : []),
+      },
     ];
   }
 

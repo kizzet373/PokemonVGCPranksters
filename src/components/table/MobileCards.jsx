@@ -57,7 +57,7 @@ function MobilePokemonCard({ row, statRanges, pokedex, rank }) {
           <TypeIcons types={typingForPokemon(pokemon)} />
         </span>
       </MobileIdentityField>
-      {!pokedex && <><MobileMetric field="usagePercent" label="Usage">
+      <MobileMetric field="usagePercent" label="Usage">
         <UsageCell category="pokemon" getValue={() => pokemon.usagePercent} row={row} />
       </MobileMetric>
       <MobileMetric field="winRate" label="Winrate">
@@ -65,7 +65,7 @@ function MobilePokemonCard({ row, statRanges, pokedex, rank }) {
       </MobileMetric>
       <MobileMetric field="topSets" label="Top Set">
         <TopSetsCell row={row} />
-      </MobileMetric></>}
+      </MobileMetric>
       <div className="pokemon-card-stats" aria-label={pokedex ? 'Base stats' : 'Champions stats'}>{championStatOrder.map((stat) => (
         <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={(pokedex ? pokemon.baseStats : pokemon.championsStats)?.[stat]} range={statRanges?.[stat]} /></span>
       ))}</div>
