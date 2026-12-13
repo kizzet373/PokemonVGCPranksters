@@ -48,6 +48,11 @@ export default function PokemonTypeChart({ types, pokemon, opponents, statsByNam
       </ul> : <p className="pokemon-learnset__empty">No moveset reported in this scope.</p>}
     </section>
     <section>
+      <h3><Shield size={17} aria-hidden="true" />Defense</h3>
+      {types.length ? <TypeMatchupGroups defenderTypes={types} heading="h4" />
+        : <p className="pokemon-learnset__empty">Typing unavailable for this Pokemon.</p>}
+    </section>
+    <section>
       <h3><Swords size={17} aria-hidden="true" />Offensive Matchups <small>Best hit by defending type</small></h3>
       {attacks.length ? <>
         {attacks.length > 1 && <div className="pokemon-modal-type-chart__coverage-controls" role="group" aria-label="Show move coverage">
@@ -76,11 +81,6 @@ export default function PokemonTypeChart({ types, pokemon, opponents, statsByNam
       </ol> : <p className="pokemon-learnset__empty">{types.length && attacks.length
         ? 'No unfavorable type matchups with reported movesets in this scope.'
         : 'A reported damaging move and typing are needed to rank matchups.'}</p>}
-    </section>
-    <section>
-      <h3><Shield size={17} aria-hidden="true" />Defense</h3>
-      {types.length ? <TypeMatchupGroups defenderTypes={types} heading="h4" />
-        : <p className="pokemon-learnset__empty">Typing unavailable for this Pokemon.</p>}
     </section>
   </div>;
 }
