@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Gauge } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Gauge, Search } from 'lucide-react';
 import { defaultMetaScope } from '../../data/metaScopes';
+import { formKey } from '../../data/pokemonSearch';
 import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
-import { formatNumber, formatPascalCase } from '../../utils/format';
+import { formatMonth, formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 
 const LEVEL = 50;
 const MAX_SPEED_EV = 252;
@@ -239,39 +240,57 @@ function SpeedTierEntry({ entry }) {
 export function SpeedTiersView() {
   const [pokemonUsageStats, setPokemonUsageStats] = useState(null);
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
+  const [scope, setScope] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [search, setSearch] = useState('');
+  const listRef = useRef(null);
+  const query = formKey(search);
   const pokemonStatsById = useMemo(
     () => new Map((pokemonStatsData?.pokemon ?? []).map((pokemon) => [toId(pokemon.name), pokemon])),
     [pokemonStatsData],
   );
-  const tierGroups = useMemo(
+  const entries = useMemo(
     () => (pokemonUsageStats && pokemonStatsData
-      ? groupEntriesBySpeed(makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById))
+      ? makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById)
       : []),
     [pokemonStatsById, pokemonStatsData, pokemonUsageStats],
   );
-  const entryCount = useMemo(() => tierGroups.reduce((total, group) => total + group.entries.length, 0), [tierGroups]);
+  const visibleTiers = useMemo(() => {
+    const matches = query ? entries.filter(({ pokemon }) =>
+      formKey(pokemon.name).includes(query) || formKey(pokemon.id).includes(query)) : entries;
+    return { count: matches.length, groups: groupEntriesBySpeed(matches) };
+  }, [entries, query]);
 
   useEffect(() => {
     let ignored = false;
 
     Promise.all([
-      loadUsageIndex().then((index) => {
-        const defaultScope = defaultMetaScope(index.scopes);
-
-        return loadUsageReport(defaultScope, 'pokemon', { separateMegas: true });
+      loadUsageIndex().then(async (index) => {
+        const scope = defaultMetaScope(index.scopes);
+        if (!scope) throw new Error('No meta scope available');
+        return { scope, usageStats: await loadUsageReport(scope, 'pokemon', { separateMegas: true }) };
       }),
       loadRawDocument('pokemon_stats'),
-    ]).then(([usageStats, statsData]) => {
+    ]).then(([{ scope, usageStats }, statsData]) => {
       if (!ignored) {
+        setScope(scope);
         setPokemonUsageStats(usageStats);
         setPokemonStatsData(statsData);
       }
+    }).catch(() => {
+      if (!ignored) setLoadError(true);
     });
 
     return () => {
       ignored = true;
     };
   }, []);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+  }, [query]);
+
+  const isReady = Boolean(pokemonUsageStats && pokemonStatsData);
 
   return (
     <section className="workspace speed-tiers-workspace">
@@ -281,16 +300,29 @@ export function SpeedTiersView() {
             <Gauge size={34} aria-hidden="true" />
             Speed Tiers
           </h1>
+          {scope && <p className="speed-tiers__scope">
+            {scope.month ? formatMonth(scope.month) : 'Full'}
+            {scope.format ? ` · Reg ${formatTournamentFormat(scope.format)}` : ' · All Regulations'}
+          </p>}
         </div>
-        <div className="speed-tiers__summary">
-          <strong>{formatNumber(entryCount)}</strong>
-          <span>tier entries</span>
+        <div className="speed-tiers__controls">
+          <label className="search-box">
+            <Search size={17} aria-hidden="true" />
+            <input type="search" aria-label="Search Pokemon" placeholder="Search Pokemon" value={search}
+              onChange={(event) => setSearch(event.target.value)} />
+          </label>
+          <div className="speed-tiers__summary" role="status">
+            <strong>{isReady ? formatNumber(visibleTiers.count) : '\u2013'}</strong>
+            <span>{visibleTiers.count === 1 ? 'tier entry' : 'tier entries'}</span>
+          </div>
         </div>
       </header>
 
-      <div className="speed-tiers">
-        {!pokemonUsageStats || !pokemonStatsData ? <p className="empty-state">Loading speed tiers...</p> : null}
-        {tierGroups.map((group) => (
+      <div className="speed-tiers" ref={listRef}>
+        {loadError ? <p className="empty-state">Could not load Speed Tiers.</p> : !isReady
+          ? <p className="empty-state">Loading speed tiers...</p> : visibleTiers.count === 0
+            ? <p className="empty-state">{query ? 'No matching Pokemon.' : 'No speed tier entries.'}</p> : null}
+        {visibleTiers.groups.map((group) => (
           <section className="speed-tier-block" key={group.speed} aria-label={`Speed ${group.speed}`}>
             <header className="speed-tier-block__header">
               <span>Speed</span>

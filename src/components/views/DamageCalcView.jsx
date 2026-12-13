@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Calculator, ChevronDown, ChevronRight, X } from 'lucide-react';
 import {
   calculate,
@@ -20,6 +20,7 @@ import { NativeDialog } from '../common/NativeDialog';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
+import { NameWithSprite } from '../common/NameWithSprite';
 
 const GEN = 0;
 const CHAMPIONS_LEVEL = 50;
@@ -1739,7 +1740,7 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
   }
 
   return (
-    <article className="damage-calc-card">
+    <article className="damage-calc-card" id={`${id}-panel`}>
       <PokemonSearchRow config={config} id={`${id}-species`} onSpeciesChange={(value) => updateField('species', value)} />
 
       <div className="damage-calc-card__controls">
@@ -1927,6 +1928,8 @@ export function DamageCalcView() {
   const [loadError, setLoadError] = useState(null);
   const [pokemonOne, setPokemonOne] = useState(null);
   const [pokemonTwo, setPokemonTwo] = useState(null);
+  const [activePanel, setActivePanel] = useState(0);
+  const pokemonTrack = useRef(null);
   const [field, setField] = useState({
     terrain: '',
     weather: '',
@@ -1966,6 +1969,16 @@ export function DamageCalcView() {
     }));
   }
 
+  function selectPanel(index) {
+    const track = pokemonTrack.current;
+    track.scrollTo({ left: index === 0 ? 0 : track.scrollWidth - track.clientWidth });
+  }
+
+  function syncActivePanel({ currentTarget: track }) {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    setActivePanel(maxScroll > 0 && track.scrollLeft > maxScroll / 2 ? 1 : 0);
+  }
+
   if (loadError) {
     return <section className="workspace damage-calc-workspace"><p className="empty-state">Could not load Damage Calc data.</p></section>;
   }
@@ -1988,7 +2001,20 @@ export function DamageCalcView() {
 
       <section className="damage-calc" aria-labelledby="damage-calc-title">
         <div className="damage-calc__grid">
-          <div className="damage-calc__pokemon-track" aria-label="Pokemon calculator panels">
+          <div className="damage-calc__switcher" role="group" aria-label="Switch Pokemon panels">
+            {[pokemonOne, pokemonTwo].map(({ species: name }, index) => {
+              const species = getSpeciesRecord(name);
+              const panelId = index === 0 ? 'pokemon-one-panel' : 'pokemon-two-panel';
+
+              return (
+                <button key={panelId} type="button" aria-controls={panelId} aria-pressed={activePanel === index}
+                  aria-label={`Show ${name}, Pokemon ${index + 1}`} title={name} onClick={() => selectPanel(index)}>
+                  <NameWithSprite kind="pokemon" id={species?.spriteId ?? species?.id} name={name}>{name}</NameWithSprite>
+                </button>
+              );
+            })}
+          </div>
+          <div className="damage-calc__pokemon-track" ref={pokemonTrack} onScroll={syncActivePanel}>
             <PokemonPanel
               config={pokemonOne}
               field={field}

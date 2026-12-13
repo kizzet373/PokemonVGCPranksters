@@ -48,6 +48,10 @@
   @include hide-scrollbar;
 }
 
+.damage-calc__switcher {
+  display: none;
+}
+
 .damage-calc__pokemon-track {
   display: contents;
 }
@@ -1076,9 +1080,43 @@
 
   .damage-calc__grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 8px;
     padding-right: 0;
     overflow: hidden;
+  }
+
+  .damage-calc__switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+
+    button {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 7px;
+      border: 1px solid #2d4a6e;
+      border-radius: $radius-sm;
+      background: #0a1627;
+      color: #abc1da;
+      text-align: left;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    button[aria-pressed='true'] {
+      border-color: #65b9a7;
+      background: #17343d;
+      color: #eefdf9;
+    }
+
+    button:focus-visible { outline: 2px solid #8be4d1; outline-offset: -3px; }
+
+    .name-with-sprite { gap: 5px; }
+    .name-with-sprite__image { width: 26px; height: 26px; }
+    .name-with-sprite__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
 
   .damage-calc__pokemon-track {
@@ -1098,6 +1136,10 @@
     flex: 0 0 100%;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .damage-calc__pokemon-track { scroll-behavior: auto; }
   }
 
   .damage-calc-card,

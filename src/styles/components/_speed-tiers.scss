@@ -8,11 +8,31 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+.speed-tiers__scope {
+  margin: 7px 0 0;
+  color: #abc1da;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.speed-tiers__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 250px) auto;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+
+  .search-box:focus-within { border-color: #78b9b3; }
+  .search-box svg { flex: none; }
+}
+
 .speed-tiers__summary {
   justify-self: end;
   display: grid;
-  min-width: 124px;
-  padding: 10px 14px;
+  align-content: center;
+  gap: 2px;
+  width: 108px;
+  padding: 6px 10px;
   border: 1px solid $color-panel-border;
   border-radius: $radius-sm;
   color: #91a9c5;
@@ -38,6 +58,14 @@
   margin: 0 auto;
   overflow: auto;
   padding-right: 4px;
+}
+
+.speed-tiers .empty-state {
+  display: block;
+  margin: 0;
+  padding: 24px 12px;
+  color: #abc1da;
+  text-align: center;
 }
 
 .speed-tier-block {
@@ -163,12 +191,8 @@
     align-items: start;
   }
 
-  .speed-tiers__summary {
-    justify-self: stretch;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    min-width: 0;
-    text-align: left;
+  .speed-tiers__controls {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .speed-tier-block {
