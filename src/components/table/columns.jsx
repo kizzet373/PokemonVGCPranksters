@@ -61,11 +61,9 @@ export function buildColumns(category, statRanges, pokedex = false) {
         cell: ({ getValue }) => <RankPill>#{getValue()}</RankPill>,
       } : {
         id: 'pokemonRank',
-        accessorFn: (_row, index) => index + 1,
         header: 'Rank',
-        sortDescFirst: false,
+        enableSorting: false,
         enableGlobalFilter: false,
-        cell: ({ getValue }) => <RankPill>{getValue()}</RankPill>,
       },
       {
         accessorKey: 'name',

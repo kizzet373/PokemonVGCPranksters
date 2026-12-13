@@ -7,6 +7,7 @@ import { isFullScope } from '../../data/metaScopes';
 import typeMatchups from '../../data/type-matchups.json';
 import { getMoveType } from '../../utils/assets';
 import { formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
+import { RankPill } from '../common/RankPill';
 import { PlayerProfileModal, PokemonSetsModal, TournamentStandingsModal, UsageDetailModal } from '../modals';
 import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
@@ -24,6 +25,7 @@ function ExpandPill({ label }) {
 
 export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false }) {
   const tableConfig = tableConfigFor(category);
+  const isPokemonTable = category === 'pokemon';
   const actionLabel = pokedex ? 'Open Pokemon details' : tableConfig.actionLabel;
   const defaultSort = pokedex ? 'dexNumber' : tableConfig.defaultSort;
   const mobileCardHeight = pokedex ? POKEDEX_MOBILE_CARD_HEIGHT : MOBILE_CARD_HEIGHT;
@@ -91,6 +93,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       globalFilter: getSearchFilter ? '' : search,
     },
     onSortingChange: setSorting,
+    enableSortingRemoval: !isPokemonTable,
+    enableMultiSort: !isPokemonTable,
     onGlobalFilterChange: setSearch,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -108,14 +112,17 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
     }));
   const activeSort = sorting[0] ?? { id: defaultSort, desc: !pokedex };
   const mobileSorts = pokedex ? ['dexNumber', 'name'] : tableConfig.mobileSorts;
-  const sortOptions = mobileSorts
+  const configuredSortOptions = mobileSorts
     ? mobileSorts.map((sortId) => desktopSortOptions.find((option) => option.id === sortId)).filter(Boolean)
     : desktopSortOptions;
+  const extraSort = isPokemonTable && !configuredSortOptions.some((option) => option.id === activeSort.id)
+    ? desktopSortOptions.find((option) => option.id === activeSort.id) : undefined;
+  const sortOptions = extraSort ? [...configuredSortOptions, extraSort] : configuredSortOptions;
   const mobileActiveSort = sortOptions.some((option) => option.id === activeSort.id) ? activeSort : {
     id: sortOptions[0]?.id ?? activeSort.id,
     desc: true,
   };
-  const usesFixedPokemonRows = category === 'pokemon';
+  const usesFixedPokemonRows = isPokemonTable;
   const rowDataKey = useMemo(
     () =>
       rows
@@ -259,7 +266,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                   <div className={`data-grid__header${header.id.startsWith('champion-') ? ' pokemon-stat-heading' : ['pokemonRank', 'dexNumber'].includes(header.id) ? ' pokemon-rank-heading' : ''}`}
                     key={header.id} role="columnheader" title={header.id.startsWith('champion-') ? (pokedex ? 'Base stat' : 'Champions base stat') : undefined}
                     aria-sort={header.column.getIsSorted() === 'asc' ? 'ascending' : header.column.getIsSorted() === 'desc' ? 'descending' : undefined}>
-                    <button
+                    {header.id === 'pokemonRank' ? <span className="column-button">Rank</span> : <button
                       className="column-button"
                       disabled={!header.column.getCanSort()}
                       onClick={header.column.getToggleSortingHandler()}
@@ -267,13 +274,13 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     >
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       {header.column.getIsSorted() === 'asc' ? (
-                        <ArrowDown className="sort-icon sort-icon--asc" size={15} aria-hidden="true" />
+                        <ArrowUp size={15} aria-hidden="true" />
                       ) : header.column.getIsSorted() === 'desc' ? (
                         <ArrowDown size={15} aria-hidden="true" />
                       ) : header.column.getCanSort() ? (
                         <ArrowUpDown size={15} aria-hidden="true" />
                       ) : null}
-                    </button>
+                    </button>}
                   </div>
                 ))}
                 {tableConfig.detailType ? <div className="data-grid__header expand-heading" aria-label="Details" role="columnheader" /> : null}
@@ -300,7 +307,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                   <div className="data-grid__row data-row" role="row" onClick={() => openDetails(row)}>
                     {row.getVisibleCells().map((cell) => (
                       <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : ['pokemonRank', 'dexNumber'].includes(cell.column.id) ? ' pokemon-rank-cell' : ''}`} key={cell.id} role="cell">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {cell.column.id === 'pokemonRank' ? <RankPill>{virtualRow.index + 1}</RankPill>
+                          : flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </div>
                     ))}
                     {tableConfig.detailType ? (
@@ -336,7 +344,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                 }}
               >
                 {tableConfig.detailType ? <ExpandPill label={actionLabel} /> : null}
-                <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} />
+                <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} rank={virtualRow.index + 1} />
               </article>
             );
           })}

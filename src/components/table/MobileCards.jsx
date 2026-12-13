@@ -42,13 +42,13 @@ function MobileIdentityField({ children, label, rank }) {
   );
 }
 
-function MobilePokemonCard({ row, statRanges, pokedex }) {
+function MobilePokemonCard({ row, statRanges, pokedex, rank }) {
   const pokemon = row.original;
   const pokemonName = pokedex ? pokemon.name : formatPascalCase(pokemon.name);
 
   return (
     <div className="mobile-card__fields mobile-card__fields--pokemon">
-      <MobileIdentityField rank={pokedex ? `#${pokemon.dexNumber}` : row.index + 1}>
+      <MobileIdentityField rank={pokedex ? `#${pokemon.dexNumber}` : rank}>
         <span className="mobile-card__title-line">
           <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}
             sprite={pokedex ? getPokedexSprite(pokemon.id, pokemon.pokeApiId) : undefined}>
@@ -178,9 +178,9 @@ function GenericMobileCard({ row }) {
   );
 }
 
-export function MobileCardFields({ category, row, statRanges, pokedex }) {
+export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
   if (category === 'pokemon') {
-    return <MobilePokemonCard row={row} statRanges={statRanges} pokedex={pokedex} />;
+    return <MobilePokemonCard row={row} statRanges={statRanges} pokedex={pokedex} rank={rank} />;
   }
 
   if (category === 'items' || category === 'moves') {
