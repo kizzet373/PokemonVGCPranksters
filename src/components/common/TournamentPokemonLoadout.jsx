@@ -4,10 +4,12 @@ import { ChampionsDescription } from './ChampionsDescription';
 import { NameWithSprite } from './NameWithSprite';
 
 export function TournamentPokemonLoadout({ item, ability }) {
+  const itemLabel = formatPascalCase(item, 'No Item');
+  const abilityLabel = formatPascalCase(ability);
   return <span className="tournament-pokemon-loadout">
-    <NameWithSprite kind="items" name={item} fallback="No Item" />
+    <NameWithSprite kind="items" name={item} fallback="No Item"><span title={itemLabel}>{itemLabel}</span></NameWithSprite>
     <span className="tournament-pokemon-loadout__ability">
-      {ability ? <ChampionsDescription kind="abilities" name={ability}>{formatPascalCase(ability)}</ChampionsDescription>
+      {ability ? <ChampionsDescription kind="abilities" name={ability}><span title={abilityLabel}>{abilityLabel}</span></ChampionsDescription>
         : <span title="Ability not recorded">&ndash;</span>}
     </span>
   </span>;
