@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Pencil, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
 import { toID } from '@smogon/calc';
 import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { defaultMetaScope } from '../../data/metaScopes';
@@ -68,11 +68,15 @@ function Dialog({ title, onClose, children }) {
   );
 }
 
+function pokemonMatches(catalog, occupied, query) {
+  const search = toID(query);
+  return catalog.species.filter((species) => !occupied.has(species.speciesClauseId)
+    && (!search || toID(species.name).includes(search) || species.id.includes(search)));
+}
+
 function PokemonPicker({ catalog, occupied, onPick, onClose }) {
   const [query, setQuery] = useState('');
-  const search = toID(query);
-  const matches = catalog.species.filter((species) => !occupied.has(species.speciesClauseId)
-    && (!search || toID(species.name).includes(search) || species.id.includes(search)));
+  const matches = pokemonMatches(catalog, occupied, query);
   return <Dialog title="Choose a Pokemon" onClose={onClose}>
     <label className="tb-search"><Search size={16} /><input type="search" autoFocus aria-label="Search Pokemon" placeholder="Search Pokemon" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
     <div className="tb-pokemon-results">
@@ -82,6 +86,91 @@ function PokemonPicker({ catalog, occupied, onPick, onClose }) {
       </button>)}
       {!matches.length && <p className="tb-muted">No Pokemon found.</p>}
     </div>
+  </Dialog>;
+}
+
+function SlotPokemonField({ catalog, occupied, selectedId, selectedName, onPick }) {
+  const id = useId();
+  const listId = `${id}-options`;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const matches = open ? pokemonMatches(catalog, occupied, query) : [];
+  const activeOption = matches[activeIndex];
+  const activeId = activeOption ? `${listId}-${activeOption.id}` : undefined;
+
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+  }, [activeId]);
+
+  function close() {
+    setOpen(false);
+    setQuery('');
+    setActiveIndex(-1);
+  }
+
+  function pick(option) {
+    close();
+    if (option.id !== selectedId) onPick(option);
+  }
+
+  function handleKeyDown(event) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!open) setOpen(true);
+      const count = open ? matches.length : pokemonMatches(catalog, occupied, '').length;
+      if (!count) return;
+      setActiveIndex(event.key === 'ArrowDown' ? Math.min(activeIndex + 1, count - 1)
+        : activeIndex < 0 ? count - 1 : Math.max(0, activeIndex - 1));
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Enter' && open) {
+      event.preventDefault();
+      const option = activeOption ?? (query && (matches.find(({ id, name }) => [id, toID(name)].includes(toID(query)))
+        ?? (matches.length === 1 ? matches[0] : null)));
+      if (option) pick(option);
+    }
+  }
+
+  return <div className="tb-field tb-slot-picker">
+    <label htmlFor={id}>Pokemon</label>
+    <div className="tb-slot-picker__input">
+      <input id={id} role="combobox" aria-autocomplete="list" aria-controls={open ? listId : undefined}
+        aria-activedescendant={activeId} aria-expanded={open} value={open ? query : selectedName}
+        autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Search Pokemon"
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={close} onKeyDown={handleKeyDown}
+        onChange={(event) => { setOpen(true); setQuery(event.target.value); setActiveIndex(-1); }} />
+      <ChevronDown size={16} aria-hidden="true" />
+    </div>
+    {open && <div className="tb-slot-picker__results">
+      <ul className="tb-slot-picker__options" id={listId} role="listbox" aria-label="Pokemon">
+        {matches.map((option, index) => <li id={`${listId}-${option.id}`} key={option.id} role="option"
+          aria-selected={option.id === selectedId} data-active={activeIndex === index || undefined}
+          onMouseDown={(event) => event.preventDefault()} onClick={() => pick(option)}>
+          <Sprite species={option} /><strong>{option.name}</strong>
+          {option.id === selectedId && <Check size={16} aria-hidden="true" />}
+        </li>)}
+      </ul>
+      {!matches.length && <p className="tb-muted" role="status">No Pokemon found.</p>}
+    </div>}
+  </div>;
+}
+
+function NicknameDialog({ nickname, speciesName, onClose, onSave }) {
+  const [value, setValue] = useState(nickname);
+
+  return <Dialog title="Edit nickname" onClose={onClose}>
+    <form className="tb-nickname" onSubmit={(event) => { event.preventDefault(); onSave(value.trim()); }}>
+      <label className="tb-field">Nickname
+        <input autoFocus value={value} maxLength={32} placeholder={speciesName} onChange={(event) => setValue(event.target.value)} />
+      </label>
+      <div className="tb-actions">
+        <button type="button" className="tb-button" onClick={onClose}>Cancel</button>
+        <button type="submit" className="tb-button tb-primary">Save</button>
+      </div>
+    </form>
   </Dialog>;
 }
 
@@ -142,27 +231,34 @@ function FieldSelect({ label, value, options, onChange, empty = 'None', disabled
   </select></label>;
 }
 
-function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, onRemove }) {
+function MemberEditor({ member, species, catalog, occupied, slot, onEdit, onPick, onEditNickname, onMove, onRemove }) {
   const moves = useMemo(() => moveOptions(catalog, species), [catalog, species]);
   const points = totalPoints(member.points);
   const stats = getMemberStats(species, member);
   const nature = natures.find((entry) => entry.name === member.nature);
   const topItems = (species?.report?.topItems ?? []).map(({ item }) => catalog.items.find((name) => toID(name) === toID(item))).filter(Boolean);
   const items = species?.mega ? [species.mega.item] : [...new Set([...topItems, ...catalog.items])];
+  const speciesName = species?.name ?? member.species;
 
   return <section className="tb-editor" aria-label="Pokemon set">
     <header className="tb-editor-head">
       <Sprite species={species} />
-      <div><small>Slot {slot + 1}</small><h2>{species?.name ?? member.species}</h2><span className="tb-types">{species?.types.map((type) => <TypeIcon key={type} type={type} />)}</span></div>
+      <div>
+        <small>Slot {slot + 1}</small>
+        <div className="tb-editor-name">
+          <h2>{member.nickname || speciesName}</h2>
+          <button type="button" className="tb-icon tb-nickname-edit" title="Edit nickname" aria-label="Edit nickname" onClick={onEditNickname}><Pencil size={14} aria-hidden="true" /></button>
+        </div>
+        <span className="tb-types">{species?.types.map((type) => <TypeIcon key={type} type={type} />)}</span>
+      </div>
       <div className="tb-actions tb-editor-actions">
         <button type="button" className="tb-icon" title="Move slot left" aria-label="Move slot left" disabled={slot === 0} onClick={() => onMove(-1)}><ChevronLeft size={17} /></button>
         <button type="button" className="tb-icon" title="Move slot right" aria-label="Move slot right" disabled={slot === 5} onClick={() => onMove(1)}><ChevronRight size={17} /></button>
-        <button type="button" className="tb-button" onClick={onPick}>Replace</button>
         <button type="button" className="tb-icon tb-danger" title="Remove Pokemon" aria-label="Remove Pokemon" onClick={onRemove}><Trash2 size={16} /></button>
       </div>
     </header>
     <div className="tb-editor-fields">
-      <label className="tb-field">Nickname<input value={member.nickname} maxLength={32} placeholder={species?.name} onChange={(event) => onEdit({ nickname: event.target.value })} /></label>
+      <SlotPokemonField catalog={catalog} occupied={occupied} selectedId={member.species} selectedName={speciesName} onPick={onPick} />
       <div className="tb-ability-picker">
         <FieldSelect label={species?.mega ? 'Base ability' : 'Ability'} value={member.ability} options={species?.abilities ?? []} onChange={(ability) => onEdit({ ability })} />
         <ChampionsDescription kind="abilities" name={member.ability} label={member.ability} />
@@ -363,8 +459,9 @@ export function TeamBuilderView() {
       {(repeatedItems.length > 0 || repeatedSpecies) && <p className="tb-error">{repeatedSpecies ? 'Duplicate species. ' : ''}{repeatedItems.length ? `Duplicate held items: ${[...new Set(repeatedItems)].join(', ')}.` : ''}</p>}
     </section>
     {catalog ? <div className="tb-workbench">
-      {member ? <MemberEditor member={member} species={species} catalog={catalog} slot={slot} onEdit={(patch) => writeSlot({ ...member, ...patch })}
-        onPick={() => setDialog('pokemon')} onMove={moveSlot} onRemove={() => writeSlot(null)} /> : <section className="tb-editor tb-empty">
+      {member ? <MemberEditor key={`${team.id}-${slot}`} member={member} species={species} catalog={catalog} occupied={occupied} slot={slot}
+        onEdit={(patch) => writeSlot({ ...member, ...patch })} onPick={(entry) => writeSlot(makeMember(catalog, entry))}
+        onEditNickname={() => setDialog('nickname')} onMove={moveSlot} onRemove={() => writeSlot(null)} /> : <section className="tb-editor tb-empty">
         <header><h2>Slot {slot + 1}</h2><button className="tb-button tb-primary" type="button" onClick={() => setDialog('pokemon')}><Plus size={16} />Add Pokemon</button></header>
         <h3>Popular picks</h3><div className="tb-quick-picks">{catalog.species.filter((entry) => !occupied.has(entry.speciesClauseId)).slice(0, 6).map((entry) =>
           <button key={entry.id} type="button" onClick={() => writeSlot(makeMember(catalog, entry))}><Sprite species={entry} /><strong>{entry.name}</strong></button>)}</div>
@@ -375,6 +472,8 @@ export function TeamBuilderView() {
       </div>}
     </div> : <p className="tb-muted" role="status">{catalogError ? 'Could not load the Champions roster. Refresh to try again.' : 'Loading Champions roster...'}</p>}
     {catalog && dialog === 'pokemon' && <PokemonPicker catalog={catalog} occupied={occupied} onClose={() => setDialog('')} onPick={(entry) => { writeSlot(makeMember(catalog, entry)); setDialog(''); }} />}
+    {member && dialog === 'nickname' && <NicknameDialog nickname={member.nickname} speciesName={species?.name ?? member.species}
+      onClose={() => setDialog('')} onSave={(nickname) => { writeSlot({ ...member, nickname }); setDialog(''); }} />}
     {catalog && ['import', 'export'].includes(dialog) && <TransferDialog mode={dialog} team={team} teams={library.teams} catalog={catalog} onClose={() => setDialog('')} onImport={addTeams} />}
     {dialog === 'delete' && <Dialog title="Delete team?" onClose={() => setDialog('')}><p className="tb-delete-name">{team.name || 'Untitled Team'}</p><div className="tb-actions"><button type="button" className="tb-button" onClick={() => setDialog('')}>Cancel</button><button type="button" className="tb-button tb-danger" onClick={deleteTeam}><Trash2 size={16} />Delete</button></div></Dialog>}
   </section>;
