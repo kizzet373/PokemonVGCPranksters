@@ -18,6 +18,12 @@ export function getPokemonStatRanges(rows, minimumEntries) {
 }
 
 export function pokemonStatPercent(value, range) {
+  if (value === 100) return 50;
   if (!Number.isFinite(value) || !range || range.min === range.max) return undefined;
-  return Math.max(0, Math.min(100, (value - range.min) / (range.max - range.min) * 100));
+  if (value < 100) {
+    const distance = 100 - Math.min(range.min, value);
+    return Math.max(0, 50 - (100 - value) / distance * 50);
+  }
+  const distance = Math.max(range.max, value) - 100;
+  return Math.min(100, 50 + (value - 100) / distance * 50);
 }
