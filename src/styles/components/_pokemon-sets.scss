@@ -455,15 +455,17 @@
   }
 }
 
-.pokemon-observed-spread__points small,
-.pokemon-observed-spread__source {
-  color: #a9bfd8;
-  font-size: 0.72rem;
+.pokemon-observed-spread__title {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+
+  strong { white-space: nowrap; }
 }
 
-.pokemon-observed-spread__source a {
-  color: #b8dcff;
-  text-decoration: underline;
+.pokemon-observed-spread__points small {
+  color: #a9bfd8;
+  font-size: 0.72rem;
 }
 
 .pokemon-champion-stats__item {
