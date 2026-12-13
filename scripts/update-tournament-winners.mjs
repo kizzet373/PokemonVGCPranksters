@@ -47,6 +47,7 @@ function winnerFromStandings(tournamentStandings) {
         id: normalizedPokemon.id ?? null,
         name: normalizedPokemon.name ?? null,
         item: normalizedPokemon.item ?? null,
+        ability: normalizedPokemon.ability ?? null,
       };
     }),
   };

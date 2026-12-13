@@ -5,6 +5,7 @@ import { getPokemonSprite } from '../../utils/assets';
 import { formatDate, formatNumber, formatPascalCase, formatTournamentFormat, recordLabel } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 
 function ResultTeam({ tournamentId, standingIndex, player, placing, team, pokemonId }) {
   const [members, setMembers] = useState();
@@ -29,8 +30,7 @@ function ResultTeam({ tournamentId, standingIndex, player, placing, team, pokemo
       const label = resultPokemonName(id, name);
       return <li key={`${id}-${index}`} data-selected={id === pokemonId || undefined}>
         <NameWithSprite kind="pokemon" id={id} name={label}><strong>{label}</strong></NameWithSprite>
-        {item && <NameWithSprite kind="items" name={item} />}
-        {ability && <ChampionsDescription kind="abilities" name={ability}>{formatPascalCase(ability)}</ChampionsDescription>}
+        <TournamentPokemonLoadout item={item} ability={ability} />
         {attacks?.length > 0 && <div className="pokemon-result__moves">
           {attacks.map((move, i) => <ChampionsDescription key={`${move}-${i}`} kind="moves" name={move}>{formatPascalCase(move)}</ChampionsDescription>)}
         </div>}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { FittedPokemonName } from './FittedPokemonName';
 import { getPokedexSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
@@ -98,9 +99,7 @@ export function WinnerTeam({ team, winnerName }) {
           <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
             <strong>{formatPascalCase(pokemon.name)}</strong>
           </NameWithSprite>
-          <NameWithSprite kind="items" name={pokemon.item} fallback="No Item">
-            <small>{formatPascalCase(pokemon.item, 'No Item')}</small>
-          </NameWithSprite>
+          <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
         </span>
       ))}
     </span>

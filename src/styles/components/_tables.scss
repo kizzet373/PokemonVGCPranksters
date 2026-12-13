@@ -683,13 +683,36 @@
   white-space: normal;
 }
 
-.winner-pokemon small {
-  overflow: visible;
+.tournament-pokemon-loadout {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, auto);
+  justify-content: start;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   color: #a9c6e8;
-  font-size: 0.62rem;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  white-space: normal;
+  font-size: 0.68rem;
+
+  .name-with-sprite { gap: 3px; }
+  .name-with-sprite__image { width: 16px; height: 16px; }
+
+  .name-with-sprite__label, .tournament-pokemon-loadout__ability {
+    min-width: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.tournament-pokemon-loadout__ability {
+  padding-inline-start: 5px;
+  border-inline-start: 1px solid #3a526d;
+  color: #a3e0d1;
+}
+
+@media (max-width: 420px) {
+  .tournament-standings .tournament-standing__team { grid-template-columns: minmax(0, 1fr); }
+  .mobile-field--winnerTeam .winner-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 
