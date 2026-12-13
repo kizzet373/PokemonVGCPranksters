@@ -367,12 +367,12 @@
   cursor: default;
 }
 
-:is(.table-panel--pokemon, .table-panel--tournaments) .column-button:enabled:hover {
+.column-button:enabled:hover {
   background: #172e47;
   color: #eef7ff;
 }
 
-:is(.table-panel--pokemon, .table-panel--tournaments) .data-grid__header[aria-sort] {
+.data-grid__header[aria-sort] {
   color: #b9f7e8;
   background: #193b43;
   box-shadow: inset 0 -2px #7bd8c2;

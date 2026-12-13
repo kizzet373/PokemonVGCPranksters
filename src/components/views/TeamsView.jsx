@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, UsersRound } from 'lucide-react';
 import { categoryConfig } from '../../config/categories';
 import { defaultMetaScopeId, selectableMetaScopes } from '../../data/metaScopes';
@@ -10,7 +10,6 @@ import { formatNumber, formatPascalCase, formatPercent } from '../../utils/forma
 
 const teamSizes = [2, 3, 4, 5, 6];
 const teamSortOptions = [
-  { id: 'rank', label: 'Rank', defaultDesc: false, value: (combo) => combo.rank ?? 0 },
   {
     id: 'composition',
     label: 'Composition',
@@ -51,11 +50,11 @@ function TeamComposition({ pokemon }) {
   );
 }
 
-function TeamRow({ combo }) {
+function TeamRow({ combo, rank }) {
   return (
     <article className="teams-table__row">
       <div className="teams-table__rank">
-        <RankPill>{combo.rank}</RankPill>
+        <RankPill>{rank}</RankPill>
       </div>
       <TeamComposition pokemon={combo.pokemon ?? []} />
       <strong>{formatTeamUsagePercent(combo.usagePercent)}</strong>
@@ -71,25 +70,20 @@ export function TeamsView() {
   const [teamSize, setTeamSize] = useState(6);
   const [stats, setStats] = useState(null);
   const [sort, setSort] = useState({ id: 'usagePercent', desc: true });
+  const tableBodyRef = useRef(null);
   const activeScope = scopeOptions.find((scope) => scope.id === scopeId) ?? scopeOptions[0];
-  const combos = useMemo(
-    () => stats?.teamSizes?.find((entry) => entry.size === teamSize)?.combos ?? [],
-    [stats, teamSize],
-  );
+  const sizeStats = stats?.teamSizes?.find((entry) => entry.size === teamSize);
+  const combos = sizeStats?.combos;
   const activeSortOption = teamSortOptions.find((option) => option.id === sort.id) ?? teamSortOptions[0];
   const sortedCombos = useMemo(
     () =>
-      [...combos].sort((leftCombo, rightCombo) => {
+      [...(combos ?? [])].sort((leftCombo, rightCombo) => {
         const direction = sort.desc ? -1 : 1;
         const primary = compareSortValues(activeSortOption.value(leftCombo), activeSortOption.value(rightCombo)) * direction;
 
         return primary || compareSortValues(leftCombo.rank, rightCombo.rank);
       }),
     [activeSortOption, combos, sort.desc],
-  );
-  const uniquePokemonCount = useMemo(
-    () => new Set(combos.flatMap((combo) => (combo.pokemon ?? []).map((pokemon) => pokemon.id ?? pokemon.name))).size,
-    [combos],
   );
   const updateSort = (sortId) => {
     const nextSortOption = teamSortOptions.find((option) => option.id === sortId) ?? teamSortOptions[0];
@@ -99,10 +93,12 @@ export function TeamsView() {
       desc: currentSort.id === sortId ? !currentSort.desc : nextSortOption.defaultDesc,
     }));
   };
-  const mobileSort = teamMobileSortOptions.some((option) => option.id === sort.id) ? sort : {
-    id: teamMobileSortOptions[0].id,
-    desc: teamMobileSortOptions[0].defaultDesc,
-  };
+  const mobileSortOptions = teamMobileSortOptions.includes(activeSortOption)
+    ? teamMobileSortOptions : [...teamMobileSortOptions, activeSortOption];
+
+  useEffect(() => {
+    tableBodyRef.current?.scrollTo({ top: 0 });
+  }, [activeScope, sort, teamSize]);
 
   useEffect(() => {
     let ignored = false;
@@ -172,11 +168,11 @@ export function TeamsView() {
         </article>
         <article className="metric metric--gold">
           <span>Team Compositions</span>
-          <strong>{stats ? formatNumber(combos.length) : '...'}</strong>
+          <strong>{sizeStats?.compositionCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.compositionCount)}</strong>
         </article>
         <article className="metric metric--rose">
           <span>Unique Pokemon</span>
-          <strong>{stats ? formatNumber(uniquePokemonCount) : '...'}</strong>
+          <strong>{sizeStats?.uniquePokemonCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.uniquePokemonCount)}</strong>
         </article>
       </section>
 
@@ -195,8 +191,8 @@ export function TeamsView() {
         <div className="teams-sort-controls" aria-label="Teams sort controls">
           <label className="teams-size-select teams-sort-select">
             <span>Sort</span>
-            <select value={mobileSort.id} onChange={(event) => setSort({ id: event.target.value, desc: mobileSort.desc })}>
-              {teamMobileSortOptions.map((option) => (
+            <select aria-label="Sort" value={sort.id} onChange={(event) => setSort({ id: event.target.value, desc: sort.desc })}>
+              {mobileSortOptions.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
                 </option>
@@ -206,20 +202,24 @@ export function TeamsView() {
           <button
             className="sort-direction-button"
             type="button"
-            onClick={() => setSort({ ...mobileSort, desc: !mobileSort.desc })}
-            aria-label={`Sort teams ${mobileSort.desc ? 'ascending' : 'descending'}`}
+            onClick={() => setSort({ ...sort, desc: !sort.desc })}
+            aria-label={`Sort teams ${sort.desc ? 'ascending' : 'descending'}`}
           >
-            {mobileSort.desc ? <ArrowDown size={17} aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
-            <span>{mobileSort.desc ? 'Desc' : 'Asc'}</span>
+            {sort.desc ? <ArrowDown size={17} aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
+            <span>{sort.desc ? 'Desc' : 'Asc'}</span>
           </button>
         </div>
       </div>
 
       <section className="teams-table" aria-label={`Most common ${teamSize} Pokemon team compositions`}>
         <header className="teams-table__header">
+          <span>Rank</span>
           {teamSortOptions.map((option) => (
-            <span aria-sort={sort.id === option.id ? (sort.desc ? 'descending' : 'ascending') : 'none'} key={option.id}>
-              <button className="teams-table__sort-button" type="button" onClick={() => updateSort(option.id)}>
+            <span key={option.id}>
+              <button className="teams-table__sort-button" type="button"
+                data-sort={sort.id === option.id ? (sort.desc ? 'descending' : 'ascending') : undefined}
+                aria-label={sort.id === option.id ? `${option.label}, sorted ${sort.desc ? 'descending' : 'ascending'}` : undefined}
+                onClick={() => updateSort(option.id)}>
                 {option.label}
                 {sort.id === option.id ? (
                   sort.desc ? (
@@ -234,11 +234,11 @@ export function TeamsView() {
             </span>
           ))}
         </header>
-        <div className="teams-table__body">
-          {stats ? sortedCombos.map((combo) => <TeamRow combo={combo} key={`${teamSize}-${combo.rank}`} />) : (
+        <div className="teams-table__body" ref={tableBodyRef}>
+          {stats ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} />) : (
             <p className="empty-state">Loading teams...</p>
           )}
-          {stats && combos.length === 0 ? <p className="empty-state">No team compositions found</p> : null}
+          {stats && !sortedCombos.length ? <p className="empty-state">No team compositions found</p> : null}
         </div>
       </section>
     </section>

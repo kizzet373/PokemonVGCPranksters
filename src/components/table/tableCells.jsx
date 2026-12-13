@@ -44,10 +44,10 @@ export function PokemonCell({ row }) {
   );
 }
 
-export function NameCell({ category, row }) {
+export function NameCell({ category, rank, row }) {
   return (
     <div className="identity-cell">
-      <RankPill>{row.index + 1}</RankPill>
+      <RankPill>{rank}</RankPill>
       <span>
         <NameWithSprite kind={category} name={row.original.name}>
           {category === 'moves' ? <ChampionsDescription kind="moves" name={row.original.name}><strong>{formatPascalCase(row.original.name)}</strong></ChampionsDescription>
@@ -58,12 +58,12 @@ export function NameCell({ category, row }) {
   );
 }
 
-export function PlayerCell({ row }) {
+export function PlayerCell({ rank, row }) {
   const player = row.original;
 
   return (
     <div className="identity-cell">
-      <RankPill>{player.rank}</RankPill>
+      <RankPill>{rank}</RankPill>
       <span>
         <span className="player-name-line">
           <strong>{formatPascalCase(player.name)}</strong>

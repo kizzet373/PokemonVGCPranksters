@@ -73,12 +73,12 @@ function MobilePokemonCard({ row, statRanges, pokedex, rank }) {
   );
 }
 
-function MobileUsageDetailCard({ category, row }) {
+function MobileUsageDetailCard({ category, rank, row }) {
   const entry = row.original;
 
   return (
     <div className="mobile-card__fields mobile-card__fields--usage-detail">
-      <MobileIdentityField rank={row.index + 1}>
+      <MobileIdentityField rank={rank}>
         <span className="mobile-card__title-line">
           <NameWithSprite kind={category} name={entry.name}>
             {category === 'moves' ? <ChampionsDescription kind="moves" name={entry.name}><strong>{formatPascalCase(entry.name)}</strong></ChampionsDescription>
@@ -133,12 +133,12 @@ function MobileTournamentCard({ row, rank }) {
   );
 }
 
-function MobilePlayerCard({ row }) {
+function MobilePlayerCard({ rank, row }) {
   const player = row.original;
 
   return (
     <div className="mobile-card__fields mobile-card__fields--player">
-      <MobileIdentityField rank={player.rank}>
+      <MobileIdentityField rank={rank}>
         <span className="mobile-card__title-line">
           <span className="player-name-line">
             <strong>{formatPascalCase(player.name)}</strong>
@@ -184,7 +184,7 @@ export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
   }
 
   if (category === 'items' || category === 'moves') {
-    return <MobileUsageDetailCard category={category} row={row} />;
+    return <MobileUsageDetailCard category={category} rank={rank} row={row} />;
   }
 
   if (category === 'tournaments') {
@@ -192,7 +192,7 @@ export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
   }
 
   if (category === 'players') {
-    return <MobilePlayerCard row={row} />;
+    return <MobilePlayerCard rank={rank} row={row} />;
   }
 
   return <GenericMobileCard row={row} />;

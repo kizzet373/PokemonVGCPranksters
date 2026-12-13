@@ -25,6 +25,7 @@
     "assets:index": "node scripts/generate-asset-index.mjs",
     "assets:audit": "node scripts/audit-missing-sprites.mjs",
     "stats:usage": "node scripts/generate-usage-stats.mjs",
+    "stats:teams": "node scripts/generate-usage-stats.mjs --teams-only",
     "stats:pokemon-results": "node scripts/generate-usage-stats.mjs --results-only",
     "stats:elo": "node scripts/generate-prankster-elo.mjs",
     "stats:pokemon": "node scripts/fetch-pokemon-stats.mjs"

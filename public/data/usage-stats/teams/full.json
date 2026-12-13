@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T19:27:51.212Z",
+  "generatedAt": "2026-12-13T05:37:30.381Z",
   "scope": {
     "id": "full",
     "label": "full metagame",
@@ -19,7 +19,8 @@
     "metricEligibility": "Metric calculations exclude standings marked invalid because required data could not be resolved, plus standings where the player dropped on game 1.",
     "usagePercent": "Team composition count divided by player records with public teams in this stats file scope.",
     "separateMegas": "Pokemon holding a real mega stone are reported as their matching Mega species in this file.",
-    "comboLimit": "Only the top 200 compositions for each team size are written."
+    "comboLimit": "Only the top 200 compositions for each team size are written.",
+    "compositionCounts": "Composition and unique Pokemon counts include all combinations before the display limit."
   },
   "totals": {
     "tournaments": 1191,
@@ -35,6 +36,8 @@
   "teamSizes": [
     {
       "size": 2,
+      "compositionCount": 29246,
+      "uniquePokemonCount": 536,
       "combos": [
         {
           "rank": 1,
@@ -4440,6 +4443,8 @@
     },
     {
       "size": 3,
+      "compositionCount": 166746,
+      "uniquePokemonCount": 536,
       "combos": [
         {
           "rank": 1,
@@ -9645,6 +9650,8 @@
     },
     {
       "size": 4,
+      "compositionCount": 247432,
+      "uniquePokemonCount": 536,
       "combos": [
         {
           "rank": 1,
@@ -15650,6 +15657,8 @@
     },
     {
       "size": 5,
+      "compositionCount": 141157,
+      "uniquePokemonCount": 536,
       "combos": [
         {
           "rank": 1,
@@ -22455,6 +22464,8 @@
     },
     {
       "size": 6,
+      "compositionCount": 28522,
+      "uniquePokemonCount": 536,
       "combos": [
         {
           "rank": 1,

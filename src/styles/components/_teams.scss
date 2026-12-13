@@ -96,6 +96,12 @@
   flex: 0 0 auto;
 }
 
+.teams-table__sort-button[data-sort] {
+  color: #b9f7e8;
+  background: #193b43;
+  box-shadow: inset 0 -2px #7bd8c2;
+}
+
 .teams-table__body {
   min-height: 0;
   overflow: auto;
@@ -208,6 +214,13 @@
 
     span { display: none; }
     select { min-width: 0; width: 100%; }
+  }
+
+  .teams-sort-select,
+  .teams-sort-controls .sort-direction-button {
+    border-color: #508e85;
+    background: #17343d;
+    color: #c9f8ed;
   }
 
   .teams-table__header {

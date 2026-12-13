@@ -37,7 +37,6 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   );
   const columns = useMemo(() => buildColumns(category, statRanges, pokedex), [category, statRanges, pokedex]);
   const isTournamentTable = category === 'tournaments';
-  const hasSingleActiveSort = isPokemonTable || isTournamentTable;
   const hasMoveTypeFilter = category === 'moves';
   const tableScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
@@ -96,8 +95,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       globalFilter: getSearchFilter ? '' : search,
     },
     onSortingChange: setSorting,
-    enableSortingRemoval: !hasSingleActiveSort,
-    enableMultiSort: !hasSingleActiveSort,
+    enableSortingRemoval: false,
+    enableMultiSort: false,
     onGlobalFilterChange: setSearch,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -118,13 +117,9 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const configuredSortOptions = mobileSorts
     ? mobileSorts.map((sortId) => desktopSortOptions.find((option) => option.id === sortId)).filter(Boolean)
     : desktopSortOptions;
-  const extraSort = hasSingleActiveSort && !configuredSortOptions.some((option) => option.id === activeSort.id)
+  const extraSort = !configuredSortOptions.some((option) => option.id === activeSort.id)
     ? desktopSortOptions.find((option) => option.id === activeSort.id) : undefined;
   const sortOptions = extraSort ? [...configuredSortOptions, extraSort] : configuredSortOptions;
-  const mobileActiveSort = sortOptions.some((option) => option.id === activeSort.id) ? activeSort : {
-    id: sortOptions[0]?.id ?? activeSort.id,
-    desc: true,
-  };
   const usesFixedPokemonRows = isPokemonTable;
   const rowDataKey = useMemo(
     () =>
@@ -243,8 +238,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
             <span>Sort</span>
             <select
               aria-label="Sort"
-              value={mobileActiveSort.id}
-              onChange={(event) => setSorting([{ id: event.target.value, desc: mobileActiveSort.desc }])}
+              value={activeSort.id}
+              onChange={(event) => setSorting([{ id: event.target.value, desc: activeSort.desc }])}
             >
               {sortOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -256,11 +251,11 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
           <button
             className="sort-direction-button"
             type="button"
-            onClick={() => setSorting([{ id: mobileActiveSort.id, desc: !mobileActiveSort.desc }])}
-            aria-label={`Sort ${mobileActiveSort.desc ? 'ascending' : 'descending'}`}
+            onClick={() => setSorting([{ id: activeSort.id, desc: !activeSort.desc }])}
+            aria-label={`Sort ${activeSort.desc ? 'ascending' : 'descending'}`}
           >
-            {mobileActiveSort.desc ? <ArrowDown size={17} aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
-            <span>{mobileActiveSort.desc ? 'Desc' : 'Asc'}</span>
+            {activeSort.desc ? <ArrowDown size={17} aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
+            <span>{activeSort.desc ? 'Desc' : 'Asc'}</span>
           </button>
         </div>
       </div>
@@ -317,7 +312,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     {row.getVisibleCells().map((cell) => (
                       <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : isRankColumn(cell.column.id) || cell.column.id === 'dexNumber' ? ' pokemon-rank-cell' : ''}`} key={cell.id} role="cell">
                         {isRankColumn(cell.column.id) ? <RankPill>{virtualRow.index + 1}</RankPill>
-                          : flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          : flexRender(cell.column.columnDef.cell, { ...cell.getContext(), rank: virtualRow.index + 1 })}
                       </div>
                     ))}
                     {tableConfig.detailType ? (

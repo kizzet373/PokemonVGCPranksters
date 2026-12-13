@@ -357,8 +357,8 @@
     color: #8be4d1;
   }
 
-  :is(.table-panel--pokemon, .table-panel--tournaments) .mobile-sort-controls .table-filter--sort select,
-  :is(.table-panel--pokemon, .table-panel--tournaments) .mobile-sort-controls .sort-direction-button {
+  .mobile-sort-controls .table-filter--sort select,
+  .mobile-sort-controls .sort-direction-button {
     border-color: #508e85;
     background: #17343d;
     color: #c9f8ed;
@@ -967,13 +967,19 @@
   }
 
   .usage-detail-pokemon {
-    align-items: start;
+    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
     gap: 8px;
-    grid-template-columns: 42px minmax(190px, 1fr) 56px minmax(64px, 0.6fr);
+    padding: 10px;
   }
 
-  .usage-detail-pokemon > span:nth-child(n + 3) {
-    grid-column: auto;
+  .usage-detail-pokemon .name-with-sprite {
+    display: flex;
+    gap: 5px;
+  }
+
+  .usage-detail-pokemon .name-with-sprite__image {
+    width: 26px;
+    height: 26px;
   }
 
   .standing-placement {
@@ -1052,10 +1058,6 @@
     align-items: start;
     flex-direction: column;
     gap: 2px;
-  }
-
-  .usage-detail-pokemon {
-    grid-template-columns: 34px minmax(140px, 1fr) 48px minmax(56px, 0.6fr);
   }
 }
 

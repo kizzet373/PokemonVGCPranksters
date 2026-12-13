@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T19:27:51.212Z",
+  "generatedAt": "2026-12-13T05:37:30.381Z",
   "scope": {
     "id": "2026-10-m-b",
     "label": "October 2026 Reg M-B",
@@ -21,7 +21,8 @@
     "metricEligibility": "Metric calculations exclude standings marked invalid because required data could not be resolved, plus standings where the player dropped on game 1.",
     "usagePercent": "Team composition count divided by player records with public teams in this stats file scope.",
     "separateMegas": "Pokemon holding a real mega stone are reported as their matching Mega species in this file.",
-    "comboLimit": "Only the top 200 compositions for each team size are written."
+    "comboLimit": "Only the top 200 compositions for each team size are written.",
+    "compositionCounts": "Composition and unique Pokemon counts include all combinations before the display limit."
   },
   "totals": {
     "tournaments": 1,
@@ -37,6 +38,8 @@
   "teamSizes": [
     {
       "size": 2,
+      "compositionCount": 71,
+      "uniquePokemonCount": 22,
       "combos": [
         {
           "rank": 1,
@@ -1604,6 +1607,8 @@
     },
     {
       "size": 3,
+      "compositionCount": 99,
+      "uniquePokemonCount": 22,
       "combos": [
         {
           "rank": 1,
@@ -4183,6 +4188,8 @@
     },
     {
       "size": 4,
+      "compositionCount": 75,
+      "uniquePokemonCount": 22,
       "combos": [
         {
           "rank": 1,
@@ -6438,6 +6445,8 @@
     },
     {
       "size": 5,
+      "compositionCount": 30,
+      "uniquePokemonCount": 22,
       "combos": [
         {
           "rank": 1,
@@ -7463,6 +7472,8 @@
     },
     {
       "size": 6,
+      "compositionCount": 5,
+      "uniquePokemonCount": 22,
       "combos": [
         {
           "rank": 1,

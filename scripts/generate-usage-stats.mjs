@@ -382,7 +382,7 @@ function addTeamComboUsage(accumulator, team, record) {
   }
 }
 
-function addTournamentToAccumulator(accumulator, tournamentStandings, { separateMegas = false, trackNatures = false } = {}) {
+function addTournamentToAccumulator(accumulator, tournamentStandings, { separateMegas = false, trackNatures = false, teamsOnly = false } = {}) {
   accumulator.totals.tournaments += 1;
   const standings = tournamentStandings.standings ?? [];
   const metricStandings = filterMetricEligibleStandings(standings);
@@ -406,12 +406,13 @@ function addTournamentToAccumulator(accumulator, tournamentStandings, { separate
 
     const record = standing.record ?? createRecord();
     accumulator.totals.totalGamesPlayed += gamesPlayed(record);
-    addTeamComboUsage(accumulator, team, record);
+    accumulator.totals.pokemonSets += team.length;
+    if (separateMegas) addTeamComboUsage(accumulator, team, record);
+    if (teamsOnly) continue;
 
     const recordItems = new Set();
 
     for (const teamMember of team) {
-      accumulator.totals.pokemonSets += 1;
 
       const pokemonEntry = ensureMapEntry(accumulator.pokemon, teamMember.id, () => ({
         id: teamMember.id,
@@ -524,6 +525,29 @@ function addTournamentToAccumulator(accumulator, tournamentStandings, { separate
   }
 }
 
+function serializeTeamSize(size, comboMap, teamCount) {
+  const pokemonIds = new Set();
+  for (const combo of comboMap.values()) {
+    for (const { id } of combo.pokemon) pokemonIds.add(id);
+  }
+
+  return {
+    size,
+    compositionCount: comboMap.size,
+    uniquePokemonCount: pokemonIds.size,
+    combos: [...comboMap.values()]
+      .sort((a, b) => b.count - a.count || (winRate(b.record) ?? -1) - (winRate(a.record) ?? -1))
+      .slice(0, teamComboLimit)
+      .map((combo, index) => ({
+        rank: index + 1,
+        pokemon: combo.pokemon,
+        count: combo.count,
+        usagePercent: usagePercent(combo.count, teamCount),
+        record: serializeRecord(combo.record),
+      })),
+  };
+}
+
 function serializeTeamStats({ accumulator, generatedAt, scope, standingsIndex }) {
   const { totals } = accumulator;
 
@@ -542,21 +566,11 @@ function serializeTeamStats({ accumulator, generatedAt, scope, standingsIndex })
         metricEligibility: metricEligibilityNote,
         separateMegas: 'Pokemon holding a real mega stone are reported as their matching Mega species in this file.',
         comboLimit: `Only the top ${teamComboLimit} compositions for each team size are written.`,
+        compositionCounts: 'Composition and unique Pokemon counts include all combinations before the display limit.',
       },
     }),
-    teamSizes: [...accumulator.teamCombos.entries()].map(([size, comboMap]) => ({
-      size,
-      combos: [...comboMap.values()]
-        .sort((a, b) => b.count - a.count || (winRate(b.record) ?? -1) - (winRate(a.record) ?? -1))
-        .slice(0, teamComboLimit)
-        .map((combo, index) => ({
-          rank: index + 1,
-          pokemon: combo.pokemon,
-          count: combo.count,
-          usagePercent: usagePercent(combo.count, totals.recordsWithTeams),
-          record: serializeRecord(combo.record),
-        })),
-    })),
+    teamSizes: [...accumulator.teamCombos.entries()]
+      .map(([size, comboMap]) => serializeTeamSize(size, comboMap, totals.recordsWithTeams)),
   };
 }
 
@@ -812,8 +826,10 @@ async function writeCalcMoveUsage(scope, accumulator) {
 
 async function main() {
   const resultsOnly = process.argv.includes('--results-only');
+  const teamsOnly = process.argv.includes('--teams-only');
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
+  const fullScope = { id: 'full', label: 'full metagame', type: 'full' };
   const full = createAccumulator();
   const fullSeparateMegas = createAccumulator();
   const scopedAccumulators = new Map();
@@ -829,6 +845,12 @@ async function main() {
 
     const tournamentStandings = await readJson(path.join(dataDir, indexEntry.file));
     const scope = tournamentScope(tournamentStandings.tournament);
+    if (teamsOnly) {
+      const options = { separateMegas: true, teamsOnly: true };
+      addTournamentToAccumulator(fullSeparateMegas, tournamentStandings, options);
+      addTournamentToAccumulator(ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope), tournamentStandings, options);
+      continue;
+    }
     const monthResults = ensureMapEntry(resultScopes, scope.id, createPokemonResults);
     addPokemonResults([resultScopes.get('full'), monthResults], tournamentStandings, normalizePokemon, separateMegaPokemon);
     if (resultsOnly) continue;
@@ -845,6 +867,18 @@ async function main() {
       tournamentStandings,
       { separateMegas: true, trackNatures: true },
     );
+  }
+
+  if (teamsOnly) {
+    await mkdir(teamsDir, { recursive: true });
+    for (const { scope, accumulator } of [
+      { scope: fullScope, accumulator: fullSeparateMegas },
+      ...scopedSeparateMegaAccumulators.values(),
+    ]) {
+      await writeTeamStats(serializeTeamStats({ scope, accumulator, generatedAt, standingsIndex }));
+    }
+    console.log(`Generated team stats for ${scopedSeparateMegaAccumulators.size + 1} scopes.`);
+    return;
   }
 
   await mkdir(pokemonResultsDir, { recursive: true });
@@ -903,11 +937,7 @@ async function main() {
   await writeTeamStats(serializeTeamStats({
     accumulator: fullSeparateMegas,
     generatedAt,
-    scope: {
-      id: 'full',
-      label: 'full metagame',
-      type: 'full',
-    },
+    scope: fullScope,
     standingsIndex,
   }));
   await rm(legacyOutputPath, { force: true });
