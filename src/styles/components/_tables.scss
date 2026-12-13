@@ -735,12 +735,6 @@
   color: #a3e0d1;
 }
 
-@media (max-width: 420px) {
-  .tournament-standings .tournament-standing__team { grid-template-columns: minmax(0, 1fr); }
-  .mobile-field--winnerTeam .winner-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-
 .table-panel--pokemon .desktop-table .identity-cell--pokemon .name-with-sprite__image {
   width: 42px;
   height: 42px;

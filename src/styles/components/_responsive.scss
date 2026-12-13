@@ -244,6 +244,16 @@
     display: none;
   }
 
+  .table-panel--tournaments .table-search-summary {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 8px;
+
+    .search-box { padding-inline: 8px; gap: 5px; }
+    .search-box svg { flex: none; width: 15px; }
+    .search-box input { font-size: 0.8rem; }
+    .row-count { font-size: 0.73rem; }
+  }
+
   .table-filter {
     align-items: stretch;
     flex-direction: column;
@@ -433,7 +443,12 @@
   }
 
   .mobile-card__fields--tournament {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    column-gap: 14px;
+
+    .mobile-field--date strong { font-size: 0.76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mobile-winner-name { display: grid; gap: 2px; }
+    .mobile-winner-name strong { font-size: 0.84rem; }
   }
 
   .mobile-field {
@@ -713,6 +728,33 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  :is(.table-panel--tournaments .mobile-list, .tournament-modal) .tournament-pokemon-loadout {
+    display: grid;
+    gap: 3px;
+    align-content: start;
+
+    > .name-with-sprite { max-width: 100%; }
+    .name-with-sprite__label > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+
+    .tournament-pokemon-loadout__ability {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+
+    &:has(> .name-with-sprite img) .tournament-pokemon-loadout__ability { padding-inline-start: 19px; }
+  }
+
+  .table-panel--tournaments .mobile-field--winnerTeam .winner-pokemon {
+    padding: 5px;
+    text-transform: none;
+
+    > .name-with-sprite { gap: 3px; }
+    > .name-with-sprite img { width: 19px; height: 19px; }
+    > .name-with-sprite strong { font-size: 0.72rem; word-break: normal; overflow-wrap: normal; white-space: normal; }
+  }
+
+  .table-panel--tournaments .mobile-field--winnerTeam .winner-team { width: 100%; }
+
   .empty-state {
     padding: 28px;
     color: #9fb4cb;
@@ -985,9 +1027,6 @@
 
   .tournament-standing__team {
     grid-column: 1 / -1;
-  }
-
-  .tournament-standing__team {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1035,6 +1074,9 @@
   .workspace-header h1 {
     font-size: 1.55rem;
   }
+
+  .table-panel--tournaments .mobile-card { padding-right: 12px; }
+  .mobile-card__fields--tournament .mobile-field--name { padding-right: 30px; }
 
   .usage-value {
     align-items: start;
