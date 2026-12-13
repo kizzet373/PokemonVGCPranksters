@@ -17,17 +17,9 @@ import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKE
 
 const isRankColumn = (id) => id === 'pokemonRank' || id === 'tournamentRank';
 
-function ExpandPill({ label }) {
-  return (
-    <span className="expand-pill" aria-label={label} role="img">
-      <ChevronDown size={15} aria-hidden="true" />
-    </span>
-  );
-}
-
-function StandingsButton({ name, onOpen }) {
-  return <button aria-haspopup="dialog" aria-label={`Open standings for ${formatPascalCase(name)}`} title="Open standings"
-    className="expand-pill standings-button" type="button" onClick={(event) => {
+function DetailsButton({ label, name, onOpen }) {
+  return <button aria-haspopup="dialog" aria-label={`${label} for ${formatPascalCase(name)}`} title={label}
+    className="expand-pill" type="button" onClick={(event) => {
       event.stopPropagation();
       event.currentTarget.focus({ preventScroll: true });
       onOpen();
@@ -191,7 +183,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
   const openDetails = (row) => setSelectedEntry(row.original);
   const openRowDetails = (event, row) => {
-    if (isTournamentTable) event.currentTarget.querySelector('.standings-button')?.focus({ preventScroll: true });
+    event.currentTarget.querySelector('.expand-pill')?.focus({ preventScroll: true });
     openDetails(row);
   };
   const closeDetails = () => setSelectedEntry(null);
@@ -330,7 +322,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     ))}
                     {tableConfig.detailType ? (
                       <div className="data-grid__cell expand-cell" aria-label={actionLabel} role="cell">
-                        {isTournamentTable ? <StandingsButton name={row.original.name} onOpen={() => openDetails(row)} /> : <ExpandPill label={actionLabel} />}
+                        <DetailsButton label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} />
                       </div>
                     ) : null}
                   </div>
@@ -360,7 +352,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                   transform: `translateY(${rowY}px)`,
                 }}
               >
-                {isTournamentTable ? <StandingsButton name={row.original.name} onOpen={() => openDetails(row)} /> : tableConfig.detailType ? <ExpandPill label={actionLabel} /> : null}
+                {tableConfig.detailType ? <DetailsButton label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} /> : null}
                 <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} rank={virtualRow.index + 1} />
               </article>
             );

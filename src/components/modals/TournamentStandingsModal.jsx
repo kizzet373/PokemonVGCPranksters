@@ -48,7 +48,6 @@ export function TournamentStandingsModal({ tournament, onClose }) {
     <ModalShell
       ariaLabel={`${formatPascalCase(tournament.name)} standings`}
       className="tournament-modal"
-      nativeDialog
       onClose={onClose}
       title={formatPascalCase(tournament.name)}
       toolbar={<div className="tournament-modal__summary" role="group" aria-label="Tournament summary">

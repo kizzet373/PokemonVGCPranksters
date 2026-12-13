@@ -72,7 +72,7 @@ export const tableCategoryConfig = {
     mobileSorts: ['pranksterElo', 'winRate', 'tournaments'],
   },
   tournaments: {
-    actionLabel: 'Open tournament standings',
+    actionLabel: 'Open standings',
     defaultMinimum: 0,
     defaultSort: 'date',
     detailType: 'tournament',

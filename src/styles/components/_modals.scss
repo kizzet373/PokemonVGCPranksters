@@ -1,30 +1,27 @@
 @use '../abstracts/tokens' as *;
 
 // Region: Modal Shell
-.modal-backdrop {
+.player-modal {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(3, 9, 18, 0.78);
-  backdrop-filter: blur(10px);
-}
-
-.player-modal {
+  margin: auto;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: 16px;
-  width: min(1240px, 90%);
+  width: min(1240px, calc((100% - 48px) * 0.9));
+  max-width: none;
   max-height: min(860px, calc(100dvh - 48px));
   min-height: 0;
   padding: 18px;
   overflow: hidden;
   border: 1px solid #31557d;
   border-radius: $radius-md;
+  color: $color-text;
   background: #081426;
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.54);
+
+  &:not([open]) { display: none; }
+  &::backdrop { background: rgba(3, 9, 18, 0.78); backdrop-filter: blur(10px); }
 }
 
 // Region: Modal Variants
@@ -45,7 +42,7 @@
 }
 
 .pokemon-sets-modal {
-  width: min(1080px, 100%);
+  width: min(1080px, calc(100% - 48px));
   height: min(820px, calc(100dvh - 48px));
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
@@ -78,7 +75,7 @@
 }
 
 .tournament-modal {
-  width: min(1320px, 100%);
+  width: min(1320px, calc(100% - 48px));
   gap: 10px;
 }
 
@@ -98,18 +95,6 @@
 }
 
 .tournament-modal__status[data-available] { color: #a3e0d1; }
-
-.player-modal--native {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(1320px, calc(100% - 48px));
-  max-width: none;
-  color: $color-text;
-
-  &:not([open]) { display: none; }
-  &::backdrop { background: rgba(3, 9, 18, 0.78); backdrop-filter: blur(10px); }
-}
 
 // Region: Modal Header
 .player-modal__header {

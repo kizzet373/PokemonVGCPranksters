@@ -577,36 +577,28 @@
   }
 }
 
-.damage-calc-modal {
+.damage-calc-modal__card {
   position: fixed;
   inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-}
-
-.damage-calc-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(3, 9, 18, 0.74);
-}
-
-.damage-calc-modal__card {
-  position: relative;
-  z-index: 1;
+  margin: auto;
   display: grid;
   gap: 14px;
-  width: min(1060px, 100%);
-  max-height: min(760px, calc(100vh - 36px));
+  width: min(1060px, calc(100% - 36px));
+  max-width: none;
+  max-height: min(760px, calc(100dvh - 36px));
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 16px;
   border: 1px solid #2d4a6e;
   border-radius: 14px;
+  color: $color-text;
   background: #0a1627;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
 
   @include hide-scrollbar;
+
+  &:not([open]) { display: none; }
+  &::backdrop { background: rgba(3, 9, 18, 0.74); }
 }
 
 .damage-calc-modal__header {
@@ -1309,25 +1301,11 @@
     content: "";
   }
 
-  .damage-calc-modal {
-    align-items: start;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    padding: 8px;
-    place-items: start center;
-  }
-
   .damage-calc-modal__card {
-    align-self: start;
-    width: 100%;
-    height: calc(100vh - 16px);
+    width: calc(100% - 16px);
     height: calc(100dvh - 16px);
-    max-height: calc(100vh - 16px);
     max-height: calc(100dvh - 16px);
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: 10px;
     border-radius: 10px;
   }

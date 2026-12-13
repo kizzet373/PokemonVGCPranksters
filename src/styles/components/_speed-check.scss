@@ -3,7 +3,7 @@
 .speed-check__score { display:inline-flex; align-items:center; border:1px solid #5d88c2; border-radius:999px; padding:2px 10px; color:#f5fffb; background:#142b4a; font-size:.8rem; font-weight:700; }
 .speed-check__modes { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:8px 0; }
 .speed-check__modes button,.speed-check__actions button,.speed-check__grid button,.speed-check__tie { border:1px solid #2d4a6e; background:#0f213a; color:#f5fffb; border-radius:8px; padding:8px 10px; }
-.speed-check__modes .active,.speed-check__grid .selected,.speed-check__tie:focus-visible { background:#1e3960; border-color:#5d88c2; }
+.speed-check__modes .active,.speed-check__grid .selected,.speed-check__tie[aria-pressed="true"] { background:#1e3960; border-color:#5d88c2; }
 .speed-check__sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
 .speed-check__side { padding:0 12px; }
 .speed-check__side + .speed-check__side { border-left:1px solid #2d4a6e; }

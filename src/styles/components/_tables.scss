@@ -444,6 +444,7 @@
   place-items: center;
   width: 30px;
   height: 26px;
+  padding: 0;
   border: 1px solid rgba(127, 180, 255, 0.85);
   border-radius: 999px;
   color: #9fc7ff;
@@ -673,8 +674,8 @@
 }
 
 .table-panel--tournaments .data-grid { --table-min-width: 0px; }
-.standings-button { padding: 0; background: #10233d; }
-:is(.standings-button, .tournament-modal .icon-button, .tournament-standings):focus-visible {
+.table-panel--tournaments .expand-pill { background: #10233d; }
+:is(.expand-pill, .player-modal .icon-button, .tournament-standings):focus-visible {
   outline: 2px solid #8be4d1;
   outline-offset: 2px;
 }

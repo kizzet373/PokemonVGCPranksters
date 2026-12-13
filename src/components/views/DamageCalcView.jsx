@@ -16,6 +16,7 @@ import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { NativeDialog } from '../common/NativeDialog';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
@@ -1623,9 +1624,7 @@ function MetaAnalysisModal({ config, field, onClose }) {
   const sprite = getPokemonSprite(species?.spriteId ?? species?.id ?? config.species);
 
   return (
-    <div className="damage-calc-modal" role="dialog" aria-modal="true" aria-labelledby="damage-calc-meta-title">
-      <div className="damage-calc-modal__backdrop" onClick={onClose} />
-      <article className="damage-calc-modal__card">
+    <NativeDialog className="damage-calc-modal__card" aria-labelledby="damage-calc-meta-title" onClose={onClose}>
         <header className="damage-calc-modal__header">
           <div className="damage-calc-modal__pokemon">
             {sprite ? <img alt="" src={sprite} /> : null}
@@ -1635,7 +1634,7 @@ function MetaAnalysisModal({ config, field, onClose }) {
               <span>{species?.types?.join(' / ')}</span>
             </div>
           </div>
-          <button className="damage-calc-icon-button" type="button" onClick={onClose} aria-label="Close meta analysis">
+          <button data-dialog-close="" className="damage-calc-icon-button" type="button" onClick={onClose} aria-label="Close meta analysis">
             <X size={18} aria-hidden="true" />
           </button>
         </header>
@@ -1683,8 +1682,7 @@ function MetaAnalysisModal({ config, field, onClose }) {
             {showDefensiveDamage ? <DamageRowsGrid rows={defensiveDamageRows} /> : null}
           </section>
         </div>
-      </article>
-    </div>
+    </NativeDialog>
   );
 }
 
@@ -1794,7 +1792,10 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
       <hr className="damage-calc-divider" />
 
-      <button className="damage-calc-meta-button" type="button" onClick={() => setIsMetaAnalysisOpen(true)}>
+      <button className="damage-calc-meta-button" aria-haspopup="dialog" type="button" onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        setIsMetaAnalysisOpen(true);
+      }}>
         <BarChart3 size={16} aria-hidden="true" />
         Meta Analysis
       </button>

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { checkSpeedAnswer } from '../../data/speedCheckAnswers';
 import { SPEED_CHECK_CONFIG, SPEED_STAGES } from '../../config/speedCheckConfig';
 import { formatScopeLabel } from '../../utils/format';
 
@@ -192,7 +193,7 @@ export function SpeedCheckView() {
     const lead = racers[0].result.total;
     const trail = racers[racers.length - 1].result.total;
     const deviation = Math.abs(lead - trail) / Math.max(lead, 1);
-    const tie = lead === trail;
+    const tie = racers.some((racer, index) => index > 0 && racer.result.total === racers[index - 1].result.total);
     if (deviation < cfg.deviationRange.min || deviation > cfg.deviationRange.max || (!cfg.allowSpeedTieGeneration && tie)) return buildRound(modeKey);
     return { racers, mods: { trickRoom, tailwindSide }, cfg };
   }
@@ -217,8 +218,8 @@ export function SpeedCheckView() {
     setRound(buildRound(newMode));
   };
   const submit = () => {
-    const expected = round.racers.map((r) => r.id);
-    const correct = config.teamSizePerSide === 1 ? selectedOrder[0] === expected[0] : expected.join(',') === selectedOrder.join(',');
+    const correct = checkSpeedAnswer(round.racers, selectedOrder);
+    if (correct === null) return;
     setScore((prev) => (correct ? prev + 1 : 0));
     setResult({ correct, label: correct ? 'Correct!' : 'Not quite!' });
   };
@@ -232,8 +233,8 @@ export function SpeedCheckView() {
     <div className="speed-check__modes">{Object.values(SPEED_CHECK_CONFIG).map((m)=><button key={m.id} className={m.id===mode?'active':''} onClick={()=>next(m.id, true)}>{m.label}</button>)}</div>
     {round.mods.trickRoom ? <p className="speed-check__global">Trick Room is active (slowest goes first).</p> : null}
     <div className="speed-check__sides">{SIDES.map((side)=><div key={side} className="speed-check__side"><div className={`speed-check__grid ${config.teamSizePerSide===1?'speed-check__grid--single':'speed-check__grid--hell'}`}>{round.racers.filter((r)=>r.side===side).map((r)=><div key={r.id} className="speed-check__slot"><button className={`speed-card ${selectedOrder.includes(r.id)?'selected':''}`} onClick={()=>togglePick(r.id)}><NameWithSprite kind="pokemon" id={r.poke.id} name={r.poke.name} /><div className="speed-card__item">Item: <NameWithSprite kind="items" name={r.mods.choiceScarf?'choice scarf':'none'} /></div><div className="speed-mod-list">{modifierPills(r.mods, r.sideTailwind).map((mod) => <span key={mod.label} className={mod.className}>{mod.label}</span>)}</div>{pickOrderLabel(r.id) ? <span className="speed-card__order">{pickOrderLabel(r.id)}</span> : null}</button>{result ? <SpeedEquation racer={r} /> : null}</div>)}</div></div>)}</div>
-    {config.allowTieChoice ? <div className="speed-check__tie-wrap"><button className="speed-check__tie" onClick={selectTie}>Tie</button></div> : null}
-    <div className="speed-check__actions">{result ? <button onClick={()=>next(mode, !result.correct)}>{result.correct ? 'Next Pokemon' : 'New Game'}</button> : <button onClick={submit}>Submit</button>}</div>
+    {config.allowTieChoice ? <div className="speed-check__tie-wrap"><button className="speed-check__tie" aria-pressed={selectedOrder[0] === 'tie'} onClick={selectTie}>Tie</button></div> : null}
+    <div className="speed-check__actions">{result ? <button onClick={()=>next(mode, !result.correct)}>{result.correct ? 'Next Pokemon' : 'New Game'}</button> : <button disabled={checkSpeedAnswer(round.racers, selectedOrder) === null} onClick={submit}>Submit</button>}</div>
     {config.teamSizePerSide===2 ? <p>Choose the full order from 1st to 4th by clicking in sequence.</p> : null}
     {result ? <p className={`speed-check__result ${result.correct ? 'speed-check__result--correct' : 'speed-check__result--wrong'}`}>{result.label}</p> : null}
   </section>;
