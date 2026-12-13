@@ -2,6 +2,7 @@ import { Sets, Teams } from '@pkmn/sets';
 import { Generations, toID } from '@smogon/calc';
 import { Generations as ChampionsGenerations, calcStat } from '../vendor/champions-calc.js';
 import { getAdjustedCalcStats } from '../utils/championStats.js';
+import { multiplierFor, typeList } from '../utils/typeMatchups.js';
 import { getLearnsetMoveIds } from './championsLearnsets.js';
 import { getObservedSpread, spreadStats } from './championsSpreads.js';
 import { rankCalcMoveOptions } from './calcMoveOptions.js';
@@ -182,4 +183,63 @@ export function teamCoverage(slots, catalog) {
     }
     return { name, weak, resist, hits };
   }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const matchupTiers = new Map([0, 0.25, 0.5, 1, 2, 4].map((value, index) => [value, index]));
+
+function matchupTyping(species) {
+  const types = species.report?.typing?.length ? species.report.typing
+    : championsGeneration.species.get(species.id)?.types ?? species.types ?? [];
+  return [...new Set(types.map(toID))].filter((type) => typeList.includes(type));
+}
+
+function matchupMoves(names) {
+  return names.flatMap((name) => {
+    const id = toID(name);
+    const champions = championsGeneration.moves.get(id);
+    const standard = generation.moves.get(id);
+    const type = toID(champions?.type ?? standard?.type);
+    const category = champions?.category ?? standard?.category;
+    return typeList.includes(type) && ['Physical', 'Special'].includes(category)
+      ? [{ id, name: champions?.name ?? standard.name, type }]
+      : [];
+  });
+}
+
+function bestTypeHit(attackTypes, defenseTypes) {
+  return attackTypes.length ? Math.max(...attackTypes.map((type) => multiplierFor(type, defenseTypes))) : null;
+}
+
+export function getWorstMatchups(slots, catalog) {
+  const team = slots.flatMap((member) => {
+    const species = member && catalog.byId.get(member.species);
+    const types = species ? matchupTyping(species) : [];
+    return types.length ? [{ species, name: member.nickname || species.name, types,
+      attackTypes: [...new Set(matchupMoves(member.moves).map(({ type }) => type))] }] : [];
+  });
+  if (!team.length) return [];
+
+  return catalog.species.flatMap((species) => {
+    const commonSet = species.report?.topSets?.[0];
+    if (!commonSet?.attacks?.length) return [];
+    const types = matchupTyping(species);
+    const moves = matchupMoves(commonSet.attacks);
+    if (!types.length || !moves.length) return [];
+    const attackTypes = [...new Set(moves.map(({ type }) => type))];
+    const members = team.map(({ species, name, types: defenseTypes, attackTypes: offenseTypes }) => ({
+      species, name,
+      outgoing: bestTypeHit(offenseTypes, types),
+      incoming: bestTypeHit(attackTypes, defenseTypes),
+    }));
+    const bestHits = members.flatMap(({ outgoing }) => outgoing === null ? [] : [outgoing]);
+    // An empty moveslot gives no offensive information. Treat it as neutral for ranking only.
+    const score = members.reduce((sum, { incoming, outgoing }) => (
+      sum + matchupTiers.get(incoming) - matchupTiers.get(outgoing ?? 1)
+    ), 0);
+    const answers = members.filter(({ incoming, outgoing }) => incoming <= 1 && outgoing > 1).length;
+    return score > 0 ? [{ species, types, moves, members, score, answers,
+      bestHit: bestHits.length ? Math.max(...bestHits) : null,
+      weak: members.filter(({ incoming }) => incoming > 1).length }] : [];
+  }).sort((a, b) => b.score - a.score || a.answers - b.answers || (b.species.report.count ?? 0) - (a.species.report.count ?? 0)
+    || a.species.name.localeCompare(b.species.name));
 }

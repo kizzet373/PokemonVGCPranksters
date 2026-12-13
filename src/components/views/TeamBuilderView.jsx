@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronLeft, ChevronRight, Copy, LayoutGrid, Plus, Search, Shield, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, LayoutGrid, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
 import { toID } from '@smogon/calc';
 import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
-  buildTeamCatalog, exportShowdown, generation, getMemberStats, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
+  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
+import { formatMonth, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 
 async function loadCatalog() {
@@ -228,6 +229,57 @@ function Coverage({ slots, catalog }) {
   </section>;
 }
 
+const matchupPreviewSize = 8;
+
+function MatchupValue({ value, incoming = false }) {
+  const tone = value == null || value === 1 ? '' : (value > 1) === incoming ? 'tb-negative' : 'tb-positive';
+  return <strong className={tone}>{value == null ? '\u2013' : `${value}\u00d7`}</strong>;
+}
+
+function WorstMatchups({ slots, catalog }) {
+  const [expanded, setExpanded] = useState(false);
+  const matchups = useMemo(() => getWorstMatchups(slots, catalog), [slots, catalog]);
+  const visibleMatchups = expanded ? matchups : matchups.slice(0, matchupPreviewSize);
+  const scope = catalog.metaScope;
+  const scopeLabel = scope?.month ? `${formatMonth(scope.month)} Reg ${formatTournamentFormat(scope.format)}` : 'Full';
+
+  return <section className="tb-coverage tb-matchups" aria-labelledby="tb-matchups-title">
+    <header className="tb-matchups__head">
+      <h2 id="tb-matchups-title"><Swords size={16} aria-hidden="true" />Worst Pokemon Matchups</h2>
+      {scope && <small>{scopeLabel}</small>}
+    </header>
+    {visibleMatchups.length ? <ol className="tb-matchups__list">{visibleMatchups.map(({ species, types, moves, members, bestHit, weak }, index) => (
+      <li key={species.id}>
+        <details className="tb-matchup">
+          <summary>
+            <span className="tb-matchup__rank">{index + 1}</span>
+            <Sprite species={species} />
+            <span className="tb-matchup__identity"><strong>{species.name}</strong>
+              <span className="tb-types">{types.map((type) => <TypeIcon key={type} type={formatPascalCase(type)} />)}</span>
+            </span>
+            <span className="tb-matchup__metric"><span>Best hit</span><MatchupValue value={bestHit} /></span>
+            <span className="tb-matchup__metric"><span>Weak</span><strong className={weak ? 'tb-negative' : ''}>{weak}/{members.length}</strong></span>
+            <ChevronDown size={15} className="tb-matchup__chevron" aria-hidden="true" />
+          </summary>
+          <div className="tb-matchup__detail">
+            <h3>Attacks on top set</h3>
+            <ul className="tb-matchup__moves">{moves.map(({ id, name, type }) => <li key={id}><TypeIcon type={formatPascalCase(type)} />{name}</li>)}</ul>
+            <table aria-label={`Team matchup against ${species.name}`}>
+              <thead><tr><th scope="col">Your team</th><th scope="col">Best hit</th><th scope="col">Max taken</th></tr></thead>
+              <tbody>{members.map(({ species: teammate, name, outgoing, incoming }, i) => (
+                <tr key={`${teammate.id}-${i}`}><th scope="row">{name}</th><td><MatchupValue value={outgoing} /></td><td><MatchupValue value={incoming} incoming /></td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </details>
+      </li>
+    ))}</ol> : <p className="tb-muted">No unfavorable type matchups found in this meta.</p>}
+    {matchups.length > matchupPreviewSize && <button className="tb-button tb-matchups__more" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? 'Show fewer' : `Show all ${matchups.length}`}<ChevronDown size={15} aria-hidden="true" />
+    </button>}
+  </section>;
+}
+
 export function TeamBuilderView() {
   const [library, setLibrary] = useState(initialLibrary);
   const [storageError, setStorageError] = useState(false);
@@ -317,7 +369,10 @@ export function TeamBuilderView() {
         <h3>Popular picks</h3><div className="tb-quick-picks">{catalog.species.filter((entry) => !occupied.has(entry.speciesClauseId)).slice(0, 6).map((entry) =>
           <button key={entry.id} type="button" onClick={() => writeSlot(makeMember(catalog, entry))}><Sprite species={entry} /><strong>{entry.name}</strong></button>)}</div>
       </section>}
-      {filled > 0 && <Coverage slots={team.slots} catalog={catalog} />}
+      {filled > 0 && <div className="tb-analysis">
+        <WorstMatchups key={team.id} slots={team.slots} catalog={catalog} />
+        <Coverage slots={team.slots} catalog={catalog} />
+      </div>}
     </div> : <p className="tb-muted" role="status">{catalogError ? 'Could not load the Champions roster. Refresh to try again.' : 'Loading Champions roster...'}</p>}
     {catalog && dialog === 'pokemon' && <PokemonPicker catalog={catalog} occupied={occupied} onClose={() => setDialog('')} onPick={(entry) => { writeSlot(makeMember(catalog, entry)); setDialog(''); }} />}
     {catalog && ['import', 'export'].includes(dialog) && <TransferDialog mode={dialog} team={team} teams={library.teams} catalog={catalog} onClose={() => setDialog('')} onImport={addTeams} />}

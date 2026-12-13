@@ -220,6 +220,102 @@
   td { font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 
+.tb-analysis { display: grid; min-width: 0; gap: 20px; }
+
+.tb-matchups__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+
+  small { color: var(--tb-muted); font-size: 0.73rem; }
+}
+
+.tb-matchups__list,
+.tb-matchup__moves { list-style: none; margin: 0; padding: 0; }
+
+.tb-matchup {
+  border-bottom: 1px solid var(--tb-line);
+
+  summary {
+    display: grid;
+    grid-template-columns: 21px 28px minmax(0, 1fr) 47px 33px 15px;
+    align-items: center;
+    gap: 5px;
+    min-height: 52px;
+    padding: 4px 2px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: #142538; }
+    > .tb-sprite { width: 28px; height: 28px; }
+  }
+
+  &[open] > summary { background: #142538; }
+  &[open] .tb-matchup__chevron { transform: rotate(180deg); }
+}
+
+.tb-matchup__rank {
+  display: grid;
+  place-items: center;
+  min-height: 20px;
+  border-radius: 5px;
+  color: #d3e2f3;
+  background: #20334a;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb-matchup__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+  min-width: 0;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+
+  .tb-type { width: 14px; height: 14px; }
+}
+
+.tb-matchup__metric {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+
+  span { color: var(--tb-muted); font-size: 0.67rem; }
+}
+
+.tb-matchup__chevron { color: var(--tb-muted); }
+
+.tb-matchup__detail {
+  padding: 9px 5px 10px;
+
+  h3 { margin: 0 0 5px; color: var(--tb-muted); font-size: 0.74rem; }
+  table th:first-child { overflow-wrap: anywhere; }
+  table :is(th, td):not(:first-child) { width: 80px; white-space: nowrap; }
+  tr:last-child > * { border-bottom: 0; }
+}
+
+.tb-matchup__moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+
+  li { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; }
+  .tb-type { width: 14px; height: 14px; }
+}
+
+.tb-matchups__more { margin-top: 8px; }
+.tb-matchups__more[aria-expanded='true'] svg { transform: rotate(180deg); }
+
 .tb-segment {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

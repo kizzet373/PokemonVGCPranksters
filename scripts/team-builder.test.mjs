@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildTeamCatalog, exportShowdown, getMemberStats, importTeams, makeMember, makeTeam, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
+import { buildTeamCatalog, exportShowdown, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
 
 const catalog = buildTeamCatalog({
   learnsets: { species: { raichu: [0], raichumegay: 'raichu', rillaboom: [0, 1], indeedeef: [0] }, moves: ['protect', 'woodhammer'] },
@@ -61,4 +61,42 @@ test('member stats show Champions-adjusted bases and apply level, investments an
   assert.deepEqual(stats.total, { hp: 207, atk: 194, def: 110, spa: 72, spd: 90, spe: 107 });
   assert.equal(getMemberStats(rillaboom, { ...member, nature: 'Serious' }).total.atk, 177);
   assert.equal(getMemberStats(catalog.byId.get('raichumegay'), member).base.spa, 180);
+});
+
+test('worst matchups combine dual typing, current moves, and the opponents\' top sets', () => {
+  const scizor = { id: 'scizor', name: 'Scizor', types: ['Bug', 'Steel'] };
+  const gastrodon = { id: 'gastrodon', name: 'Gastrodon', types: ['Water', 'Ground'] };
+  const makeOpponent = (id, typing, attacks, count) => ({ id, name: id, report: {
+    typing, count, topSets: [{ attacks }, { attacks: ['Surf'] }],
+  } });
+  const fireFlying = makeOpponent('fire-flying', ['fire', 'flying'], ['Heat Wave', 'Will-O-Wisp'], 20);
+  const rock = makeOpponent('rock', ['rock'], ['Rock Slide'], 50);
+  const steam = makeOpponent('steam', ['water', 'fire'], ['Heat Wave', 'Ice Beam'], 10);
+  const matchupCatalog = { species: [rock, fireFlying, steam], byId: new Map([[scizor.id, scizor], [gastrodon.id, gastrodon]]) };
+  const slots = [{ species: 'scizor', moves: ['X-Scissor', 'Will-O-Wisp'] }, { species: 'gastrodon', moves: ['Earth Power'] }];
+  const worst = getWorstMatchups(slots, matchupCatalog);
+  assert.equal(worst[0].species, fireFlying);
+  assert.equal(worst[0].weak, 1);
+  assert.equal(worst[0].bestHit, 0.25);
+  assert.deepEqual(worst[0].moves.map(({ name }) => name), ['Heat Wave']);
+  assert.deepEqual(worst[0].members.map(({ outgoing, incoming }) => [outgoing, incoming]), [[0.25, 4], [0, 0.5]]);
+  assert.ok(!worst.some(({ species }) => species === rock));
+  const adjusted = getWorstMatchups([slots[0], { ...slots[1], moves: ['Ancient Power'] }], matchupCatalog)
+    .find(({ species }) => species === fireFlying);
+  assert.equal(adjusted.bestHit, 4);
+  assert.equal(adjusted.answers, 1);
+  assert.ok(adjusted.score < worst[0].score);
+});
+
+test('unscouted sets are omitted and support-only teammates do not get a fake 0x hit', () => {
+  const member = { species: 'scizor', moves: ['Protect'] };
+  const scizor = { id: 'scizor', name: 'Scizor', types: ['Bug', 'Steel'] };
+  const withFire = { id: 'with-fire', name: 'Fire threat', report: { typing: ['fire'], topSets: [{ attacks: ['Will-O-Wisp', 'Heat Wave'] }] } };
+  const support = { id: 'support', name: 'Support', report: { typing: ['fire'], topSets: [{ attacks: ['Will-O-Wisp'] }] } };
+  const matchupCatalog = { species: [withFire, support, scizor], byId: new Map([[scizor.id, scizor]]) };
+  const results = getWorstMatchups([member, null], matchupCatalog);
+  assert.equal(results.length, 1);
+  assert.equal(results[0].bestHit, null);
+  assert.equal(results[0].members[0].incoming, 4);
+  assert.deepEqual(getWorstMatchups([null], matchupCatalog), []);
 });
