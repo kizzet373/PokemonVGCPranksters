@@ -72,6 +72,23 @@
   }
 }
 
+@media (max-width: 480px) {
+  .pokemon-modal-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+
+    button {
+      gap: 4px;
+      padding-inline: 2px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+
+      svg { flex: none; width: 13px; height: 13px; }
+    }
+  }
+}
+
 .pokemon-sets-modal .player-modal__stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

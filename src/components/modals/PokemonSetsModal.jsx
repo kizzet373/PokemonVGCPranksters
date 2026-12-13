@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, LayoutList } from 'lucide-react';
+import { BookOpen, Grid3X3, LayoutList, Shield, Swords } from 'lucide-react';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { formKey, indexPokemonStats, learnableMovesForRow } from '../../data/pokemonSearch';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
@@ -14,11 +14,37 @@ import {
 } from '../../utils/championStats';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel } from '../../utils/format';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
+import { typeList } from '../../utils/typeMatchups';
 import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
+import { TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
-const modalTabs = [{ id: 'overview', label: 'Overview', Icon: LayoutList }, { id: 'learnset', label: 'Learnset', Icon: BookOpen }];
+const modalTabs = [
+  { id: 'overview', label: 'Overview', Icon: LayoutList },
+  { id: 'learnset', label: 'Learnset', Icon: BookOpen },
+  { id: 'type-chart', label: 'Type Chart', Icon: Grid3X3 },
+];
+
+function PokemonTypeChart({ types }) {
+  if (!types.length) return <p className="pokemon-learnset__empty" role="status">Typing unavailable for this Pokemon.</p>;
+
+  return <div className="pokemon-modal-type-chart">
+    <section>
+      <h3><Shield size={17} aria-hidden="true" />Defense</h3>
+      <TypeMatchupGroups defenderTypes={types} heading="h4" />
+    </section>
+    <section>
+      <h3><Swords size={17} aria-hidden="true" />Offense by Type</h3>
+      <div className="pokemon-modal-type-chart__offense">
+        {types.map((type) => <section key={type}>
+          <h4><TypeLabel type={type} /></h4>
+          <TypeMatchupGroups attackType={type} heading="h5" />
+        </section>)}
+      </div>
+    </section>
+  </div>;
+}
 
 function getChampionBaseStats(pokemon, pokemonStatsById) {
   const baseStats = pokemon?.baseStats ?? pokemonStatsById.get(toId(pokemon?.name))?.baseStats;
@@ -154,7 +180,8 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
   const stats = statsByName.get(formKey(pokemon.name));
   const moves = learnableMovesForRow(pokemon, stats, learnsets);
   const sprite = getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
-  const types = pokemon.typing ?? stats?.typing ?? [];
+  const reportedTypes = pokemon.typing?.length ? pokemon.typing : stats?.typing ?? [];
+  const types = [...new Set(reportedTypes.map(toId))].filter((type) => typeList.includes(type));
 
   function selectTab(next) {
     if (next === tab) return;
@@ -178,12 +205,15 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
       bodyId={`${id}-panel`}
       bodyLabelledBy={`${id}-${tab}`}
       toolbar={<div className="pokemon-modal-tabs" role="tablist" aria-label="Pokemon details">
-        {modalTabs.map(({ id: key, label, Icon }) => <button key={key} id={`${id}-${key}`} type="button" role="tab"
+        {modalTabs.map(({ id: key, label, Icon }, index) => <button key={key} id={`${id}-${key}`} type="button" role="tab"
           aria-selected={tab === key} aria-controls={`${id}-panel`} tabIndex={tab === key ? 0 : -1} onClick={() => selectTab(key)}
           onKeyDown={(event) => {
             if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
             event.preventDefault();
-            const next = event.key === 'Home' ? 'overview' : event.key === 'End' ? 'learnset' : key === 'overview' ? 'learnset' : 'overview';
+            const offset = event.key === 'ArrowLeft' ? -1 : 1;
+            const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? modalTabs.length - 1
+              : (index + offset + modalTabs.length) % modalTabs.length;
+            const next = modalTabs[nextIndex].id;
             selectTab(next);
             document.getElementById(`${id}-${next}`)?.focus();
           }}><Icon size={16} aria-hidden="true" />{label}{key === 'learnset' && moves.length > 0 && <small>{moves.length}</small>}</button>)}
@@ -201,7 +231,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
           <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
         </div>
         <PokemonSetBreakdown pokemon={pokemon} />
-      </> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
+      </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
         <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
       </Suspense>}
     </ModalShell>,
