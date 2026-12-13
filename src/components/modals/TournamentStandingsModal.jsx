@@ -41,14 +41,11 @@ export function TournamentStandingsModal({ tournament, onClose }) {
     };
   }, [tournament?.id]);
 
-  if (!tournament) {
-    return null;
-  }
-
   return (
     <ModalShell
       ariaLabel={`${formatPascalCase(tournament.name)} standings`}
       className="tournament-modal"
+      nativeDialog
       eyebrow={`${formatDate(tournament.date)} - ${formatNumber(tournament.players)} players`}
       onClose={onClose}
       title={formatPascalCase(tournament.name)}

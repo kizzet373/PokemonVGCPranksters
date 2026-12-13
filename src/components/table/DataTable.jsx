@@ -13,7 +13,7 @@ import { buildColumns } from './columns';
 import { MobileCardFields } from './MobileCards';
 import { PokemonSearchField } from './PokemonSearchField';
 import { getPokemonStatRanges } from './pokemonStatScale';
-import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, TOURNAMENT_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
+import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKEMON_DESKTOP_MIN_WIDTH, tableConfigFor } from './tableConfig';
 
 const isRankColumn = (id) => id === 'pokemonRank' || id === 'tournamentRank';
 
@@ -23,6 +23,15 @@ function ExpandPill({ label }) {
       <ChevronDown size={15} aria-hidden="true" />
     </span>
   );
+}
+
+function StandingsButton({ name, onOpen }) {
+  return <button aria-haspopup="dialog" aria-label={`Open standings for ${formatPascalCase(name)}`} title="Open standings"
+    className="expand-pill standings-button" type="button" onClick={(event) => {
+      event.stopPropagation();
+      event.currentTarget.focus({ preventScroll: true });
+      onOpen();
+    }}><ChevronDown size={15} aria-hidden="true" /></button>;
 }
 
 export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false, separateMegas = false }) {
@@ -181,6 +190,10 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   }, [category, formatFilter, moveTypeFilter, rowDataKey, search, sorting]);
 
   const openDetails = (row) => setSelectedEntry(row.original);
+  const openRowDetails = (event, row) => {
+    if (isTournamentTable) event.currentTarget.querySelector('.standings-button')?.focus({ preventScroll: true });
+    openDetails(row);
+  };
   const closeDetails = () => setSelectedEntry(null);
   const pokemonModalEntries = useMemo(() => pokedex ? data.flatMap((entry) => entry.meta ? [entry.meta] : []) : data, [data, pokedex]);
 
@@ -262,7 +275,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
       <div className="desktop-table" ref={tableScrollRef}>
         <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate,
-          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : isTournamentTable ? `${TOURNAMENT_DESKTOP_MIN_WIDTH}px` : undefined }}>
+          '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>
           <div className="data-grid__head" role="rowgroup">
             {table.getHeaderGroups().map((headerGroup) => (
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
@@ -308,7 +321,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     transform: `translateY(${rowY}px)`,
                   }}
                 >
-                  <div className="data-grid__row data-row" role="row" onClick={() => openDetails(row)}>
+                  <div className="data-grid__row data-row" role="row" onClick={(event) => openRowDetails(event, row)}>
                     {row.getVisibleCells().map((cell) => (
                       <div className={`data-grid__cell${cell.column.id.startsWith('champion-') ? ' pokemon-stat-cell' : isRankColumn(cell.column.id) || cell.column.id === 'dexNumber' ? ' pokemon-rank-cell' : ''}`} key={cell.id} role="cell">
                         {isRankColumn(cell.column.id) ? <RankPill>{virtualRow.index + 1}</RankPill>
@@ -317,7 +330,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     ))}
                     {tableConfig.detailType ? (
                       <div className="data-grid__cell expand-cell" aria-label={actionLabel} role="cell">
-                        <ExpandPill label={actionLabel} />
+                        {isTournamentTable ? <StandingsButton name={row.original.name} onOpen={() => openDetails(row)} /> : <ExpandPill label={actionLabel} />}
                       </div>
                     ) : null}
                   </div>
@@ -341,13 +354,13 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                 data-index={virtualRow.index}
                 key={`${rowKey}-${virtualRow.index}`}
                 ref={usesFixedPokemonRows ? null : mobileVirtualizer.measureElement}
-                onClick={() => openDetails(row)}
+                onClick={(event) => openRowDetails(event, row)}
                 style={{
                   height: usesFixedPokemonRows ? `${MOBILE_CARD_HEIGHT}px` : undefined,
                   transform: `translateY(${rowY}px)`,
                 }}
               >
-                {tableConfig.detailType ? <ExpandPill label={actionLabel} /> : null}
+                {isTournamentTable ? <StandingsButton name={row.original.name} onOpen={() => openDetails(row)} /> : tableConfig.detailType ? <ExpandPill label={actionLabel} /> : null}
                 <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} rank={virtualRow.index + 1} />
               </article>
             );
@@ -363,7 +376,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       {tableConfig.detailType === 'usage' ? (
         <UsageDetailModal category={category} entry={selectedEntry} scope={scope} onClose={closeDetails} />
       ) : null}
-      {tableConfig.detailType === 'tournament' ? <TournamentStandingsModal tournament={selectedEntry} onClose={closeDetails} /> : null}
+      {tableConfig.detailType === 'tournament' && selectedEntry ? <TournamentStandingsModal tournament={selectedEntry} onClose={closeDetails} /> : null}
     </section>
   );
 }

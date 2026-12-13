@@ -45,7 +45,7 @@ export function TournamentStandingsBreakdown({ standings }) {
   }, [sortedStandings.length, standingsVirtualizer]);
 
   return (
-    <div className="tournament-standings" ref={scrollRef}>
+    <div className="tournament-standings" ref={scrollRef} role="region" aria-label="Standings list" tabIndex={0}>
       <div className="tournament-standings__spacer" style={{ height: `${standingsVirtualizer.getTotalSize()}px` }}>
         {virtualStandings.map((virtualRow) => {
           const standing = sortedStandings[virtualRow.index];

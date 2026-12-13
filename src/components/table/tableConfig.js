@@ -11,7 +11,6 @@ const SORT_ICON_INLINE_WIDTH = 36;
 const CHAMPION_STAT_WIDTH = 42;
 const DEX_NUMBER_WIDTH = 56;
 const TOURNAMENT_COLUMN_WIDTHS = { tournamentRank: 56, name: 176, date: 100, players: 76, winner: 550 };
-export const TOURNAMENT_DESKTOP_MIN_WIDTH = Object.values(TOURNAMENT_COLUMN_WIDTHS).reduce((sum, width) => sum + width, ACTION_COLUMN_WIDTH);
 
 const COLUMN_WIDTH_LIMITS = {
   averageSize: 156,
@@ -174,7 +173,7 @@ export function desktopGridTemplate({ category, columns, rows, hasActionColumn }
     const columnId = column.id ?? column.accessorKey;
     if (category === 'tournaments' && TOURNAMENT_COLUMN_WIDTHS[columnId]) {
       const width = TOURNAMENT_COLUMN_WIDTHS[columnId];
-      return columnId === 'winner' ? `minmax(${width}px, 1fr)` : width;
+      return columnId === 'winner' ? `minmax(var(--tournament-winner-min, ${width}px), 1fr)` : width;
     }
     if (columnId.startsWith('champion-')) return CHAMPION_STAT_WIDTH;
     const fixedWidth = columnId === 'dexNumber' ? DEX_NUMBER_WIDTH : COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];

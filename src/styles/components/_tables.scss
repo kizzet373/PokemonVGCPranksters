@@ -652,6 +652,7 @@
 }
 
 .table-panel--tournaments .desktop-table {
+  container: tournament-table / inline-size;
   scrollbar-width: thin;
   scrollbar-color: #426587 #0a1423;
 
@@ -669,6 +670,24 @@
 
   .winner-team { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); }
   .winner-pokemon .tournament-pokemon-loadout > .name-with-sprite { max-width: none; }
+}
+
+.table-panel--tournaments .data-grid { --table-min-width: 0px; }
+.standings-button { padding: 0; background: #10233d; }
+:is(.standings-button, .tournament-modal .icon-button, .tournament-standings):focus-visible {
+  outline: 2px solid #8be4d1;
+  outline-offset: 2px;
+}
+.tournament-standings:focus-visible { outline-offset: -2px; }
+
+@container tournament-table (max-width: 1006px) {
+  .table-panel--tournaments .data-grid { --tournament-winner-min: 0px; }
+  .table-panel--tournaments .desktop-table .winner-cell { grid-template-columns: minmax(0, 1fr); }
+  .table-panel--tournaments .desktop-table .winner-cell > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+  .table-panel--tournaments .desktop-table .winner-cell > span:first-child small { margin-top: 0; }
+  .table-panel--tournaments .desktop-table .winner-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .table-panel--tournaments .desktop-table .tournament-pokemon-loadout { display: grid; gap: 3px; }
+  .table-panel--tournaments .desktop-table .tournament-pokemon-loadout__ability { border-inline-start: 0; padding-inline-start: 0; }
 }
 
 .winner-team {

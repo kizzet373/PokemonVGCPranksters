@@ -81,6 +81,18 @@
   width: min(1320px, 100%);
 }
 
+.player-modal--native {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1320px, calc(100% - 48px));
+  max-width: none;
+  color: $color-text;
+
+  &:not([open]) { display: none; }
+  &::backdrop { background: rgba(3, 9, 18, 0.78); backdrop-filter: blur(10px); }
+}
+
 // Region: Modal Header
 .player-modal__header {
   display: flex;
@@ -161,6 +173,7 @@
 
 // Region: Tournament Standings Modal
 .tournament-standings {
+  container: standings-list / inline-size;
   min-height: 0;
   overflow: auto;
   border: 1px solid #243f61;
@@ -222,6 +235,17 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
+}
+
+@container standings-list (max-width: 925px) {
+  .tournament-standings .tournament-standing { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+  .tournament-standings .tournament-standing__team { grid-column: 1 / -1; }
+  .tournament-standings .tournament-standing .standing-detail__record { grid-column: 3; }
+}
+
+@container standings-list (max-width: 520px) {
+  .tournament-standings .tournament-standing { grid-template-columns: max-content minmax(0, 1fr); }
+  .tournament-standings .tournament-standing .standing-detail__record { grid-column: 1 / -1; }
 }
 
 .tournament-standing__pokemon {
