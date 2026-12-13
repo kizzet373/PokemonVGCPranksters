@@ -1,8 +1,11 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { parse } from 'csv-parse/sync';
+import { championsPokedex, parseChampionsRoster } from './champions-pokedex-roster.mjs';
 
 const root = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/';
 const licenseUrl = 'https://raw.githubusercontent.com/PokeAPI/pokeapi/master/LICENSE.md';
+const rosterPath = 'data/mods/champions/formats-data.ts';
+const rosterSource = `https://github.com/smogon/pokemon-showdown/blob/master/${rosterPath}`;
 const names = ['pokemon', 'pokemon_species', 'pokemon_species_names', 'pokemon_types', 'pokemon_stats', 'pokemon_abilities', 'abilities', 'types'];
 const output = new URL('../public/data/pokedex.json', import.meta.url);
 const temporary = new URL('pokedex.json.tmp', output);
@@ -12,9 +15,17 @@ async function readSource(url) {
   return response.text();
 }
 
-const tables = Object.fromEntries(await Promise.all(names.map(async (name) => {
-  return [name, parse(await readSource(`${root}${name}.csv`), { columns: true, skip_empty_lines: true })];
-})));
+const [roster, entries] = await Promise.all([
+  readSource(`https://raw.githubusercontent.com/smogon/pokemon-showdown/master/${rosterPath}`).then(parseChampionsRoster),
+  Promise.all(names.map(async (name) => [name, parse(await readSource(`${root}${name}.csv`), { columns: true, skip_empty_lines: true })])),
+]).catch(async (error) => {
+  const previous = await readFile(output, 'utf8').then(JSON.parse).catch(() => null);
+  if (previous?.rosterSource !== rosterSource || !previous.pokemon?.length) throw error;
+  console.warn(`Kept the existing Champions Pokédex: ${error.message}`);
+  return [];
+});
+if (!entries) process.exit(0);
+const tables = Object.fromEntries(entries);
 
 const identifiers = (rows) => new Map(rows.map(({ id, identifier }) => [id, identifier]));
 const englishNames = new Map(tables.pokemon_species_names.filter(({ local_language_id }) => local_language_id === '9')
@@ -58,8 +69,15 @@ if (new Set(pokemon.map(({ dexNumber }) => dexNumber)).size < 1000 || new Set(po
   throw new Error('Incomplete or invalid Pokédex source');
 }
 
+const eligible = championsPokedex(pokemon, roster);
+if (eligible.length < 250) throw new Error('Champions roster returned too few supported forms');
+const matched = new Set(eligible.map(({ championsId }) => championsId));
+const missing = [...roster].filter((id) => !matched.has(id));
+if (missing.length) console.warn(`No PokéAPI form matched these Champions IDs: ${missing.join(', ')}`);
+
 const license = 'pokedex-data-license.txt';
-const next = `${JSON.stringify({ source: 'https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv', license, pokemon })}\n`;
+const next = `${JSON.stringify({ source: 'https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv', license,
+  rosterSource, rosterLicense: 'champions-learnsets-license.txt', pokemon: eligible })}\n`;
 const licenseFile = new URL(license, output);
 if (!await readFile(licenseFile, 'utf8').catch((error) => { if (error.code !== 'ENOENT') throw error; return null; })) {
   await writeFile(licenseFile, await readSource(licenseUrl));
@@ -68,4 +86,4 @@ if (next !== await readFile(output, 'utf8').catch((error) => { if (error.code !=
   await writeFile(temporary, next);
   await rename(temporary, output);
 }
-console.log(`Pokedex: ${pokemon.length} Pokemon and forms`);
+console.log(`Pokedex: ${eligible.length} Champions Pokemon and forms`);

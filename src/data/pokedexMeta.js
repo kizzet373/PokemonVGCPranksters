@@ -1,7 +1,7 @@
 import { formKey } from './pokemonSearch.js';
 
 function dexAliases(entry) {
-  return [entry.id, entry.name, entry.id.replace(/-(male|female)-mega$/, (_, sex) => `-${sex[0]}-mega`),
+  return [entry.id, entry.championsId, entry.name, entry.id.replace(/-(male|female)-mega$/, (_, sex) => `-${sex[0]}-mega`),
     entry.id.replace(/^gourgeist-super$/, 'gourgeist-super-size')].map(formKey);
 }
 

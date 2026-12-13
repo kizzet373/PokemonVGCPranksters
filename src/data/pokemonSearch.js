@@ -17,7 +17,7 @@ export function learnableMovesForRow(row, stats, snapshot) {
     .replace(/^tatsugiri-curly$/, 'tatsugiri');
 
   const dexAlias = row.dexNumber ? row.id.replace(/-(male|female)-mega$/, (_, sex) => `-${sex[0]}-mega`) : '';
-  return getLearnsetMoveIds(snapshot, row.id, apiName, normalizedForm, dexAlias, formKey(row.name));
+  return getLearnsetMoveIds(snapshot, row.championsId, row.id, apiName, normalizedForm, dexAlias, formKey(row.name));
 }
 
 export function searchTerms(query) {
