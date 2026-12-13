@@ -13,20 +13,21 @@ function safeFileSegment(value) {
   return encodeURIComponent(value).replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
-async function fetchJson(pathname, label = pathname) {
+async function fetchJson(pathname, label = pathname, normalize = true) {
   if (jsonCache.has(pathname)) {
     return jsonCache.get(pathname);
   }
 
-  const response = await fetch(publicDataUrl(pathname));
-
-  if (!response.ok) {
-    throw new Error(`Failed to load ${label}`);
-  }
-
-  const payload = normalizeDataValues(await response.json());
-  jsonCache.set(pathname, payload);
-  return payload;
+  const request = fetch(publicDataUrl(pathname)).then(async (response) => {
+    if (!response.ok) throw new Error(`Failed to load ${label}`);
+    const document = await response.json();
+    return normalize ? normalizeDataValues(document) : document;
+  }).catch((error) => {
+    jsonCache.delete(pathname);
+    throw error;
+  });
+  jsonCache.set(pathname, request);
+  return request;
 }
 
 export async function loadUsageIndex() {
@@ -133,6 +134,15 @@ export async function loadStandings(tournamentId) {
   }
 
   return fetchJson(entry.file, `standings ${tournamentId}`);
+}
+
+export async function loadPokemonResults(scopeId, pokemonId, separateMegas) {
+  const report = await fetchJson(`usage-stats/pokemon-results/${safeFileSegment(scopeId)}.json`, 'Pokemon top results', false);
+  const rankings = separateMegas ? report.split : report.grouped;
+  return (rankings[pokemonId] ?? []).map((index) => {
+    const result = report.results[index];
+    return { ...result, tournament: report.tournaments[result.tournamentId] };
+  });
 }
 
 export async function loadRawDocument(documentType) {

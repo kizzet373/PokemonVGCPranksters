@@ -86,6 +86,7 @@ export function PokemonView() {
           key={mode}
           category="pokemon"
           pokedex={pokedex}
+          separateMegas={splitReport}
           data={rows}
           scope={scope}
           search={search}

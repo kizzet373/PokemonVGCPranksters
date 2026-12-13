@@ -7,6 +7,7 @@ import { filterMetricEligibleStandings, metricEligibilityNote, metricExclusionCo
 import { normalizeDataText, normalizePokemon } from './pokemon-normalization.mjs';
 import { spreadSpeciesId, topSetSpreadKey } from '../src/data/championsSpreads.js';
 import { defaultMetaScope } from '../src/data/metaScopes.js';
+import { addPokemonResults, createPokemonResults, serializePokemonResults } from './pokemon-results.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -23,6 +24,7 @@ const categoryDirs = {
 };
 const teamsDir = path.join(statsDir, 'teams');
 const pokemonSeparateMegasDir = path.join(statsDir, 'pokemon-separate-megas');
+const pokemonResultsDir = path.join(statsDir, 'pokemon-results');
 const tournamentSpreadsDir = path.join(dataDir, 'champions-spreads', 'tournament');
 const minDetailUsagePercent = 1;
 const teamComboLimit = 200;
@@ -809,12 +811,14 @@ async function writeCalcMoveUsage(scope, accumulator) {
 }
 
 async function main() {
+  const resultsOnly = process.argv.includes('--results-only');
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
   const full = createAccumulator();
   const fullSeparateMegas = createAccumulator();
   const scopedAccumulators = new Map();
   const scopedSeparateMegaAccumulators = new Map();
+  const resultScopes = new Map([['full', createPokemonResults()]]);
 
   for (const tournamentId of standingsIndex.tournamentOrder ?? []) {
     const indexEntry = standingsIndex.byTournamentId[tournamentId];
@@ -825,6 +829,9 @@ async function main() {
 
     const tournamentStandings = await readJson(path.join(dataDir, indexEntry.file));
     const scope = tournamentScope(tournamentStandings.tournament);
+    const monthResults = ensureMapEntry(resultScopes, scope.id, createPokemonResults);
+    addPokemonResults([resultScopes.get('full'), monthResults], tournamentStandings, normalizePokemon, separateMegaPokemon);
+    if (resultsOnly) continue;
 
     addTournamentToAccumulator(full, tournamentStandings);
     addTournamentToAccumulator(fullSeparateMegas, tournamentStandings, { separateMegas: true });
@@ -839,6 +846,13 @@ async function main() {
       { separateMegas: true, trackNatures: true },
     );
   }
+
+  await mkdir(pokemonResultsDir, { recursive: true });
+  for (const [id, results] of resultScopes) {
+    await writeFile(path.join(pokemonResultsDir, statsFileName(id)), `${JSON.stringify(serializePokemonResults(results))}\n`, 'utf8');
+  }
+  console.log(`Generated Pokemon top results for ${resultScopes.size} scopes.`);
+  if (resultsOnly) return;
 
   await Promise.all([
     mkdir(statsDir, { recursive: true }),

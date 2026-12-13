@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Grid3X3, LayoutList, Shield, Swords } from 'lucide-react';
+import { BookOpen, Grid3X3, LayoutList, Shield, Swords, Trophy } from 'lucide-react';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { formKey, indexPokemonStats, learnableMovesForRow } from '../../data/pokemonSearch';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
@@ -21,10 +21,12 @@ import { TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
+const PokemonTopResults = lazy(() => import('./PokemonTopResults'));
 const modalTabs = [
   { id: 'overview', label: 'Overview', Icon: LayoutList },
   { id: 'learnset', label: 'Learnset', Icon: BookOpen },
   { id: 'type-chart', label: 'Type Chart', Icon: Grid3X3 },
+  { id: 'top-results', label: 'Top Results', Icon: Trophy },
 ];
 
 function PokemonTypeChart({ types }) {
@@ -145,7 +147,7 @@ function ObservedSpreadStrip({ pokemon, scope }) {
   );
 }
 
-export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, pokedex = false }) {
+export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, pokedex = false, separateMegas = false }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const [tab, setTab] = useState('overview');
   const [learnsets, setLearnsets] = useState();
@@ -245,7 +247,11 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
           </li>)}</ul>
           </section>}
         </>}
-      </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
+      </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : tab === 'top-results' ? (
+        <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading results...</p>}>
+          <PokemonTopResults pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} />
+        </Suspense>
+      ) : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
         <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
       </Suspense>}
     </ModalShell>,

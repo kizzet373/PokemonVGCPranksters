@@ -23,7 +23,7 @@ function ExpandPill({ label }) {
   );
 }
 
-export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false }) {
+export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false, separateMegas = false }) {
   const tableConfig = tableConfigFor(category);
   const isPokemonTable = category === 'pokemon';
   const actionLabel = pokedex ? 'Open Pokemon details' : tableConfig.actionLabel;
@@ -354,7 +354,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       {rows.length === 0 ? <p className="empty-state">{categoryConfig[category].empty}</p> : null}
       {tableConfig.detailType === 'player' ? <PlayerProfileModal player={selectedEntry} scope={scope} onClose={closeDetails} /> : null}
       {tableConfig.detailType === 'pokemon' ? (
-        selectedEntry ? <PokemonSetsModal key={selectedEntry.id ?? selectedEntry.name} pokemon={selectedEntry} pokemonEntries={pokemonModalEntries} scope={scope} pokedex={pokedex} onClose={closeDetails} /> : null
+        selectedEntry ? <PokemonSetsModal key={selectedEntry.id ?? selectedEntry.name} pokemon={selectedEntry} pokemonEntries={pokemonModalEntries} scope={scope} pokedex={pokedex} separateMegas={separateMegas} onClose={closeDetails} /> : null
       ) : null}
       {tableConfig.detailType === 'usage' ? (
         <UsageDetailModal category={category} entry={selectedEntry} scope={scope} onClose={closeDetails} />
