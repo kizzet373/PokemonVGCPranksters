@@ -62,12 +62,20 @@ export function ChampionsDescription({ kind, name, label, children, className = 
     const position = () => {
       const { left, right, top, bottom } = anchor.getBoundingClientRect();
       const viewport = document.documentElement;
-      const above = top - bubble.offsetHeight - 6;
-      const below = bottom + 6;
-      const maxTop = viewport.clientHeight - bubble.offsetHeight - 8;
+      const gap = 6;
+      const margin = 8;
+      const above = top - gap - margin;
+      const below = viewport.clientHeight - bottom - gap - margin;
+
+      bubble.style.maxHeight = '';
+      const height = bubble.offsetHeight;
+      const placeAbove = above >= height || (below < height && above > below);
+      const availableHeight = placeAbove ? above : below;
+      if (availableHeight < height) bubble.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+
       const x = (left + right - bubble.offsetWidth) / 2;
-      bubble.style.left = `${Math.max(8, Math.min(x, viewport.clientWidth - bubble.offsetWidth - 8))}px`;
-      bubble.style.top = `${below <= maxTop ? below : above >= 8 ? above : Math.max(8, maxTop)}px`;
+      bubble.style.left = `${Math.max(margin, Math.min(x, viewport.clientWidth - bubble.offsetWidth - margin))}px`;
+      bubble.style.top = `${placeAbove ? top - gap - bubble.offsetHeight : bottom + gap}px`;
     };
     position();
     const outside = (event) => {
