@@ -1,4 +1,4 @@
-import { Briefcase, Calculator, CalendarDays, Gauge, LayoutGrid, ListOrdered, Sparkles, Swords, Trophy, UsersRound } from 'lucide-react';
+import { Briefcase, Calculator, CalendarDays, Gauge, Grid3X3, LayoutGrid, ListOrdered, Sparkles, Swords, Trophy, UsersRound } from 'lucide-react';
 import { PokeballIcon } from '../components/icons/PokeballIcon';
 import { TypeCheckIcon } from '../components/icons/TypeCheckIcon';
 
@@ -53,6 +53,10 @@ export const categoryConfig = {
     icon: Calculator,
     dataKey: 'damage-calc',
     empty: 'No calculations found',
+  },
+  'type-chart': {
+    label: 'Type Chart',
+    icon: Grid3X3,
   },
   'speed-tiers': {
     label: 'Speed Tiers',

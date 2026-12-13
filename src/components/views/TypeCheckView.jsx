@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { TYPE_CHECK_CONFIG, TYPE_MULTIPLIER_OPTIONS } from '../../config/typeCheckConfig';
-import typeMatchups from '../../data/type-matchups.json';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase, formatScopeLabel } from '../../utils/format';
+import { multiplierFor, typeList } from '../../utils/typeMatchups';
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const multiplierLabels = {
@@ -17,12 +17,6 @@ const multiplierLabels = {
   2: '2x',
   4: '4x',
 };
-const typeList = typeMatchups.types;
-
-function multiplierFor(attackType, defenderTypes) {
-  return defenderTypes.reduce((total, defenderType) => total * (typeMatchups.attack[attackType]?.[defenderType] ?? 1), 1);
-}
-
 function matchupText(value) {
   if (value === 0) return 'Immune';
   if (value < 1) return 'Resists';
