@@ -2,7 +2,7 @@ import React from 'react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { FittedPokemonName } from './FittedPokemonName';
-import { getTypeIcon } from '../../utils/assets';
+import { getPokedexSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
 export function typingForPokemon(pokemon) {
@@ -31,11 +31,12 @@ export function PokemonTypeCell({ row }) {
 
 export function PokemonCell({ row }) {
   const pokemon = row.original;
-  const name = formatPascalCase(pokemon.name);
+  const name = pokemon.dexNumber ? pokemon.name : formatPascalCase(pokemon.name);
 
   return (
     <div className="identity-cell--pokemon">
-      <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
+      <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}
+        sprite={pokemon.dexNumber ? getPokedexSprite(pokemon.id, pokemon.pokeApiId) : undefined}>
         <FittedPokemonName name={name} />
       </NameWithSprite>
     </div>

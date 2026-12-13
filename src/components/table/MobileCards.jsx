@@ -15,6 +15,7 @@ import {
 } from '../../utils/format';
 import { EloCell, TopSetsCell, TypeIcons, typingForPokemon, UsageCell, WinnerTeam, WinRateCell } from './tableCells';
 import { championStatLabels, championStatOrder } from '../../utils/championStats';
+import { getPokedexSprite } from '../../utils/assets';
 
 function MobileMetric({ children, field, label }) {
   const fieldClass = field ? ` mobile-field--${field}` : '';
@@ -41,21 +42,22 @@ function MobileIdentityField({ children, label, rank }) {
   );
 }
 
-function MobilePokemonCard({ row, statRanges }) {
+function MobilePokemonCard({ row, statRanges, pokedex }) {
   const pokemon = row.original;
-  const pokemonName = formatPascalCase(pokemon.name);
+  const pokemonName = pokedex ? pokemon.name : formatPascalCase(pokemon.name);
 
   return (
     <div className="mobile-card__fields mobile-card__fields--pokemon">
-      <MobileIdentityField rank={row.index + 1}>
+      <MobileIdentityField rank={pokedex ? `#${pokemon.dexNumber}` : row.index + 1}>
         <span className="mobile-card__title-line">
-          <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}>
+          <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}
+            sprite={pokedex ? getPokedexSprite(pokemon.id, pokemon.pokeApiId) : undefined}>
             <FittedPokemonName name={pokemonName} />
           </NameWithSprite>
           <TypeIcons types={typingForPokemon(pokemon)} />
         </span>
       </MobileIdentityField>
-      <MobileMetric field="usagePercent" label="Usage">
+      {!pokedex && <><MobileMetric field="usagePercent" label="Usage">
         <UsageCell category="pokemon" getValue={() => pokemon.usagePercent} row={row} />
       </MobileMetric>
       <MobileMetric field="winRate" label="Winrate">
@@ -63,9 +65,9 @@ function MobilePokemonCard({ row, statRanges }) {
       </MobileMetric>
       <MobileMetric field="topSets" label="Top Set">
         <TopSetsCell row={row} />
-      </MobileMetric>
-      <div className="pokemon-card-stats" aria-label="Champions stats">{championStatOrder.map((stat) => (
-        <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={pokemon.championsStats?.[stat]} range={statRanges?.[stat]} /></span>
+      </MobileMetric></>}
+      <div className="pokemon-card-stats" aria-label={pokedex ? 'Base stats' : 'Champions stats'}>{championStatOrder.map((stat) => (
+        <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={(pokedex ? pokemon.baseStats : pokemon.championsStats)?.[stat]} range={statRanges?.[stat]} /></span>
       ))}</div>
     </div>
   );
@@ -176,9 +178,9 @@ function GenericMobileCard({ row }) {
   );
 }
 
-export function MobileCardFields({ category, row, statRanges }) {
+export function MobileCardFields({ category, row, statRanges, pokedex }) {
   if (category === 'pokemon') {
-    return <MobilePokemonCard row={row} statRanges={statRanges} />;
+    return <MobilePokemonCard row={row} statRanges={statRanges} pokedex={pokedex} />;
   }
 
   if (category === 'items' || category === 'moves') {

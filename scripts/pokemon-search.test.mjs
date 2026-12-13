@@ -27,6 +27,12 @@ test('fall back to reported moves without the learnset snapshot', () => {
   assert.equal(matches(tauros, 'wave crash', null), false);
 });
 
+test('Pokédex entries are searchable by number or ability without tournament records', () => {
+  const bulbasaur = { id: 'bulbasaur', name: 'Bulbasaur', dexNumber: 1, abilities: ['chlorophyll'], baseStats: { specialAttack: 65 } };
+  assert.ok(matches(bulbasaur, '1, chlorophyll'));
+  assert.ok(matchesPokemonFilters(bulbasaur, { types: [], ranges: { specialAttack: { min: '65', max: '65' } } }));
+});
+
 test('typing and inclusive stat and percentage ranges combine without treating missing data as zero', () => {
   const row = { typing: ['water', 'fighting'], championsStats: { speed: 120 }, usagePercent: 2.5, record: { winRate: 51 } };
   const filters = { types: ['water', 'fighting'], ranges: { speed: { min: '120', max: '130' }, usagePercent: { min: '2.5', max: '' }, winRate: { min: '', max: '' } } };

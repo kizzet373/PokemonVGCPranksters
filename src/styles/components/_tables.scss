@@ -39,6 +39,70 @@
   flex-wrap: wrap;
 }
 
+.workspace.workspace--unscoped { grid-template-rows: auto minmax(0, 1fr); }
+.workspace-header__with-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+.workspace--unscoped .workspace-header { grid-template-columns: minmax(0, 1fr); }
+
+.pokemon-view-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #2d4a6e;
+  border-radius: 8px;
+  background: #081426;
+
+  button {
+    min-height: 31px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: #adc3d8;
+    background: transparent;
+    font-size: 0.78rem;
+    font-weight: 750;
+  }
+
+  button[aria-pressed='true'] { border-color: #43897f; color: #e1fff8; background: #193d3c; }
+  button:hover { color: #fff; }
+}
+
+.pokemon-search-field { position: relative; min-width: 0; }
+.pokemon-search-field:focus-within .search-box { border-color: #78b9b3; }
+.pokemon-search-results {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  max-height: min(35dvh, 280px);
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #456886;
+  border-radius: 7px;
+  color: #e4effa;
+  background: #102139;
+  box-shadow: 0 10px 25px rgb(0 0 0 / 40%);
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.82rem;
+
+    &:hover, &[aria-selected='true'] { background: #223c56; }
+    .name-with-sprite__image { width: 26px; height: 26px; }
+    .type-icon { width: 18px; }
+  }
+
+  p { margin: 4px; font-size: 0.8rem; }
+}
+
 .pokemon-table-controls {
   display: flex;
   align-items: center;

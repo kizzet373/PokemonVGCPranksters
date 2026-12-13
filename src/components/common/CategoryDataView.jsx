@@ -3,7 +3,7 @@ import { Boxes } from 'lucide-react';
 import { Metric } from '.';
 import { MetaScopePicker } from './MetaScopePicker';
 
-export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable }) {
+export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable, headerControls, unscoped = false }) {
   const [scopeId, setScopeId] = useState('');
   const [scopeOptions, setScopeOptions] = useState([]);
   const [stats, setStats] = useState(null);
@@ -62,25 +62,26 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
   );
 
   return (
-    <section className="workspace">
+    <section className={`workspace${unscoped ? ' workspace--unscoped' : ''}`}>
       <header className="workspace-header">
-        <div>
+        <div className={headerControls ? 'workspace-header__with-controls' : undefined}>
           <h1>
             <Icon size={34} aria-hidden="true" />
             {label}
           </h1>
+          {headerControls}
         </div>
 
-        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />
+        {!unscoped && <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />}
       </header>
 
-      <section className="metrics-grid" aria-label="Metagame totals">
+      {!unscoped && <section className="metrics-grid" aria-label="Metagame totals">
         {metrics.map((metric) => (
           <Metric key={metric.label} {...metric} />
         ))}
-      </section>
+      </section>}
 
-      {stats ? (
+      {stats || unscoped ? (
         renderTable({ rows, scope: activeScope, search, setSearch })
       ) : (
         <section className="table-panel table-panel--loading">

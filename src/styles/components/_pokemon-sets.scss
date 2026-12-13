@@ -21,6 +21,16 @@
   align-items: start;
 }
 
+.pokemon-dex-abilities ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
 .pokemon-sets-modal .player-modal__identity {
   display: flex;
   align-items: center;

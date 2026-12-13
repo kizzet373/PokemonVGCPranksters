@@ -286,6 +286,8 @@
   .pokemon-table-controls { grid-area: 2 / 1; gap: 5px; }
   .table-panel--pokemon .row-count { grid-area: 2 / 2; }
 
+  .table-panel--pokemon .pokemon-search-field { grid-column: 1 / -1; }
+
   .table-panel--pokemon .search-box {
     grid-column: 1 / -1;
     padding-inline: 7px;
@@ -413,6 +415,8 @@
     gap: 8px 0;
     justify-content: space-between;
   }
+
+  .table-panel--pokedex .mobile-card__fields--pokemon { grid-template-columns: minmax(0, 1fr); }
 
   .mobile-card__fields--usage-detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);

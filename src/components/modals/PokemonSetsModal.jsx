@@ -13,11 +13,12 @@ import {
   toId,
 } from '../../utils/championStats';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel } from '../../utils/format';
-import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
+import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { typeList } from '../../utils/typeMatchups';
 import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
 import { TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
+import { ChampionsDescription } from '../common/ChampionsDescription';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
 const modalTabs = [
@@ -52,18 +53,19 @@ function getChampionBaseStats(pokemon, pokemonStatsById) {
   return baseStats ? getAdjustedChampionStats(baseStats) : null;
 }
 
-function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById }) {
-  const championStats = getChampionBaseStats(pokemon, pokemonStatsById);
-  const championStatMaxima = getChampionStatMaxima(pokemonEntries, pokemonStatsById);
+function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById, pokedex = false }) {
+  const championStats = pokedex ? pokemon.baseStats : getChampionBaseStats(pokemon, pokemonStatsById);
+  const championStatMaxima = pokedex ? {} : getChampionStatMaxima(pokemonEntries, pokemonStatsById);
+  const title = pokedex ? 'Base Stats' : 'Champion Stats';
 
   if (!championStats) {
     return null;
   }
 
   return (
-    <section className="pokemon-champion-stats" aria-label="Champion stats">
+    <section className="pokemon-champion-stats" aria-label={title}>
       <header>
-        <span>Champion Stats</span>
+        <span>{title}</span>
       </header>
       <div className="pokemon-champion-stats__grid">
         {championStatOrder.map((stat) => {
@@ -76,9 +78,9 @@ function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById }) {
                 <small>{championStatLabels[stat]}</small>
                 <strong>{championStats[stat]}</strong>
               </span>
-              <span className="pokemon-champion-stats__meter" aria-hidden="true">
+              {!pokedex && <span className="pokemon-champion-stats__meter" aria-hidden="true">
                 <span style={{ width: `${meterWidth}%` }} />
-              </span>
+              </span>}
             </span>
           );
         })}
@@ -143,7 +145,7 @@ function ObservedSpreadStrip({ pokemon, scope }) {
   );
 }
 
-export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose }) {
+export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, pokedex = false }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const [tab, setTab] = useState('overview');
   const [learnsets, setLearnsets] = useState();
@@ -179,7 +181,9 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
 
   const stats = statsByName.get(formKey(pokemon.name));
   const moves = learnableMovesForRow(pokemon, stats, learnsets);
-  const sprite = getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
+  const sprite = pokedex ? getPokedexSprite(pokemon.id, pokemon.pokeApiId)
+    : getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
+  const title = pokedex ? pokemon.name : formatPascalCase(pokemon.name);
   const reportedTypes = pokemon.typing?.length ? pokemon.typing : stats?.typing ?? [];
   const types = [...new Set(reportedTypes.map(toId))].filter((type) => typeList.includes(type));
 
@@ -192,14 +196,14 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
 
   return createPortal(
     <ModalShell
-      ariaLabel={`${formatPascalCase(pokemon.name)} sets`}
+      ariaLabel={`${title} ${pokedex ? 'details' : 'sets'}`}
       className="pokemon-sets-modal"
-      eyebrow={formatScopeLabel(scope)}
+      eyebrow={pokedex ? `Pok\u00e9dex #${pokemon.dexNumber}` : formatScopeLabel(scope)}
       onClose={onClose}
       scrollBody
-      title={formatPascalCase(pokemon.name)}
+      title={title}
       portrait={<span className="pokemon-modal-portrait">
-        {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" />}
+        {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" onError={pokedex ? (event) => { event.currentTarget.hidden = true; } : undefined} />}
         <span>{types.map((type) => <img key={type} src={getTypeIcon(type)} alt={formatPascalCase(type)} title={formatPascalCase(type)} />)}</span>
       </span>}
       bodyId={`${id}-panel`}
@@ -218,7 +222,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
             document.getElementById(`${id}-${next}`)?.focus();
           }}><Icon size={16} aria-hidden="true" />{label}{key === 'learnset' && moves.length > 0 && <small>{moves.length}</small>}</button>)}
       </div>}
-      stats={tab === 'overview' ? [
+      stats={tab === 'overview' && !pokedex ? [
         { label: 'Usage', value: formatPercent(pokemon.usagePercent) },
         { label: 'Winrate', value: formatPercent(pokemon.record?.winRate) },
         { label: 'Teams', value: formatNumber(pokemon.count) },
@@ -227,10 +231,15 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose 
     >
       {tab === 'overview' ? <>
         <div className="pokemon-modal-stats">
-          <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
-          <ObservedSpreadStrip pokemon={pokemon} scope={scope} />
+          <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} pokedex={pokedex} />
+          {!pokedex && <ObservedSpreadStrip pokemon={pokemon} scope={scope} />}
         </div>
-        <PokemonSetBreakdown pokemon={pokemon} />
+        {pokedex ? (pokemon.abilities?.length > 0 && <section className="pokemon-champion-stats pokemon-dex-abilities" aria-label="Abilities">
+          <header><span>Abilities</span></header>
+          <ul>{pokemon.abilities.map((ability) => <li key={ability}>
+            <ChampionsDescription kind="abilities" name={ability}>{formatPascalCase(ability)}</ChampionsDescription>
+          </li>)}</ul>
+        </section>) : <PokemonSetBreakdown pokemon={pokemon} />}
       </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
         <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
       </Suspense>}

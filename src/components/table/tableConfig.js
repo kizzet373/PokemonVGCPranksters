@@ -2,6 +2,7 @@ import { championStatOrder } from '../../utils/championStats.js';
 
 export const DESKTOP_TABLE_ROW_HEIGHT = 83;
 export const MOBILE_CARD_HEIGHT = 196;
+export const POKEDEX_MOBILE_CARD_HEIGHT = 100;
 const DEFAULT_COLUMN_MAX_WIDTH = 240;
 const DEFAULT_COLUMN_MIN_WIDTH = 72;
 const ACTION_COLUMN_WIDTH = 48;
@@ -9,6 +10,7 @@ const CHARACTER_WIDTH = 8;
 const CELL_INLINE_PADDING = 32;
 const SORT_ICON_INLINE_WIDTH = 36;
 const CHAMPION_STAT_WIDTH = 42;
+const DEX_NUMBER_WIDTH = 56;
 
 const COLUMN_WIDTH_LIMITS = {
   averageSize: 156,
@@ -36,6 +38,8 @@ const COLUMN_FIXED_WIDTHS = {
 
 export const POKEMON_DESKTOP_MIN_WIDTH = Object.values(COLUMN_FIXED_WIDTHS).reduce((total, width) => total + width,
   ACTION_COLUMN_WIDTH + championStatOrder.length * CHAMPION_STAT_WIDTH);
+export const POKEDEX_DESKTOP_MIN_WIDTH = DEX_NUMBER_WIDTH + COLUMN_FIXED_WIDTHS['pokemon:name'] + COLUMN_FIXED_WIDTHS['pokemon:typing']
+  + ACTION_COLUMN_WIDTH + championStatOrder.length * CHAMPION_STAT_WIDTH;
 
 const COLUMN_WIDTH_MINIMUMS = {
   'items:name': 250,
@@ -172,7 +176,7 @@ export function desktopGridTemplate({ category, columns, rows, hasActionColumn }
   const columnTracks = columns.map((column) => {
     const columnId = column.id ?? column.accessorKey;
     if (columnId.startsWith('champion-')) return CHAMPION_STAT_WIDTH;
-    const fixedWidth = COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
+    const fixedWidth = columnId === 'dexNumber' ? DEX_NUMBER_WIDTH : COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
 
     if (fixedWidth) {
       return category === 'pokemon' && (columnId === 'name' || columnId === 'topSets') ? `minmax(${fixedWidth}px, 1fr)` : fixedWidth;

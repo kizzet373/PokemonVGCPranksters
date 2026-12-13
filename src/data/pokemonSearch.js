@@ -16,7 +16,8 @@ export function learnableMovesForRow(row, stats, snapshot) {
     .replace(/-(?:male|breed|family-of-three|family-of-four|zero|disguised|average|full-belly|midday)$/, '')
     .replace(/^tatsugiri-curly$/, 'tatsugiri');
 
-  return getLearnsetMoveIds(snapshot, row.id, apiName, normalizedForm, formKey(row.name));
+  const dexAlias = row.dexNumber ? row.id.replace(/-(male|female)-mega$/, (_, sex) => `-${sex[0]}-mega`) : '';
+  return getLearnsetMoveIds(snapshot, row.id, apiName, normalizedForm, dexAlias, formKey(row.name));
 }
 
 export function searchTerms(query) {
@@ -28,14 +29,18 @@ function matchesTerms(values, terms) {
 }
 
 export function matchesPokemonSearch(row, { terms, statsByName, learnsets }) {
+  return matchesTerms(pokemonSearchValues(row, statsByName, learnsets), terms);
+}
+
+export function pokemonSearchValues(row, statsByName, learnsets) {
   const stats = statsByName.get(formKey(row.name));
   const learnedMoves = learnableMovesForRow(row, stats, learnsets);
-  const values = [
-    row.name, row.id, stats?.pokeApiName,
+  return [
+    row.name, row.id, row.dexNumber, stats?.pokeApiName,
+    ...(row.abilities ?? []),
     ...(row.topAbilities ?? []).map(({ ability }) => ability),
     ...(row.baseAbilities ?? []).map(({ ability }) => ability),
     ...(row.megaStone ? [] : (stats?.abilities ?? []).map(({ name }) => name)),
     ...(learnedMoves.length ? learnedMoves : (row.topSets ?? []).flatMap(({ attacks }) => attacks ?? [])),
   ].map(toId);
-  return matchesTerms(values, terms);
 }

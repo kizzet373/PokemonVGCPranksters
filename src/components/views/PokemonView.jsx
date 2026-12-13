@@ -9,14 +9,19 @@ import { getAdjustedChampionStats } from '../../utils/championStats';
 import { PokemonFiltersModal } from '../modals/PokemonFiltersModal';
 import { typingForPokemon } from '../table/tableCells';
 import { viewConfigs } from './viewConfigs';
+import { publicDataUrl } from '../../data/publicDataUrl';
 
 export function PokemonView() {
+  const [mode, setMode] = useState('meta');
+  const [dexRows, setDexRows] = useState();
   const [separateMegas, setSeparateMegas] = useState(false);
   const [learnsets, setLearnsets] = useState(null);
   const [pokemonStats, setPokemonStats] = useState(null);
-  const [filters, setFilters] = useState(emptyPokemonFilters);
+  const [modeFilters, setModeFilters] = useState({ meta: emptyPokemonFilters, pokedex: emptyPokemonFilters });
   const [showFilters, setShowFilters] = useState(false);
+  const filters = modeFilters[mode];
   const filterCount = countPokemonFilters(filters);
+  const pokedex = mode === 'pokedex';
   const loadPokemonStats = useCallback(
     (scope) => viewConfigs.pokemon.loadStats(scope, { separateMegas }),
     [separateMegas],
@@ -27,10 +32,22 @@ export function PokemonView() {
     return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
   }), [statsByName]);
   const getSearchFilter = useCallback((query) => {
-    const terms = searchTerms(query);
+    const terms = query.trim().length >= 2 ? searchTerms(query) : [];
     return terms.length || filterCount ? (row) => (!filterCount || matchesPokemonFilters(row, filters, typingForPokemon(row)))
       && (!terms.length || matchesPokemonSearch(row, { terms, statsByName, learnsets })) : null;
   }, [statsByName, learnsets, filterCount, filters]);
+
+  useEffect(() => {
+    if (!pokedex || dexRows !== undefined) return;
+    let ignored = false;
+    fetch(publicDataUrl('pokedex.json')).then((response) => {
+      if (!response.ok) throw new Error('Pokedex unavailable');
+      return response.json();
+    }).then(({ pokemon }) => {
+      if (!ignored) setDexRows(pokemon);
+    }).catch(() => { if (!ignored) setDexRows(null); });
+    return () => { ignored = true; };
+  }, [pokedex, dexRows]);
 
   useEffect(() => {
     let ignored = false;
@@ -52,10 +69,18 @@ export function PokemonView() {
       {...viewConfigs.pokemon}
       loadStats={loadPokemonStats}
       getRows={getRows}
-      renderTable={({ rows, scope, search, setSearch }) => (
+      unscoped={pokedex}
+      headerControls={<div className="pokemon-view-switch" role="group" aria-label="Pokemon view">
+        <button type="button" aria-pressed={!pokedex} onClick={() => setMode('meta')}>Meta</button>
+        <button type="button" aria-pressed={pokedex} onClick={() => setMode('pokedex')}>Pok&eacute;dex</button>
+      </div>}
+      renderTable={({ rows, scope, search, setSearch }) => pokedex && !dexRows
+        ? <section className="table-panel table-panel--loading" role="status">{dexRows === null ? 'Could not load the Pok\u00e9dex.' : 'Loading Pok\u00e9dex...'}</section> : (
         <DataTable
+          key={mode}
           category="pokemon"
-          data={rows}
+          pokedex={pokedex}
+          data={pokedex ? dexRows : rows}
           scope={scope}
           search={search}
           setSearch={setSearch}
@@ -63,10 +88,10 @@ export function PokemonView() {
           searchLabel="Search Pokemon, moves, and abilities"
           toolbarControls={(
             <div className="pokemon-table-controls">
-              <label className="table-toggle">
+              {!pokedex && <label className="table-toggle">
                 <input checked={separateMegas} onChange={(event) => setSeparateMegas(event.target.checked)} type="checkbox" />
                 <span>Split Megas</span>
-              </label>
+              </label>}
               <button className="pokemon-filter-button" type="button" aria-haspopup="dialog" onClick={() => setShowFilters(true)}>
                 <SlidersHorizontal size={16} aria-hidden="true" />Filters{filterCount > 0 && <strong>{filterCount}</strong>}
               </button>
@@ -75,6 +100,8 @@ export function PokemonView() {
         />
       )}
     />
-    {showFilters && <PokemonFiltersModal filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => { setFilters(next); setShowFilters(false); }} />}</>
+    {showFilters && <PokemonFiltersModal pokedex={pokedex} filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => {
+      setModeFilters((current) => ({ ...current, [mode]: next })); setShowFilters(false);
+    }} />}</>
   );
 }

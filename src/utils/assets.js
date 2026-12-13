@@ -25,6 +25,11 @@ export function getPokemonSprite(id) {
   return assetIndex.pokemon[key] ?? assetIndex.pokemon[baseMegaKey] ?? null;
 }
 
+export function getPokedexSprite(id, pokeApiId) {
+  const key = normalizedText(id);
+  return assetIndex.pokemon[key] ?? (pokeApiId ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokeApiId}.png` : null);
+}
+
 export function getItemSprite(name) {
   const normalizedName = normalizedText(name);
 
