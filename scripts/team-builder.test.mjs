@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildTeamCatalog, exportShowdown, importTeams, makeMember, makeTeam, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
+import { buildTeamCatalog, exportShowdown, getMemberStats, importTeams, makeMember, makeTeam, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
 
 const catalog = buildTeamCatalog({
   learnsets: { species: { raichu: [0], raichumegay: 'raichu', rillaboom: [0, 1], indeedeef: [0] }, moves: ['protect', 'woodhammer'] },
@@ -51,4 +51,14 @@ test('coverage counts the Pokemon typing and damaging moves', () => {
   assert.equal(coverage.find(({ name }) => name === 'Fire').weak, 1);
   assert.equal(coverage.find(({ name }) => name === 'Water').resist, 1);
   assert.equal(coverage.find(({ name }) => name === 'Water').hits, 1);
+});
+
+test('member stats show Champions-adjusted bases and apply level, investments and nature to totals', () => {
+  const rillaboom = catalog.byId.get('rillaboom');
+  const member = importTeams('Rillaboom\nSPs: 32 HP / 32 Atk / 2 Spe\nAdamant Nature', catalog)[0].slots[0];
+  const stats = getMemberStats(rillaboom, member);
+  assert.deepEqual(stats.base, { hp: 120, atk: 145, def: 110, spa: 80, spd: 90, spe: 105 });
+  assert.deepEqual(stats.total, { hp: 207, atk: 194, def: 110, spa: 72, spd: 90, spe: 107 });
+  assert.equal(getMemberStats(rillaboom, { ...member, nature: 'Serious' }).total.atk, 177);
+  assert.equal(getMemberStats(catalog.byId.get('raichumegay'), member).base.spa, 180);
 });

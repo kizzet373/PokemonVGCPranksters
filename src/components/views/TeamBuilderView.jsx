@@ -1,27 +1,33 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronLeft, ChevronRight, Copy, LayoutGrid, Plus, Search, Shield, Trash2, X } from 'lucide-react';
 import { toID } from '@smogon/calc';
+import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
-  buildTeamCatalog, exportShowdown, generation, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
+  buildTeamCatalog, exportShowdown, generation, getMemberStats, importTeams, makeMember, makeTeam, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 
 async function loadCatalog() {
+  const descriptionsRequest = loadChampionsDescriptions();
   const index = await loadUsageIndex();
   const scope = defaultMetaScope(index.scopes);
   const full = index.scopes.find((entry) => entry.id === 'full') ?? scope;
-  const [learnsets, usage, itemUsage, moveUsage, spreads, pokemon, mega] = await Promise.all([
+  const [learnsets, usage, itemUsage, moveUsage, spreads, pokemon, mega, descriptions] = await Promise.all([
     loadRawDocument('champions_learnsets'), loadUsageReport(scope, 'pokemon', { separateMegas: true }),
     loadUsageReport(full, 'items'), loadRawDocument('calc_move_usage').catch(() => null),
     loadChampionsSpreads(scope).catch(() => null), loadRawDocument('pokemon_stats'), loadRawDocument('champions_mega_metadata'),
+    descriptionsRequest,
   ]);
-  return buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage: moveUsage?.scopeId === scope.id ? moveUsage : null,
-    spreads, pokemonStats: { ...pokemon, mega }, metaScope: scope });
+  return {
+    ...buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage: moveUsage?.scopeId === scope.id ? moveUsage : null,
+      spreads, pokemonStats: { ...pokemon, mega }, metaScope: scope }),
+    moveStats: descriptions?.moveStats,
+  };
 }
 
 function initialLibrary() {
@@ -138,6 +144,7 @@ function FieldSelect({ label, value, options, onChange, empty = 'None', disabled
 function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, onRemove }) {
   const moves = useMemo(() => moveOptions(catalog, species), [catalog, species]);
   const points = totalPoints(member.points);
+  const stats = getMemberStats(species, member);
   const nature = natures.find((entry) => entry.name === member.nature);
   const topItems = (species?.report?.topItems ?? []).map(({ item }) => catalog.items.find((name) => toID(name) === toID(item))).filter(Boolean);
   const items = species?.mega ? [species.mega.item] : [...new Set([...topItems, ...catalog.items])];
@@ -164,10 +171,12 @@ function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, 
     </div>
     {species?.megaAbility && <p className="tb-mega-ability">Mega ability <ChampionsDescription kind="abilities" name={species.megaAbility}><strong>{species.megaAbility}</strong></ChampionsDescription></p>}
     <div className="tb-editor-section"><h3>Moves</h3>
-      <div className="tb-editor-fields">{member.moves.map((selected, index) => {
+      <div className="tb-editor-fields tb-moves">{member.moves.map((selected, index) => {
         const available = moves.filter((move) => move.name === selected || !member.moves.includes(move.name));
         const display = (popular) => available.filter((move) => Boolean(move.isPopular) === popular).map((move) => <option key={move.id} value={move.name}>{move.name}</option>);
-        const type = generation.moves.get(toID(selected))?.type;
+        const id = toID(selected);
+        const type = generation.moves.get(id)?.type;
+        const [power, accuracy] = catalog.moveStats?.[id] ?? [];
         return <div key={index} className="tb-move">
           {type ? <TypeIcon type={type} /> : <span className="tb-type" aria-hidden="true" />}
           <select aria-label={`Move ${index + 1}`} value={selected} onChange={(event) => onEdit({ moves: member.moves.map((move, i) => i === index ? event.target.value : move) })}>
@@ -176,17 +185,28 @@ function MemberEditor({ member, species, catalog, slot, onEdit, onPick, onMove, 
             {available.some((move) => move.isPopular) && <optgroup label="Most played">{display(true)}</optgroup>}
             <optgroup label="All other moves">{display(false)}</optgroup>
           </select>
-          <ChampionsDescription kind="moves" name={selected} label={selected} />
+          <div className="tb-move-stats">
+            {selected && <>
+              <span><abbr title="Base power">BP</abbr> <strong>{power || '\u2013'}</strong></span>
+              <span><abbr title="Accuracy">Acc.</abbr> <strong>{accuracy === true ? 'No check' : accuracy == null ? '\u2013' : `${accuracy}%`}</strong></span>
+              <ChampionsDescription kind="moves" name={selected} label={selected} />
+            </>}
+          </div>
         </div>;
       })}</div>
     </div>
-    <div className="tb-editor-section"><header><h3>Stat points</h3><output>{points} / {maxPoints}</output></header>
-      <div className="tb-points">{spreadStats.map((stat, index) => <label className="tb-field" key={stat}>
-        <span className={nature?.plus !== nature?.minus ? nature?.plus === stat ? 'tb-positive' : nature?.minus === stat ? 'tb-negative' : '' : ''}>{statLabels[index]}</span>
-        <select aria-label={`${statLabels[index]} stat points`} value={member.points[stat]} onChange={(event) => onEdit({ points: { ...member.points, [stat]: Number(event.target.value) } })}>
-          {Array.from({ length: Math.min(maxPerStat, maxPoints - points + member.points[stat]) + 1 }, (_, value) => <option key={value} value={value}>{value}</option>)}
-        </select>
-      </label>)}</div>
+    <div className="tb-editor-section"><header><h3 id="tb-stats-heading">Stats</h3><output aria-label="Stat points invested">{points} / {maxPoints}</output></header>
+      <table className="tb-points" aria-labelledby="tb-stats-heading">
+        <thead><tr><th scope="col">Stat</th><th scope="col">Champions Base</th><th scope="col">Stat Points</th><th scope="col">Total</th></tr></thead>
+        <tbody>{spreadStats.map((stat, index) => <tr key={stat}>
+          <th scope="row" className={nature?.plus !== nature?.minus ? nature?.plus === stat ? 'tb-positive' : nature?.minus === stat ? 'tb-negative' : '' : ''}>{statLabels[index]}</th>
+          <td>{stats?.base[stat] ?? '\u2013'}</td>
+          <td><select aria-label={`${statLabels[index]} stat points`} value={member.points[stat]} onChange={(event) => onEdit({ points: { ...member.points, [stat]: Number(event.target.value) } })}>
+            {Array.from({ length: Math.min(maxPerStat, maxPoints - points + member.points[stat]) + 1 }, (_, value) => <option key={value} value={value}>{value}</option>)}
+          </select></td>
+          <td>{stats?.total[stat] ?? '\u2013'}</td>
+        </tr>)}</tbody>
+      </table>
     </div>
   </section>;
 }

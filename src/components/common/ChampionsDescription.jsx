@@ -1,21 +1,8 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Info } from 'lucide-react';
-import { publicDataUrl } from '../../data/publicDataUrl';
+import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { toId } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
-
-let descriptionRequest;
-function loadDescriptions() {
-  descriptionRequest ??= fetch(publicDataUrl('champions-descriptions.json'))
-    .then((response) => {
-      if (!response.ok) throw new Error('Descriptions unavailable');
-      return response.json();
-    }).catch(() => {
-      descriptionRequest = undefined;
-      return null;
-    });
-  return descriptionRequest;
-}
 
 export function ChampionsDescription({ kind, name, label, children, className = '' }) {
   const [open, setOpen] = useState(false);
@@ -48,12 +35,12 @@ export function ChampionsDescription({ kind, name, label, children, className = 
   useEffect(() => {
     if (!open) return;
     let ignore = false;
-    loadDescriptions().then((data) => {
+    loadChampionsDescriptions().then((data) => {
       if (!ignore) {
         const id = toId(name);
-        const accuracy = kind === 'moves' ? data?.accuracy?.[id] : undefined;
+        const accuracy = kind === 'moves' ? data?.moveStats?.[id]?.[1] ?? data?.accuracy?.[id] : undefined;
         const description = data?.[kind]?.[id] ?? 'No Champions description available.';
-        setText({ name, value: accuracy ? `${description} Accuracy: ${accuracy}%.` : description });
+        setText({ name, value: typeof accuracy === 'number' ? `${description} Accuracy: ${accuracy}%.` : description });
       }
     });
     return () => { ignore = true; };

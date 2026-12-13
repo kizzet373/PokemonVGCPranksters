@@ -87,6 +87,7 @@
 
 .tb-field :is(input, select, textarea),
 .tb-move select,
+.tb-points select,
 .tb-search input {
   display: block;
   width: 100%;
@@ -172,9 +173,37 @@
 .tb-editor-section output { margin-bottom: 8px; color: var(--tb-teal); font-size: 0.8rem; }
 .tb-mega-ability { margin: 9px 0 0; color: var(--tb-muted); font-size: 0.8rem; }
 .tb-mega-ability strong { margin-inline-start: 4px; color: var(--tb-teal); }
-.tb-move { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
-.tb-points { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.tb-points select { padding-inline: 5px 2px; }
+.tb-move { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 6px; }
+.tb-move select { text-overflow: ellipsis; }
+.tb-move-stats {
+  display: flex;
+  align-items: center;
+  grid-column: 2 / -1;
+  gap: 2px 9px;
+  min-height: 28px;
+  color: var(--tb-muted);
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+
+  span { white-space: nowrap; }
+  abbr { text-decoration: none; }
+  strong { color: var(--tb-text); }
+  .champions-description { margin-inline-start: auto; }
+}
+
+.tb-points {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+
+  :is(th, td) { padding: 4px; text-align: center; border-bottom: 1px solid #1e3044; }
+  :is(th, td):first-child { text-align: left; }
+  thead th { color: var(--tb-muted); font-size: 0.74rem; }
+  tbody td:last-child { color: var(--tb-teal); font-weight: 800; }
+  select { width: min(100%, 72px); margin-inline: auto; }
+}
 
 .tb-coverage {
   min-width: 0;
@@ -265,11 +294,11 @@
   .tb-slot { min-height: 67px; padding-block: 4px; }
   .tb-editor-head { grid-template-columns: auto minmax(0, 1fr); }
   .tb-editor-actions { grid-column: 1 / -1; }
-  .tb-field :is(input, select, textarea), .tb-search input, .tb-move select { font-size: 1rem; }
+  .tb-field :is(input, select, textarea), .tb-search input, .tb-move select, .tb-points select { font-size: 1rem; }
 }
 
 @media (max-width: 360px) {
   .tb-library { grid-template-columns: minmax(0, 1fr) auto; }
   .tb-library > :first-child { grid-column: 1 / -1; }
-  .tb-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tb-moves { grid-template-columns: minmax(0, 1fr); }
 }

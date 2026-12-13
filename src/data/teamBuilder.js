@@ -1,5 +1,7 @@
 import { Sets, Teams } from '@pkmn/sets';
 import { Generations, toID } from '@smogon/calc';
+import { Generations as ChampionsGenerations, calcStat } from '../vendor/champions-calc.js';
+import { getAdjustedCalcStats } from '../utils/championStats.js';
 import { getLearnsetMoveIds } from './championsLearnsets.js';
 import { getObservedSpread, spreadStats } from './championsSpreads.js';
 import { rankCalcMoveOptions } from './calcMoveOptions.js';
@@ -10,6 +12,7 @@ export const maxPoints = 66;
 export const maxPerStat = 32;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
+const championsGeneration = ChampionsGenerations.get(0);
 export const natures = [...generation.natures].sort((a, b) => a.name.localeCompare(b.name));
 const blankPoints = () => Object.fromEntries(spreadStats.map((stat) => [stat, 0]));
 const asText = (value, max = 100) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -47,6 +50,18 @@ export function readLibrary(storage) {
 
 export function totalPoints(points) {
   return spreadStats.reduce((sum, key) => sum + (points?.[key] ?? 0), 0);
+}
+
+export function getMemberStats(species, member) {
+  const rawStats = species && (championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
+  if (!rawStats) return null;
+
+  return {
+    base: getAdjustedCalcStats(rawStats),
+    total: Object.fromEntries(spreadStats.map((stat) => [stat,
+      calcStat(championsGeneration, stat, rawStats[stat], 31, member.points[stat], 50, member.nature || 'Serious'),
+    ])),
+  };
 }
 
 export function buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage, spreads, pokemonStats, metaScope }) {
