@@ -21,7 +21,7 @@ function PokemonAggregateList({ entries, kind, title, variant = kind }) {
             <span>
               {isItem ? (
                 <NameWithSprite kind="items" name={entry.item} fallback="No Item">
-                  <strong>{formatPascalCase(entry.item, 'No Item')}</strong>
+                  <ChampionsDescription kind="items" name={entry.item}><strong>{formatPascalCase(entry.item, 'No Item')}</strong></ChampionsDescription>
                 </NameWithSprite>
               ) : (
                 <ChampionsDescription kind="abilities" name={entry.ability}><strong>{formatPascalCase(entry.ability, 'No Ability')}</strong></ChampionsDescription>
@@ -58,7 +58,7 @@ export function PokemonSetBreakdown({ pokemon }) {
                 <RankPill>{set.rank}</RankPill>
                 <span>
                   <NameWithSprite kind="items" name={set.item} fallback="No Item">
-                    <strong>{formatPascalCase(set.item, 'No Item')}</strong>
+                    <ChampionsDescription kind="items" name={set.item}><strong>{formatPascalCase(set.item, 'No Item')}</strong></ChampionsDescription>
                   </NameWithSprite>
                   <small><ChampionsDescription kind="abilities" name={set.ability}>{formatPascalCase(set.ability, 'No Ability')}</ChampionsDescription></small>
                 </span>

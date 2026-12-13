@@ -50,8 +50,7 @@ export function NameCell({ category, rank, row }) {
       <RankPill>{rank}</RankPill>
       <span>
         <NameWithSprite kind={category} name={row.original.name}>
-          {category === 'moves' ? <ChampionsDescription kind="moves" name={row.original.name}><strong>{formatPascalCase(row.original.name)}</strong></ChampionsDescription>
-            : <strong>{formatPascalCase(row.original.name)}</strong>}
+          <ChampionsDescription kind={category} name={row.original.name}><strong>{formatPascalCase(row.original.name)}</strong></ChampionsDescription>
         </NameWithSprite>
       </span>
     </div>
@@ -160,7 +159,7 @@ export function TopSetsCell({ row }) {
     <div className="set-list">
       <span className="set-pill">
         <NameWithSprite kind="items" name={set.item} fallback="No Item">
-          <strong>{formatPascalCase(set.item, 'No Item')}</strong>
+          <ChampionsDescription kind="items" name={set.item}><strong>{formatPascalCase(set.item, 'No Item')}</strong></ChampionsDescription>
         </NameWithSprite>
         <small>
           <ChampionsDescription kind="abilities" name={set.ability}>{formatPascalCase(set.ability, 'No Ability')}</ChampionsDescription> - {formatPercent(set.pokemonUsagePercent)}

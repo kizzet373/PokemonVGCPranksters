@@ -259,11 +259,14 @@ function MemberEditor({ member, species, catalog, occupied, slot, onEdit, onPick
     </header>
     <div className="tb-editor-fields">
       <SlotPokemonField catalog={catalog} occupied={occupied} selectedId={member.species} selectedName={speciesName} onPick={onPick} />
-      <div className="tb-ability-picker">
+      <div className="tb-described-picker">
         <FieldSelect label={species?.mega ? 'Base ability' : 'Ability'} value={member.ability} options={species?.abilities ?? []} onChange={(ability) => onEdit({ ability })} />
         <ChampionsDescription kind="abilities" name={member.ability} label={member.ability} />
       </div>
-      <FieldSelect label="Item" value={member.item} options={items} disabled={Boolean(species?.mega)} onChange={(item) => onEdit({ item })} />
+      <div className="tb-described-picker">
+        <FieldSelect label="Item" value={member.item} options={items} disabled={Boolean(species?.mega)} onChange={(item) => onEdit({ item })} />
+        <ChampionsDescription kind="items" name={member.item} label={member.item} />
+      </div>
       <FieldSelect label="Nature" value={member.nature} options={natures.map(({ name }) => name)} onChange={(nextNature) => onEdit({ nature: nextNature })} />
     </div>
     {species?.megaAbility && <p className="tb-mega-ability">Mega ability <ChampionsDescription kind="abilities" name={species.megaAbility}><strong>{species.megaAbility}</strong></ChampionsDescription></p>}

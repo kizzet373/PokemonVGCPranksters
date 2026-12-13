@@ -81,8 +81,7 @@ function MobileUsageDetailCard({ category, rank, row }) {
       <MobileIdentityField rank={rank}>
         <span className="mobile-card__title-line">
           <NameWithSprite kind={category} name={entry.name}>
-            {category === 'moves' ? <ChampionsDescription kind="moves" name={entry.name}><strong>{formatPascalCase(entry.name)}</strong></ChampionsDescription>
-              : <strong>{formatPascalCase(entry.name)}</strong>}
+            <ChampionsDescription kind={category} name={entry.name}><strong>{formatPascalCase(entry.name)}</strong></ChampionsDescription>
           </NameWithSprite>
         </span>
       </MobileIdentityField>

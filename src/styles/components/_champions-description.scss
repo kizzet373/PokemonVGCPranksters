@@ -38,9 +38,10 @@
   inset: auto;
   margin: 0;
   width: max-content;
-  max-width: min(322px, calc(100vw - 16px));
-  max-height: min(50dvh, 238px);
+  max-width: min(370px, calc(100vw - 16px));
+  max-height: min(60dvh, 336px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 9px 11px;
   border: 1px solid #527594;
   border-radius: 7px;
@@ -57,8 +58,21 @@
   > strong { display: block; margin-bottom: 3px; color: #a8e9d8; font-size: inherit; }
 }
 
+.champions-description__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #36516d;
+  color: #b2c8df;
+  font-size: 0.76rem;
+
+  b { margin-inline-start: 3px; color: #f5faff; font-variant-numeric: tabular-nums; }
+}
+
 .pokemon-learnset__list .pokemon-learnset__name { grid-column: 2; }
 .damage-calc-move-picker--description { grid-template-columns: max-content minmax(0, 1fr) auto; }
-.damage-calc-ability-picker, .tb-ability-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-width: 0; }
-.damage-calc-ability-picker { align-items: center; }
-.tb-ability-picker .champions-description { padding-bottom: 3px; }
+.damage-calc-described-picker, .tb-described-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; min-width: 0; }
+.damage-calc-described-picker { align-items: center; }
+.tb-described-picker .champions-description { padding-bottom: 3px; }

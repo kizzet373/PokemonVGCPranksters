@@ -54,8 +54,8 @@ export function parseDescriptions(source, declarationName) {
   return Object.fromEntries(declaration.initializer.properties.filter(ts.isPropertyAssignment).flatMap((entry) => {
     const id = entry.name.text ?? '';
     const champions = property(entry.initializer, 'champions');
-    const description = readText(champions, 'shortDesc') || readText(champions, 'desc')
-      || readText(entry.initializer, 'shortDesc') || readText(entry.initializer, 'desc');
+    const description = readText(champions, 'desc') || readText(champions, 'shortDesc')
+      || readText(entry.initializer, 'desc') || readText(entry.initializer, 'shortDesc');
     return description && /^[a-z0-9]+$/.test(id) ? [[id, description]] : [];
   }));
 }
@@ -66,16 +66,15 @@ async function main() {
     return null;
   });
   try {
-    const kinds = [['moves', 'MovesText'], ['abilities', 'AbilitiesText']];
-    const data = await Promise.all(kinds.map(async ([kind, symbol]) => {
+    const kinds = [['moves', 'MovesText', 500], ['abilities', 'AbilitiesText', 250], ['items', 'ItemsText', 200]];
+    const data = await Promise.all(kinds.map(async ([kind, symbol, minimum]) => {
       const response = await fetch(`${root}${kind}.ts`, { signal: AbortSignal.timeout(20_000) });
       if (!response.ok) throw new Error(`${kind}: HTTP ${response.status}`);
-      return [kind, parseDescriptions(await response.text(), symbol)];
+      const entries = parseDescriptions(await response.text(), symbol);
+      if (Object.keys(entries).length < minimum) throw new Error(`Too few Showdown ${kind} descriptions`);
+      return [kind, entries];
     }));
     const records = Object.fromEntries(data);
-    if (Object.keys(records.moves).length < 500 || Object.keys(records.abilities).length < 250) {
-      throw new Error('Too few Showdown descriptions');
-    }
     const [base, champions] = await Promise.all([baseMoveRulesUrl, moveRulesUrl].map(async (url) => {
       const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
       if (!response.ok) throw new Error(`Move data: HTTP ${response.status} (${url})`);
@@ -90,7 +89,7 @@ async function main() {
       await writeFile(temporary, next);
       await rename(temporary, output);
     }
-    console.log(`Champions descriptions: ${Object.keys(records.moves).length} moves and ${Object.keys(records.abilities).length} abilities.`);
+    console.log(`Champions descriptions: ${kinds.map(([kind]) => `${Object.keys(records[kind]).length} ${kind}`).join(', ')}.`);
   } catch (error) {
     if (!previous) throw error;
     console.warn(`Kept existing Champions descriptions: ${error.message}`);

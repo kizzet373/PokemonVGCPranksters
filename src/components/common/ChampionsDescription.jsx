@@ -6,12 +6,14 @@ import { formatPascalCase } from '../../utils/format';
 
 export function ChampionsDescription({ kind, name, label, children, className = '' }) {
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState();
+  const [details, setDetails] = useState();
   const trigger = useRef(null);
   const popup = useRef(null);
   const timer = useRef(null);
   const pinned = useRef(false);
   const id = useId();
+  const entryId = toId(name);
+  const hasEntry = Boolean(entryId) && !(kind === 'items' && entryId === 'noitem');
   const displayName = label ?? formatPascalCase(name);
 
   function show() {
@@ -33,22 +35,26 @@ export function ChampionsDescription({ kind, name, label, children, className = 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !hasEntry) return;
     let ignore = false;
     loadChampionsDescriptions().then((data) => {
       if (!ignore) {
-        const id = toId(name);
-        const accuracy = kind === 'moves' ? data?.moveStats?.[id]?.[1] ?? data?.accuracy?.[id] : undefined;
-        const description = data?.[kind]?.[id] ?? 'No Champions description available.';
-        setText({ name, value: typeof accuracy === 'number' ? `${description} Accuracy: ${accuracy}%.` : description });
+        setDetails({
+          entryId,
+          kind,
+          description: data?.[kind]?.[entryId],
+          moveStats: kind === 'moves' ? data?.moveStats?.[entryId] : undefined,
+        });
       }
     });
     return () => { ignore = true; };
-  }, [open, name, kind]);
+  }, [open, entryId, kind, hasEntry]);
 
-  const description = text?.name === name ? text.value : 'Loading description...';
+  const currentDetails = details?.entryId === entryId && details.kind === kind ? details : undefined;
+  const description = currentDetails ? currentDetails.description ?? 'No Champions description available.' : 'Loading description...';
+  const [power, accuracy] = currentDetails?.moveStats ?? [];
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || !hasEntry) return;
     const anchor = trigger.current;
     const bubble = popup.current;
     bubble.showPopover();
@@ -91,9 +97,9 @@ export function ChampionsDescription({ kind, name, label, children, className = 
       window.removeEventListener('scroll', scroll, true);
       window.removeEventListener('resize', position);
     };
-  }, [open, description]);
+  }, [open, hasEntry, currentDetails]);
 
-  if (!name) return children ?? null;
+  if (!hasEntry) return children ?? null;
   return <span className={`champions-description ${className}`.trim()}>
     <button ref={trigger} type="button" className="champions-description__trigger"
       aria-label={children ? undefined : `${displayName} description`} aria-describedby={open ? id : undefined}
@@ -111,6 +117,12 @@ export function ChampionsDescription({ kind, name, label, children, className = 
     {open && <span ref={popup} popover="manual" id={id} role="tooltip" className="champions-description__popup"
       onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={scheduleClose}>
       <strong>{displayName}</strong>
+      {kind === 'moves' && currentDetails && (
+        <span className="champions-description__stats">
+          <span>Base Power <b>{power || '\u2013'}</b></span>
+          <span>Accuracy <b>{accuracy === true ? 'No check' : accuracy == null ? '\u2013' : `${accuracy}%`}</b></span>
+        </span>
+      )}
       <span>{description}</span>
     </span>}
   </span>;

@@ -3,11 +3,11 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { buildMoveStats, parseDescriptions, parseMoveRules } from './sync-champions-descriptions.mjs';
 
-test('prefers Champions descriptions over base text and ignores other game overrides', () => {
+test('prefers full text within each game, with Champions overrides taking priority', () => {
   const records = parseDescriptions(`export const MovesText = {
-    'direclaw': { shortDesc: "Wrong chance", champions: { shortDesc: "30% chance" } },
-    fakeout: { shortDesc: "Base", champions: { desc: "Champions full text" } },
-    protect: { desc: "Base full text", gen8: { shortDesc: "Older text" } },
+    'direclaw': { desc: "Wrong chance", champions: { shortDesc: "30% chance" } },
+    fakeout: { shortDesc: "Base", champions: { desc: "Champions full text", shortDesc: "Short" } },
+    protect: { desc: "Base full text", shortDesc: "Base short", gen8: { desc: "Older text" } },
     unnamed: { name: "No effect text" },
   };`, 'MovesText');
   assert.deepEqual(records, { direclaw: '30% chance', fakeout: 'Champions full text', protect: 'Base full text' });
@@ -21,6 +21,10 @@ test('generated text uses Champions-specific mechanics and covers the learnset',
   assert.match(records.abilities.piercingdrill, /1\/4/);
   assert.match(records.abilities.flashfire, /after Mega Evolution/);
   assert.match(records.moves.rockslide, /20%/);
+  assert.match(records.moves.protect, /Fails if the user moves last/);
+  assert.match(records.abilities.intimidate, /behind a substitute/);
+  assert.match(records.items.assaultvest, /only select damaging moves/);
+  assert.match(records.items.slowbronite, /not Galarian Slowbro/);
   assert.deepEqual(records.moveStats.rockslide, [75, 95]);
   assert.deepEqual(records.moveStats.protect, [0, true]);
   assert.deepEqual(records.moveStats.thunderwave, [0, 90]);

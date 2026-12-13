@@ -1743,7 +1743,7 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
       <PokemonSearchRow config={config} id={`${id}-species`} onSpeciesChange={(value) => updateField('species', value)} />
 
       <div className="damage-calc-card__controls">
-        <div className="damage-calc-ability-picker">
+        <div className="damage-calc-described-picker">
           <SearchableField
             className="damage-calc-field"
             id={`${id}-ability`}
@@ -1755,15 +1755,18 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
           />
           <ChampionsDescription kind="abilities" name={config.ability} label={config.ability} />
         </div>
-        <SearchableField
-          className="damage-calc-field"
-          id={`${id}-item`}
-          label="Item"
-          onChange={(value) => updateField('item', value)}
-          options={itemOptionsForSpecies}
-          placeholder="None"
-          value={itemOptionsForSpecies.includes(config.item) ? config.item : ''}
-        />
+        <div className="damage-calc-described-picker">
+          <SearchableField
+            className="damage-calc-field"
+            id={`${id}-item`}
+            label="Item"
+            onChange={(value) => updateField('item', value)}
+            options={itemOptionsForSpecies}
+            placeholder="None"
+            value={itemOptionsForSpecies.includes(config.item) ? config.item : ''}
+          />
+          <ChampionsDescription kind="items" name={config.item} label={config.item} />
+        </div>
       </div>
 
       <hr className="damage-calc-divider" />
