@@ -3,15 +3,18 @@ import { Search } from 'lucide-react';
 import { Generations } from '@smogon/calc';
 import { toId } from '../../utils/championStats';
 import { getTypeIcon } from '../../utils/assets';
+import { typeList } from '../../utils/typeMatchups';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 
 const generation = Generations.get(9);
+const typeOrder = new Map(typeList.map((type, index) => [type, index]));
+const typeRank = (type) => typeOrder.get(toId(type)) ?? typeOrder.size;
 
 export default function PokemonLearnset({ moveIds, loading }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const moves = useMemo(() => [...new Set(moveIds)].map((id) => generation.moves.get(id) ?? { id, name: id })
-    .sort((a, b) => a.name.localeCompare(b.name)), [moveIds]);
+    .sort((a, b) => typeRank(a.type) - typeRank(b.type) || a.name.localeCompare(b.name)), [moveIds]);
   const term = toId(query);
   const filtered = moves.filter((move) => (category === 'All' || category === move.category)
     && (!term || move.id.includes(term) || toId(move.type).includes(term)));
