@@ -33,7 +33,12 @@ export function TypeMatchupGroups({ attackType, defenderTypes, heading: Heading 
   const direction = attackType ? 'offense' : 'defense';
   const groups = groupTypeMatchups({ attackType, defenderTypes });
 
-  return <ul className="type-chart__groups" aria-label={attackType ? `${formatPascalCase(attackType)} outgoing damage multipliers` : 'Incoming damage multipliers'}>
+  return <TypeEffectivenessGroups groups={groups} direction={direction} heading={Heading}
+    label={attackType ? `${formatPascalCase(attackType)} outgoing damage multipliers` : 'Incoming damage multipliers'} />;
+}
+
+export function TypeEffectivenessGroups({ groups, direction, label, heading: Heading }) {
+  return <ul className="type-chart__groups" aria-label={label}>
     {[4, 2, 0.5, 0.25, 0, 1].filter((value) => groups.has(value)).map((value) => (
       <li key={value} className="type-chart__group">
         <Heading className="type-chart__group-label"><EffectValue value={value} />{matchupEffects[value][direction]}</Heading>

@@ -358,6 +358,7 @@
 
   h3 {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 7px;
     padding-bottom: 8px;
@@ -365,7 +366,8 @@
     color: #eaf4ff;
     font-size: 0.92rem;
 
-    svg { color: var(--chart-accent); }
+    svg { color: var(--chart-accent); flex: none; }
+    small { color: var(--chart-text-muted); font-size: 0.72rem; font-weight: 500; }
   }
 
   .type-chart__group {
@@ -381,18 +383,88 @@
   }
 }
 
-.pokemon-modal-type-chart__offense {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 12px 20px;
+.pokemon-modal-type-chart__moves,
+.pokemon-modal-type-chart__coverage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
 
-  section > h4 {
+  > li, > button {
     display: flex;
-    padding: 8px 0 1px;
-    font-size: 0.86rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 5px 8px;
+    min-height: 30px;
+    border: 1px solid var(--chart-line);
+    border-radius: 5px;
+    color: #eaf4ff;
+    background: #132538;
+    font-size: 0.8rem;
   }
 
-  .type-chart__group { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  small { color: var(--chart-text-muted); }
+}
+
+.pokemon-modal-type-chart__coverage-controls button[aria-pressed='true'] {
+  border-color: #65b9a7;
+  color: #e5faf4;
+  background: #194049;
+}
+
+.pokemon-modal-type-chart__move {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  img { flex: none; object-fit: contain; }
+}
+
+.pokemon-modal-type-chart__worst {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    align-content: start;
+    gap: 7px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--chart-line);
+    border-radius: 6px;
+    background: #0d1c2e;
+  }
+}
+
+.pokemon-modal-type-chart__opponent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.85rem;
+
+  .rank, .pokemon-modal-type-chart__types { flex: none; }
+  .name-with-sprite__image { width: 28px; height: 28px; }
+  .pokemon-modal-type-chart__types { display: flex; gap: 3px; margin-inline-start: auto; }
+}
+
+.pokemon-modal-type-chart__hit {
+  display: grid;
+  grid-template-columns: 74px 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+
+  small { color: var(--chart-text-muted); font-size: 0.68rem; }
 }
 
 .type-chart :focus-visible {
@@ -412,6 +484,13 @@
 
 @media (max-width: 700px) {
   .pokemon-modal-type-chart .type-chart__group { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .pokemon-modal-type-chart__moves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > li { display: grid; align-content: start; gap: 2px; }
+    small { padding-inline-start: 21px; }
+  }
   .type-chart__header {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

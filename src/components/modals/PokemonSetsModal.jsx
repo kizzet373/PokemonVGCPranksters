@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Grid3X3, LayoutList, Shield, Swords, Trophy } from 'lucide-react';
+import { BookOpen, Grid3X3, LayoutList, Trophy } from 'lucide-react';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { formKey, indexPokemonStats, learnableMovesForRow } from '../../data/pokemonSearch';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
@@ -17,38 +17,18 @@ import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/ass
 import { typeList } from '../../utils/typeMatchups';
 import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
-import { TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { useViewParams } from '../../hooks/useViewParams';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
 const PokemonTopResults = lazy(() => import('./PokemonTopResults'));
+const PokemonTypeChart = lazy(() => import('./PokemonTypeChart'));
 const modalTabs = [
   { id: 'overview', label: 'Overview', Icon: LayoutList },
   { id: 'learnset', label: 'Learnset', Icon: BookOpen },
   { id: 'type-chart', label: 'Type Chart', Icon: Grid3X3 },
   { id: 'top-results', label: 'Top Results', Icon: Trophy },
 ];
-
-function PokemonTypeChart({ types }) {
-  if (!types.length) return <p className="pokemon-learnset__empty" role="status">Typing unavailable for this Pokemon.</p>;
-
-  return <div className="pokemon-modal-type-chart">
-    <section>
-      <h3><Shield size={17} aria-hidden="true" />Defense</h3>
-      <TypeMatchupGroups defenderTypes={types} heading="h4" />
-    </section>
-    <section>
-      <h3><Swords size={17} aria-hidden="true" />Offense by Type</h3>
-      <div className="pokemon-modal-type-chart__offense">
-        {types.map((type) => <section key={type}>
-          <h4><TypeLabel type={type} /></h4>
-          <TypeMatchupGroups attackType={type} heading="h5" />
-        </section>)}
-      </div>
-    </section>
-  </div>;
-}
 
 function getChampionBaseStats(pokemon, pokemonStatsById) {
   const baseStats = pokemon?.baseStats ?? pokemonStatsById.get(toId(pokemon?.name))?.baseStats;
@@ -137,7 +117,6 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const { params, updateParams } = useViewParams();
   const tab = modalTabs.find(({ id }) => id === params.get('tab'))?.id ?? 'overview';
-  const panelRef = React.useRef(null);
   const [learnsets, setLearnsets] = useState();
   const id = useId();
   const pokemonStatsById = useMemo(
@@ -234,7 +213,11 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
           </li>)}</ul>
           </section>}
         </>}
-      </> : tab === 'type-chart' ? <PokemonTypeChart types={types} /> : tab === 'top-results' ? (
+      </> : tab === 'type-chart' ? (
+        <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading matchups...</p>}>
+          <PokemonTypeChart types={types} pokemon={meta} opponents={pokemonEntries} statsByName={statsByName} />
+        </Suspense>
+      ) : tab === 'top-results' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading results...</p>}>
           <PokemonTopResults pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} />
         </Suspense>
