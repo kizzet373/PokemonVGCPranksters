@@ -3,7 +3,9 @@ import { SlidersHorizontal } from 'lucide-react';
 import { DataTable } from '../table';
 import { CategoryDataView } from '../common/CategoryDataView';
 import { formKey, indexPokemonStats, matchesPokemonSearch, searchTerms } from '../../data/pokemonSearch';
-import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters } from '../../data/pokemonFilters';
+import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters, pokemonFilterParams, readPokemonFilters } from '../../data/pokemonFilters';
+import typeMatchups from '../../data/type-matchups.json';
+import { useViewParams } from '../../hooks/useViewParams';
 import { withPokedexMeta } from '../../data/pokedexMeta';
 import { loadRawDocument } from '../../data/reportDataClient';
 import { getAdjustedChampionStats } from '../../utils/championStats';
@@ -13,17 +15,22 @@ import { viewConfigs } from './viewConfigs';
 import { publicDataUrl } from '../../data/publicDataUrl';
 
 export function PokemonView() {
-  const [mode, setMode] = useState('meta');
+  const { params, updateParams } = useViewParams();
+  const mode = params.get('mode') === 'pokedex' ? 'pokedex' : 'meta';
   const [dexRows, setDexRows] = useState();
-  const [separateMegas, setSeparateMegas] = useState(false);
+  const separateMegas = params.get('split') === '1';
   const [learnsets, setLearnsets] = useState(null);
   const [pokemonStats, setPokemonStats] = useState(null);
-  const [modeFilters, setModeFilters] = useState({ meta: emptyPokemonFilters, pokedex: emptyPokemonFilters });
   const [showFilters, setShowFilters] = useState(false);
-  const filters = modeFilters[mode];
+  const filters = useMemo(() => readPokemonFilters(params, typeMatchups.types), [params]);
   const filterCount = countPokemonFilters(filters);
   const pokedex = mode === 'pokedex';
   const splitReport = pokedex || separateMegas;
+  function setMode(next) {
+    if (next === mode) return;
+    updateParams({ mode: next === 'meta' ? null : next, detail: null, tab: null, pick: null, sort: null, dir: null,
+      ...pokemonFilterParams(emptyPokemonFilters) });
+  }
   const loadPokemonStats = useCallback(
     (scope) => viewConfigs.pokemon.loadStats(scope, { separateMegas: splitReport }),
     [splitReport],
@@ -80,12 +87,13 @@ export function PokemonView() {
         <button type="button" aria-pressed={!pokedex} onClick={() => setMode('meta')}>Meta</button>
         <button type="button" aria-pressed={pokedex} onClick={() => setMode('pokedex')}>Pok&eacute;dex</button>
       </div>}
-      renderTable={({ rows, scope, search, setSearch }) => pokedex && !dexRows
+      renderTable={({ rows, scope, search, setSearch, reportReady }) => pokedex && !dexRows
         ? <section className="table-panel table-panel--loading" role="status">{dexRows === null ? 'Could not load the Pok\u00e9dex.' : 'Loading Pok\u00e9dex...'}</section> : (
         <DataTable
           key={mode}
           category="pokemon"
           pokedex={pokedex}
+          reportReady={reportReady}
           separateMegas={splitReport}
           data={rows}
           scope={scope}
@@ -96,7 +104,8 @@ export function PokemonView() {
           toolbarControls={(
             <div className="pokemon-table-controls">
               {!pokedex && <label className="table-toggle">
-                <input checked={separateMegas} onChange={(event) => setSeparateMegas(event.target.checked)} type="checkbox" />
+                <input checked={separateMegas} onChange={(event) => updateParams({ split: event.target.checked ? '1' : null,
+                  scope: scope?.id, detail: null, tab: null, pick: null })} type="checkbox" />
                 <span>Split Megas</span>
               </label>}
               <button className="pokemon-filter-button" type="button" aria-haspopup="dialog" onClick={() => setShowFilters(true)}>
@@ -108,7 +117,7 @@ export function PokemonView() {
       )}
     />
     {showFilters && <PokemonFiltersModal pokedex={pokedex} filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => {
-      setModeFilters((current) => ({ ...current, [mode]: next })); setShowFilters(false);
+      updateParams(pokemonFilterParams(next)); setShowFilters(false);
     }} />}</>
   );
 }

@@ -19,6 +19,7 @@ import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
 import { TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { useViewParams } from '../../hooks/useViewParams';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
 const PokemonTopResults = lazy(() => import('./PokemonTopResults'));
@@ -149,7 +150,9 @@ function ObservedSpreadStrip({ pokemon, scope }) {
 
 export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, pokedex = false, separateMegas = false }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
-  const [tab, setTab] = useState('overview');
+  const { params, updateParams } = useViewParams();
+  const tab = modalTabs.find(({ id }) => id === params.get('tab'))?.id ?? 'overview';
+  const panelRef = React.useRef(null);
   const [learnsets, setLearnsets] = useState();
   const id = useId();
   const pokemonStatsById = useMemo(
@@ -193,9 +196,8 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
 
   function selectTab(next) {
     if (next === tab) return;
-    setTab(next);
-    const panel = document.getElementById(`${id}-panel`);
-    if (panel) panel.scrollTop = 0;
+    updateParams({ tab: next === 'overview' ? null : next }, { replace: true });
+    document.getElementById(`${id}-panel`)?.scrollTo({ top: 0 });
   }
 
   return createPortal(

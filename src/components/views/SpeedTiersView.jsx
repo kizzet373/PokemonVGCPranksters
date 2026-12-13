@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Gauge, Search } from 'lucide-react';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { formKey } from '../../data/pokemonSearch';
+import { resolveViewScope } from '../../data/viewParams';
+import { useViewParams } from '../../hooks/useViewParams';
 import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { formatMonth, formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
@@ -242,7 +244,9 @@ export function SpeedTiersView() {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const [scope, setScope] = useState(null);
   const [loadError, setLoadError] = useState(false);
-  const [search, setSearch] = useState('');
+  const { params, updateParams } = useViewParams();
+  const requestedScope = params.get('scope');
+  const search = params.get('q') ?? '';
   const listRef = useRef(null);
   const query = formKey(search);
   const pokemonStatsById = useMemo(
@@ -266,7 +270,7 @@ export function SpeedTiersView() {
 
     Promise.all([
       loadUsageIndex().then(async (index) => {
-        const scope = defaultMetaScope(index.scopes);
+        const scope = resolveViewScope(index.scopes, requestedScope, defaultMetaScope(index.scopes)?.id);
         if (!scope) throw new Error('No meta scope available');
         return { scope, usageStats: await loadUsageReport(scope, 'pokemon', { separateMegas: true }) };
       }),
@@ -284,7 +288,7 @@ export function SpeedTiersView() {
     return () => {
       ignored = true;
     };
-  }, []);
+  }, [requestedScope]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
@@ -309,7 +313,7 @@ export function SpeedTiersView() {
           <label className="search-box">
             <Search size={17} aria-hidden="true" />
             <input type="search" aria-label="Search Pokemon" placeholder="Search Pokemon" value={search}
-              onChange={(event) => setSearch(event.target.value)} />
+              onChange={(event) => updateParams({ q: event.target.value, scope: scope?.id }, { replace: true })} />
           </label>
           <div className="speed-tiers__summary" role="status">
             <strong>{isReady ? formatNumber(visibleTiers.count) : '\u2013'}</strong>

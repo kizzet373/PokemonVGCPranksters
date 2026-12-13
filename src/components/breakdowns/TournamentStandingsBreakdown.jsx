@@ -7,11 +7,13 @@ import { getPokemonSprite } from '../../utils/assets';
 import { NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
+import { useViewParams } from '../../hooks/useViewParams';
 
 export function TournamentStandingsBreakdown({ standings }) {
   const scrollRef = useRef(null);
   const listId = useId();
-  const [query, setQuery] = useState('');
+  const { params, updateParams, closeDetails } = useViewParams();
+  const query = params.get('player') ?? '';
   const [expanded, setExpanded] = useState(() => new Set());
   const sortedStandings = useMemo(() => standings.map((standing, key) => ({ standing, key }))
     .sort((a, b) => compareTournamentStandings(a.standing, b.standing)), [standings]);
@@ -41,7 +43,13 @@ export function TournamentStandingsBreakdown({ standings }) {
         <label className="search-box">
           <Search size={16} aria-hidden="true" />
           <input type="search" aria-label="Search players" aria-controls={listId} placeholder="Search players" value={query}
-            onChange={(event) => { setQuery(event.target.value); if (scrollRef.current) scrollRef.current.scrollTop = 0; }} />
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                closeDetails();
+              }
+            }}
+            onChange={(event) => { updateParams({ player: event.target.value }, { replace: true }); if (scrollRef.current) scrollRef.current.scrollTop = 0; }} />
         </label>
         <small className="row-count" role="status">{results.length} {results.length === 1 ? 'player' : 'players'}</small>
       </div>

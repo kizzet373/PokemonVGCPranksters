@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowDown, ArrowRight, Grid3X3, Shield, Swords, X } from 'lucide-react';
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase } from '../../utils/format';
 import { multiplierFor, typeList } from '../../utils/typeMatchups';
 import { EffectValue, matchupEffects, TypeLabel, TypeMatchupGroups } from '../common/TypeMatchupGroups';
+import { useViewParams } from '../../hooks/useViewParams';
+
+const validType = (value, fallback = '') => typeList.includes(value) ? value : fallback;
 
 function TypeMatrix() {
-  const [attack, setAttack] = useState('');
-  const [defense, setDefense] = useState('');
+  const { params, updateParams } = useViewParams();
+  const attack = validType(params.get('attack'));
+  const defense = validType(params.get('defense'));
 
   return (
     <div className="type-chart__matrix-panel">
@@ -17,7 +21,7 @@ function TypeMatrix() {
             <li key={value}><EffectValue value={value} compact />{matchupEffects[value].legend}</li>
           ))}
         </ul>
-        <button className="type-chart__clear" type="button" title="Clear highlights" aria-label="Clear highlights" disabled={!attack && !defense} onClick={() => { setAttack(''); setDefense(''); }}>
+        <button className="type-chart__clear" type="button" title="Clear highlights" aria-label="Clear highlights" disabled={!attack && !defense} onClick={() => updateParams({ attack: null, defense: null })}>
           <X size={16} aria-hidden="true" />
         </button>
       </div>
@@ -33,7 +37,7 @@ function TypeMatrix() {
               </th>
               {typeList.map((type) => (
                 <th key={type} scope="col">
-                  <button type="button" aria-label={`Highlight defending ${type}`} aria-pressed={defense === type} title={`Defending ${formatPascalCase(type)}`} onClick={() => setDefense(defense === type ? '' : type)}>
+                  <button type="button" aria-label={`Highlight defending ${type}`} aria-pressed={defense === type} title={`Defending ${formatPascalCase(type)}`} onClick={() => updateParams({ defense: defense === type ? null : type })}>
                     <TypeLabel type={type} />
                   </button>
                 </th>
@@ -44,7 +48,7 @@ function TypeMatrix() {
             {typeList.map((attackType) => (
               <tr key={attackType}>
                 <th scope="row">
-                  <button type="button" aria-label={`Highlight attacking ${attackType}`} aria-pressed={attack === attackType} title={`Attacking ${formatPascalCase(attackType)}`} onClick={() => setAttack(attack === attackType ? '' : attackType)}>
+                  <button type="button" aria-label={`Highlight attacking ${attackType}`} aria-pressed={attack === attackType} title={`Attacking ${formatPascalCase(attackType)}`} onClick={() => updateParams({ attack: attack === attackType ? null : attackType })}>
                     <TypeLabel type={attackType} />
                   </button>
                 </th>
@@ -81,25 +85,23 @@ function TypeSelect({ label, value, onChange, optional = false, excluded }) {
 }
 
 function MatchupExplorer() {
-  const [direction, setDirection] = useState('defense');
-  const [primary, setPrimary] = useState('fire');
-  const [secondary, setSecondary] = useState('');
-  const isDefense = direction === 'defense';
+  const { params, updateParams } = useViewParams();
+  const isDefense = params.get('direction') !== 'offense';
+  const primary = validType(params.get('primary'), 'fire');
+  const secondary = params.get('secondary') !== primary ? validType(params.get('secondary')) : '';
   const defenderTypes = secondary ? [primary, secondary] : [primary];
 
   return (
     <div className="type-chart__explorer">
       <div className="type-chart__explorer-controls">
         <div className="type-chart__segments" role="group" aria-label="Matchup direction">
-          <button type="button" aria-pressed={isDefense} onClick={() => setDirection('defense')}><Shield size={16} aria-hidden="true" /> Defense</button>
-          <button type="button" aria-pressed={!isDefense} onClick={() => setDirection('offense')}><Swords size={16} aria-hidden="true" /> Offense</button>
+          <button type="button" aria-pressed={isDefense} onClick={() => updateParams({ direction: null })}><Shield size={16} aria-hidden="true" /> Defense</button>
+          <button type="button" aria-pressed={!isDefense} onClick={() => updateParams({ direction: 'offense' })}><Swords size={16} aria-hidden="true" /> Offense</button>
         </div>
         <div className="type-chart__selects">
-          <TypeSelect label={isDefense ? 'Defending type' : 'Attacking type'} value={primary} onChange={(type) => {
-            setPrimary(type);
-            if (secondary === type) setSecondary('');
-          }} />
-          {isDefense ? <TypeSelect label="Second type" value={secondary} onChange={setSecondary} optional excluded={primary} /> : null}
+          <TypeSelect label={isDefense ? 'Defending type' : 'Attacking type'} value={primary}
+            onChange={(type) => updateParams({ primary: type, secondary: secondary === type ? null : secondary })} />
+          {isDefense ? <TypeSelect label="Second type" value={secondary} onChange={(type) => updateParams({ secondary: type })} optional excluded={primary} /> : null}
         </div>
       </div>
 
@@ -109,7 +111,9 @@ function MatchupExplorer() {
 }
 
 export function TypeChartView() {
-  const [mode, setMode] = useState('chart');
+  const { params, updateParams } = useViewParams();
+  const mode = params.get('mode') === 'matchups' ? 'matchups' : 'chart';
+  const setMode = (next) => updateParams({ mode: next === 'chart' ? null : next });
 
   return (
     <section className="workspace type-chart" aria-labelledby="type-chart-title">

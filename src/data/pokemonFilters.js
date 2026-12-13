@@ -8,6 +8,32 @@ export const pokemonRangeFields = [
 
 export const emptyPokemonFilters = { types: [], ranges: {} };
 
+export function readPokemonFilters(params, validTypes) {
+  const types = [...new Set((params.get('types') ?? '').split(','))]
+    .filter((type) => validTypes.includes(type)).slice(0, 2);
+  const ranges = {};
+  for (const { key, ceiling, percentage } of pokemonRangeFields) {
+    const readBound = (bound) => {
+      const raw = params.get(`${key}-${bound}`)?.trim() ?? '';
+      const value = Number(raw);
+      return raw && Number.isFinite(value) && value >= 0 && value <= ceiling
+        && (percentage || Number.isInteger(value)) ? raw : '';
+    };
+    const min = readBound('min');
+    const max = readBound('max');
+    if ((min || max) && (min === '' || max === '' || Number(min) <= Number(max))) ranges[key] = { min, max };
+  }
+  return { types, ranges };
+}
+
+export function pokemonFilterParams({ types, ranges }) {
+  return {
+    types: types.join(','),
+    ...Object.fromEntries(pokemonRangeFields.flatMap(({ key }) =>
+      ['min', 'max'].map((bound) => [`${key}-${bound}`, ranges[key]?.[bound] ?? null]))),
+  };
+}
+
 export function countPokemonFilters({ types, ranges }) {
   return types.length + Object.values(ranges).filter(({ min, max }) => min !== '' || max !== '').length;
 }

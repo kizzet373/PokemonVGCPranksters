@@ -7,6 +7,7 @@ import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/rep
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase, formatScopeLabel } from '../../utils/format';
 import { multiplierFor, typeList } from '../../utils/typeMatchups';
+import { useViewParams } from '../../hooks/useViewParams';
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const multiplierLabels = {
@@ -111,10 +112,16 @@ function HellTypeRow({ disabled, guess, onStep, result, type }) {
 }
 
 export function TypeCheckView() {
+  const { params, updateParams } = useViewParams();
+  const requested = params.get('mode');
+  const mode = Object.hasOwn(TYPE_CHECK_CONFIG, requested) ? requested : 'easy';
+  return <TypeCheckGame key={mode} mode={mode} onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
+}
+
+function TypeCheckGame({ mode, onModeChange }) {
   const [monthUsage, setMonthUsage] = useState(null);
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const [metaScope, setMetaScope] = useState(null);
-  const [mode, setMode] = useState('easy');
   const [round, setRound] = useState(null);
   const [selected, setSelected] = useState(1);
   const [matrixGuesses, setMatrixGuesses] = useState(() => Object.fromEntries(typeList.map((type) => [type, 1])));
@@ -162,7 +169,10 @@ export function TypeCheckView() {
   };
 
   const next = (newMode = mode, resetScore = false) => {
-    setMode(newMode);
+    if (newMode !== mode) {
+      onModeChange(newMode);
+      return;
+    }
     resetGuesses();
     if (resetScore) setScore(0);
     setRound(buildRound(newMode, { monthUsage, pokemonTypingByName }));

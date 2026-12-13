@@ -1,5 +1,23 @@
 @use '../abstracts/tokens' as *;
 
+.table-detail-unavailable {
+  margin: 8px;
+  padding: 8px 10px;
+  border: 1px solid #43698e;
+  border-radius: $radius-sm;
+  background: #10233d;
+  color: #dcecff;
+  font-size: 0.86rem;
+
+  button {
+    margin-inline-start: 4px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
 // Region: Table Panel
 .table-panel {
   display: grid;
@@ -13,6 +31,10 @@
   background: rgba(9, 19, 36, 0.97);
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.34);
   overflow: hidden;
+}
+
+.table-panel:has(.table-detail-unavailable) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
 .table-panel--loading {

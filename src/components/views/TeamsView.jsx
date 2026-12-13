@@ -7,6 +7,8 @@ import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
 import { MetaScopePicker } from '../common/MetaScopePicker';
 import { formatNumber, formatPascalCase, formatPercent } from '../../utils/format';
+import { readViewSort, resolveViewScope } from '../../data/viewParams';
+import { useViewParams } from '../../hooks/useViewParams';
 
 const teamSizes = [2, 3, 4, 5, 6];
 const teamSortOptions = [
@@ -65,13 +67,17 @@ function TeamRow({ combo, rank }) {
 }
 
 export function TeamsView() {
-  const [scopeId, setScopeId] = useState('');
-  const [scopeOptions, setScopeOptions] = useState([]);
-  const [teamSize, setTeamSize] = useState(6);
-  const [stats, setStats] = useState(null);
-  const [sort, setSort] = useState({ id: 'usagePercent', desc: true });
+  const { params, updateParams } = useViewParams();
+  const [{ scopes: scopeOptions, defaultScopeId, error: scopeError }, setScopeConfig] = useState({ scopes: [] });
+  const teamSize = teamSizes.find((size) => String(size) === params.get('size')) ?? 6;
+  const setTeamSize = (size) => updateParams({ size, scope: activeScope?.id });
+  const [report, setReport] = useState(null);
+  const sort = readViewSort(params, teamSortOptions, { id: 'usagePercent', desc: true });
+  const setSort = ({ id, desc }) => updateParams({ sort: id, dir: desc ? 'desc' : 'asc', scope: activeScope?.id });
   const tableBodyRef = useRef(null);
-  const activeScope = scopeOptions.find((scope) => scope.id === scopeId) ?? scopeOptions[0];
+  const activeScope = resolveViewScope(scopeOptions, params.get('scope'), defaultScopeId);
+  const currentReport = report?.scope === activeScope ? report : null;
+  const stats = currentReport?.stats;
   const sizeStats = stats?.teamSizes?.find((entry) => entry.size === teamSize);
   const combos = sizeStats?.combos;
   const activeSortOption = teamSortOptions.find((option) => option.id === sort.id) ?? teamSortOptions[0];
@@ -88,17 +94,17 @@ export function TeamsView() {
   const updateSort = (sortId) => {
     const nextSortOption = teamSortOptions.find((option) => option.id === sortId) ?? teamSortOptions[0];
 
-    setSort((currentSort) => ({
+    setSort({
       id: sortId,
-      desc: currentSort.id === sortId ? !currentSort.desc : nextSortOption.defaultDesc,
-    }));
+      desc: sort.id === sortId ? !sort.desc : nextSortOption.defaultDesc,
+    });
   };
   const mobileSortOptions = teamMobileSortOptions.includes(activeSortOption)
     ? teamMobileSortOptions : [...teamMobileSortOptions, activeSortOption];
 
   useEffect(() => {
     tableBodyRef.current?.scrollTo({ top: 0 });
-  }, [activeScope, sort, teamSize]);
+  }, [activeScope, sort.id, sort.desc, teamSize]);
 
   useEffect(() => {
     let ignored = false;
@@ -111,13 +117,8 @@ export function TeamsView() {
       const scopes = selectableMetaScopes(index.scopes);
       const defaultScopeId = defaultMetaScopeId(scopes);
 
-      setScopeOptions(scopes);
-      setScopeId((currentScopeId) => (
-        scopes.some((scope) => scope.id === currentScopeId)
-          ? currentScopeId
-          : defaultScopeId
-      ));
-    });
+      setScopeConfig({ scopes, defaultScopeId });
+    }).catch(() => { if (!ignored) setScopeConfig({ scopes: [], error: true }); });
 
     return () => {
       ignored = true;
@@ -127,19 +128,12 @@ export function TeamsView() {
   useEffect(() => {
     let ignored = false;
 
-    if (!activeScope) {
-      setStats(null);
-      return () => {
-        ignored = true;
-      };
-    }
-
-    setStats(null);
+    if (!activeScope) return;
     loadUsageReport(activeScope, 'teams').then((nextStats) => {
       if (!ignored) {
-        setStats(nextStats);
+        setReport({ scope: activeScope, stats: nextStats });
       }
-    });
+    }).catch(() => { if (!ignored) setReport({ scope: activeScope, error: true }); });
 
     return () => {
       ignored = true;
@@ -177,7 +171,7 @@ export function TeamsView() {
       </section>
 
       <div className="teams__controls">
-        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={setScopeId} />
+        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={(scope) => updateParams({ scope })} />
         <label className="teams-size-select">
           <span>Pokemon #</span>
           <select value={teamSize} onChange={(event) => setTeamSize(Number(event.target.value))}>
@@ -236,7 +230,7 @@ export function TeamsView() {
         </header>
         <div className="teams-table__body" ref={tableBodyRef}>
           {stats ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} />) : (
-            <p className="empty-state">Loading teams...</p>
+            <p className="teams-table__message" role="status">{scopeError || currentReport?.error ? 'Could not load teams.' : 'Loading teams...'}</p>
           )}
           {stats && !sortedCombos.length ? <p className="empty-state">No team compositions found</p> : null}
         </div>

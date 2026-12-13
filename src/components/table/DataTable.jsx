@@ -1,9 +1,11 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from 'lucide-react';
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
 import { isFullScope } from '../../data/metaScopes';
+import { readViewSort, rowDetailId } from '../../data/viewParams';
+import { useViewParams } from '../../hooks/useViewParams';
 import typeMatchups from '../../data/type-matchups.json';
 import { getMoveType } from '../../utils/assets';
 import { formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
@@ -26,7 +28,8 @@ function DetailsButton({ label, name, onOpen }) {
     }}><ChevronDown size={15} aria-hidden="true" /></button>;
 }
 
-export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false, separateMegas = false }) {
+export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false, separateMegas = false, reportReady = true }) {
+  const { params, updateParams, openDetails: openRouteDetails, closeDetails } = useViewParams();
   const tableConfig = tableConfigFor(category);
   const isPokemonTable = category === 'pokemon';
   const actionLabel = pokedex ? 'Open Pokemon details' : tableConfig.actionLabel;
@@ -40,12 +43,15 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const hasMoveTypeFilter = category === 'moves';
   const tableScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
-  const [sorting, setSorting] = useState([{ id: defaultSort, desc: !pokedex }]);
-  const [pickedPokemon, setPickedPokemon] = useState(null);
-  const [selectedEntry, setSelectedEntry] = useState(null);
-  const [formatFilter, setFormatFilter] = useState('all');
-  const [moveTypeFilter, setMoveTypeFilter] = useState('all');
+  const detail = params.get('detail');
+  const pickedPokemon = isPokemonTable ? params.get('pick') : null;
+  const selectedEntry = useMemo(() => {
+    if (!detail || !scope || !reportReady) return null;
+    return data.find((row) => rowDetailId(row) === detail) ?? null;
+  }, [data, detail, scope, reportReady]);
   const typeOptions = typeMatchups.types;
+  const type = params.get('type');
+  const moveTypeFilter = typeOptions.includes(type) ? type : 'all';
   const formatOptions = useMemo(() => {
     if (!isTournamentTable) {
       return [];
@@ -55,6 +61,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       formatTournamentFormat(a).localeCompare(formatTournamentFormat(b)),
     );
   }, [data, isTournamentTable]);
+  const format = params.get('format');
+  const formatFilter = isFullScope(scope) && formatOptions.includes(format) ? format : 'all';
   const searchFilter = useMemo(() => getSearchFilter?.(search), [getSearchFilter, search]);
   const matches = useMemo(
     () =>
@@ -76,16 +84,21 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       tableConfig.defaultMinimum,
     ],
   );
-  const filteredData = useMemo(() => pickedPokemon?.search === search
-    ? matches.filter((row) => (row.id ?? row.name) === pickedPokemon.id) : matches, [matches, pickedPokemon, search]);
+  const filteredData = useMemo(() => pickedPokemon && matches.some((row) => rowDetailId(row) === pickedPokemon)
+    ? matches.filter((row) => rowDetailId(row) === pickedPokemon) : matches, [matches, pickedPokemon]);
+  const sortKey = params.get('sort');
+  const sortDirection = params.get('dir');
+  const sorting = useMemo(() => [readViewSort(new URLSearchParams({ sort: sortKey, dir: sortDirection }),
+    columns.filter((column) => column.enableSorting !== false).map((column) => ({ id: column.id ?? column.accessorKey })),
+    { id: defaultSort, desc: !pokedex })], [columns, defaultSort, pokedex, sortKey, sortDirection]);
+  function updateTableParams(changes, options) {
+    updateParams({ scope: scope?.id ?? params.get('scope'), ...changes }, options);
+  }
 
-  useEffect(() => {
-    setSorting([{ id: defaultSort, desc: !pokedex }]);
-    setFormatFilter('all');
-    setMoveTypeFilter('all');
-    setSelectedEntry(null);
-    setPickedPokemon(null);
-  }, [category, data, defaultSort, pokedex]);
+  function setSorting(update) {
+    const [next] = typeof update === 'function' ? update(sorting) : update;
+    if (next) updateTableParams({ sort: next.id, dir: next.desc ? 'desc' : 'asc' });
+  }
 
   const table = useReactTable({
     data: filteredData,
@@ -176,12 +189,11 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
     mobileScrollRef.current?.scrollTo({ top: 0 });
   }, [category, formatFilter, moveTypeFilter, rowDataKey, search, sorting]);
 
-  const openDetails = (row) => setSelectedEntry(row.original);
+  const openDetails = (row) => openRouteDetails(rowDetailId(row.original), scope?.id);
   const openRowDetails = (event, row) => {
     event.currentTarget.querySelector('.expand-pill')?.focus({ preventScroll: true });
     openDetails(row);
   };
-  const closeDetails = () => setSelectedEntry(null);
   const pokemonModalEntries = useMemo(() => pokedex ? data.flatMap((entry) => entry.meta ? [entry.meta] : []) : data, [data, pokedex]);
 
   return (
@@ -189,12 +201,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
       <div className="table-toolbar">
         <div className="table-search-summary">
           {category === 'pokemon' ? <PokemonSearchField label={searchLabel} search={search} matches={matches}
-            onChange={(value) => { setPickedPokemon(null); setSearch(value); }}
-            onPick={(pokemon) => {
-              const value = pokemon.name;
-              setPickedPokemon({ search: value, id: pokemon.id ?? pokemon.name });
-              setSearch(value);
-            }} /> : <label className="search-box">
+            onChange={setSearch}
+            onPick={(pokemon) => updateTableParams({ q: pokemon.name, pick: rowDetailId(pokemon) }, { replace: true })} /> : <label className="search-box">
             <Search size={18} aria-hidden="true" />
             <input
               value={search}
@@ -209,7 +217,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
         {isTournamentTable && isFullScope(scope) ? (
           <label className="table-filter">
             <span>Format</span>
-            <select aria-label="Format" value={formatFilter} onChange={(event) => setFormatFilter(event.target.value)}>
+            <select aria-label="Format" value={formatFilter} onChange={(event) => updateTableParams({ format: event.target.value === 'all' ? null : event.target.value })}>
               <option value="all">All formats</option>
               {formatOptions.map((format) => (
                 <option key={format} value={format}>
@@ -222,7 +230,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
         {hasMoveTypeFilter ? (
           <label className="table-filter table-filter--move-type">
             <span>Type</span>
-            <select value={moveTypeFilter} onChange={(event) => setMoveTypeFilter(event.target.value)}>
+            <select value={moveTypeFilter} onChange={(event) => updateTableParams({ type: event.target.value === 'all' ? null : event.target.value })}>
               <option value="all">All types</option>
               {typeOptions.map((type) => (
                 <option key={type} value={type}>
@@ -260,6 +268,9 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
         </div>
       </div>
 
+      {detail && scope && reportReady && !selectedEntry ? <p className="table-detail-unavailable" role="status">
+        That entry is not available in this scope. <button type="button" onClick={closeDetails}>Dismiss</button>
+      </p> : null}
       <div className="desktop-table" ref={tableScrollRef}>
         <div className="data-grid" role="table" style={{ '--table-grid-template': gridTemplate,
           '--table-min-width': usesFixedPokemonRows ? `${POKEMON_DESKTOP_MIN_WIDTH}px` : undefined }}>

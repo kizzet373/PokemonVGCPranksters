@@ -5,6 +5,7 @@ import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/rep
 import { checkSpeedAnswer } from '../../data/speedCheckAnswers';
 import { SPEED_CHECK_CONFIG, SPEED_STAGES } from '../../config/speedCheckConfig';
 import { formatScopeLabel } from '../../utils/format';
+import { useViewParams } from '../../hooks/useViewParams';
 
 const stageMultiplier = { '-2': 0.5, '-1': 2 / 3, 0: 1, 1: 1.5, 2: 2 };
 const stageMultiplierLabel = { '-2': '½', '-1': '⅔', 0: '1', 1: '3/2', 2: '2' };
@@ -121,10 +122,16 @@ function SpeedEquation({ racer }) {
 }
 
 export function SpeedCheckView() {
+  const { params, updateParams } = useViewParams();
+  const requested = params.get('mode');
+  const mode = Object.hasOwn(SPEED_CHECK_CONFIG, requested) ? requested : 'easy';
+  return <SpeedCheckGame key={mode} mode={mode} onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
+}
+
+function SpeedCheckGame({ mode, onModeChange }) {
   const [monthUsage, setMonthUsage] = useState(null);
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const [metaScope, setMetaScope] = useState(null);
-  const [mode, setMode] = useState('easy');
   const [round, setRound] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState([]);
   const [result, setResult] = useState(null);
@@ -211,7 +218,10 @@ export function SpeedCheckView() {
   };
   const pickOrderLabel = (id) => (selectedOrder.indexOf(id) >= 0 ? ORDER_LABELS[selectedOrder.indexOf(id)] : null);
   const next = (newMode = mode, resetScore = false) => {
-    setMode(newMode);
+    if (newMode !== mode) {
+      onModeChange(newMode);
+      return;
+    }
     setSelectedOrder([]);
     setResult(null);
     if (resetScore) setScore(0);

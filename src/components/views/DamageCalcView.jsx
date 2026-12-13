@@ -21,6 +21,7 @@ import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
+import { useViewParams } from '../../hooks/useViewParams';
 
 const GEN = 0;
 const CHAMPIONS_LEVEL = 50;
@@ -661,6 +662,37 @@ function getDefaultPokemonConfigs() {
     defaultPokemonConfigs[0] ?? makePokemonConfigForSpecies('Sneasler'),
     defaultPokemonConfigs[1] ?? makePokemonConfigForSpecies('Incineroar'),
   ];
+}
+
+function readSharedPokemon(raw, fallback) {
+  if (!raw || raw.length > 2000) return fallback;
+  let values;
+  try { values = JSON.parse(raw); } catch { return fallback; }
+  const species = typeof values?.species === 'string' ? getSpeciesRecord(values.species) : null;
+  if (!species) return fallback;
+
+  const config = makePokemonConfigForSpecies(species.name);
+  if (values.ability === '' || getAbilitiesForSpecies(config.species).includes(values.ability)) config.ability = values.ability;
+  if (values.item === '' || getItemOptionsForSpecies(config.species).includes(values.item)) config.item = values.item;
+  if (natureByName.has(values.nature)) config.nature = values.nature;
+  if (Array.isArray(values.moves) && values.moves.length === 4) {
+    const legalMoves = new Set(getLearnableMoves(config.species).map(({ name }) => name));
+    config.moves = values.moves.map((move) => legalMoves.has(move) ? move : '');
+  }
+  if (values.statPoints && stats.every((stat) => Number.isFinite(values.statPoints[stat]))) {
+    const points = normalizeStatPoints(values.statPoints);
+    if (getStatPointTotal(points) <= CHAMPIONS_TOTAL_STAT_POINTS) config.statPoints = points;
+  }
+  if (values.boosts && boostStats.every((stat) => Number.isFinite(values.boosts[stat]))) config.boosts = normalizeBoosts(values.boosts);
+  if (values.battleModifiers) {
+    for (const key of Object.keys(defaultBattleModifiers)) {
+      const value = values.battleModifiers[key];
+      if (key === 'status' ? statusOptions.some(([id]) => id === value) : typeof value === 'boolean') {
+        config.battleModifiers[key] = value;
+      }
+    }
+  }
+  return config;
 }
 
 function normalizeStats(values, min, max) {
@@ -1687,8 +1719,7 @@ function MetaAnalysisModal({ config, field, onClose }) {
   );
 }
 
-function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, opponent }) {
-  const [isMetaAnalysisOpen, setIsMetaAnalysisOpen] = useState(false);
+function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, opponent, analysisOpen, onOpenAnalysis, onCloseAnalysis }) {
   const abilityOptions = getAbilitiesForSpecies(config.species);
   const itemOptionsForSpecies = getItemOptionsForSpecies(config.species);
 
@@ -1798,14 +1829,14 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
       <button className="damage-calc-meta-button" aria-haspopup="dialog" type="button" onClick={(event) => {
         event.currentTarget.focus({ preventScroll: true });
-        setIsMetaAnalysisOpen(true);
+        onOpenAnalysis();
       }}>
         <BarChart3 size={16} aria-hidden="true" />
         Meta Analysis
       </button>
 
-      {isMetaAnalysisOpen ? (
-        <MetaAnalysisModal config={config} field={field} onClose={() => setIsMetaAnalysisOpen(false)} />
+      {analysisOpen ? (
+        <MetaAnalysisModal config={config} field={field} onClose={onCloseAnalysis} />
       ) : null}
     </article>
   );
@@ -1924,16 +1955,22 @@ function calculateMoveResult(attacker, defender, field, moveName) {
 }
 
 export function DamageCalcView() {
-  const [isDataReady, setIsDataReady] = useState(false);
+  const { params, updateParams, openDetails, closeDetails } = useViewParams();
+  const [defaults, setDefaults] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [pokemonOne, setPokemonOne] = useState(null);
-  const [pokemonTwo, setPokemonTwo] = useState(null);
   const [activePanel, setActivePanel] = useState(0);
   const pokemonTrack = useRef(null);
-  const [field, setField] = useState({
-    terrain: '',
-    weather: '',
-  });
+  const firstSet = params.get('p1');
+  const secondSet = params.get('p2');
+  const detail = params.get('detail');
+  const pokemonOne = useMemo(() => defaults ? readSharedPokemon(firstSet, defaults[0]) : null, [defaults, firstSet]);
+  const pokemonTwo = useMemo(() => defaults ? readSharedPokemon(secondSet, defaults[1]) : null, [defaults, secondSet]);
+  const terrain = params.get('terrain');
+  const weather = params.get('weather');
+  const field = {
+    terrain: terrainOptions.includes(terrain) ? terrain : '',
+    weather: weatherOptions.includes(weather) ? weather : '',
+  };
   const pokemonOneMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonOne?.species), [pokemonOne?.species]);
   const pokemonTwoMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonTwo?.species), [pokemonTwo?.species]);
 
@@ -1946,10 +1983,7 @@ export function DamageCalcView() {
           return;
         }
 
-        const [defaultPokemonOne, defaultPokemonTwo] = getDefaultPokemonConfigs();
-        setPokemonOne(defaultPokemonOne);
-        setPokemonTwo(defaultPokemonTwo);
-        setIsDataReady(true);
+        setDefaults(getDefaultPokemonConfigs());
       })
       .catch((error) => {
         if (!ignored) {
@@ -1963,10 +1997,12 @@ export function DamageCalcView() {
   }, []);
 
   function updateField(fieldName, value) {
-    setField((current) => ({
-      ...current,
-      [fieldName]: value,
-    }));
+    updateParams({ [fieldName]: value, p1: firstSet ?? JSON.stringify(pokemonOne), p2: secondSet ?? JSON.stringify(pokemonTwo) }, { replace: true });
+  }
+
+  function updatePokemon(key, next) {
+    updateParams({ p1: JSON.stringify(key === 'p1' ? next(pokemonOne) : pokemonOne),
+      p2: JSON.stringify(key === 'p2' ? next(pokemonTwo) : pokemonTwo) }, { replace: true });
   }
 
   function selectPanel(index) {
@@ -1979,11 +2015,19 @@ export function DamageCalcView() {
     setActivePanel(maxScroll > 0 && track.scrollLeft > maxScroll / 2 ? 1 : 0);
   }
 
+  useEffect(() => {
+    if (!detail || !pokemonTrack.current) return;
+    const track = pokemonTrack.current;
+    if (track.clientWidth > 0 && track.scrollWidth > track.clientWidth) {
+      track.scrollTo({ left: detail === 'p2' ? track.scrollWidth - track.clientWidth : 0, behavior: 'instant' });
+    }
+  }, [defaults, detail]);
+
   if (loadError) {
     return <section className="workspace damage-calc-workspace"><p className="empty-state">Could not load Damage Calc data.</p></section>;
   }
 
-  if (!isDataReady || !pokemonOne || !pokemonTwo) {
+  if (!pokemonOne || !pokemonTwo) {
     return <section className="workspace damage-calc-workspace"><p className="empty-state">Loading Damage Calc...</p></section>;
   }
 
@@ -2020,16 +2064,22 @@ export function DamageCalcView() {
               field={field}
               id="pokemon-one"
               moveOptionsForSpecies={pokemonOneMoveOptions}
-              onChange={setPokemonOne}
+              onChange={(next) => updatePokemon('p1', next)}
               opponent={pokemonTwo}
+              analysisOpen={detail === 'p1'}
+              onOpenAnalysis={() => openDetails('p1', undefined, { p1: JSON.stringify(pokemonOne), p2: JSON.stringify(pokemonTwo) })}
+              onCloseAnalysis={closeDetails}
             />
             <PokemonPanel
               config={pokemonTwo}
               field={field}
               id="pokemon-two"
               moveOptionsForSpecies={pokemonTwoMoveOptions}
-              onChange={setPokemonTwo}
+              onChange={(next) => updatePokemon('p2', next)}
               opponent={pokemonOne}
+              analysisOpen={detail === 'p2'}
+              onOpenAnalysis={() => openDetails('p2', undefined, { p1: JSON.stringify(pokemonOne), p2: JSON.stringify(pokemonTwo) })}
+              onCloseAnalysis={closeDetails}
             />
           </div>
 
