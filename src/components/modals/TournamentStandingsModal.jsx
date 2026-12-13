@@ -6,16 +6,19 @@ import { DetailState, ModalShell } from '../common';
 
 export function TournamentStandingsModal({ tournament, onClose }) {
   const [details, setDetails] = useState(null);
-  const [error, setError] = useState(null);
-  const [unavailable, setUnavailable] = useState(false);
+  const [status, setStatus] = useState('loading');
   const standings = details?.standings ?? [];
+  const standingsCount = details?.standingsCount ?? standings.length;
+  const hasStandings = status === 'ready' && standings.length > 0;
+  const standingsLabel = status === 'loading' ? 'Loading standings'
+    : status === 'error' ? 'Standings failed'
+      : hasStandings ? `${formatNumber(standingsCount)} standings` : 'No standings';
 
   useEffect(() => {
     let ignored = false;
 
     setDetails(null);
-    setError(null);
-    setUnavailable(false);
+    setStatus('loading');
 
     if (!tournament?.id) {
       return () => {
@@ -27,12 +30,12 @@ export function TournamentStandingsModal({ tournament, onClose }) {
       .then((nextDetails) => {
         if (!ignored) {
           setDetails(nextDetails);
-          setUnavailable(nextDetails === null);
+          setStatus(nextDetails ? 'ready' : 'unavailable');
         }
       })
-      .catch((loadError) => {
+      .catch(() => {
         if (!ignored) {
-          setError(loadError);
+          setStatus('error');
         }
       });
 
@@ -46,20 +49,19 @@ export function TournamentStandingsModal({ tournament, onClose }) {
       ariaLabel={`${formatPascalCase(tournament.name)} standings`}
       className="tournament-modal"
       nativeDialog
-      eyebrow={`${formatDate(tournament.date)} - ${formatNumber(tournament.players)} players`}
       onClose={onClose}
       title={formatPascalCase(tournament.name)}
-      stats={[
-        { label: 'Players', value: formatNumber(tournament.players) },
-        { label: 'Standings', value: details ? formatNumber(details.standingsCount ?? standings.length) : unavailable ? '-' : '...' },
-        { label: 'Format', value: formatTournamentFormat(tournament.format) },
-        { label: 'Game', value: formatPascalCase(tournament.game) },
-      ]}
+      toolbar={<div className="tournament-modal__summary" role="group" aria-label="Tournament summary">
+        <time dateTime={tournament.date}>{formatDate(tournament.date)}</time>
+        <span>{tournament.players == null ? 'Size unknown' : `${formatNumber(tournament.players)} players`}</span>
+        <span>{tournament.format ? `Reg ${formatTournamentFormat(tournament.format)}` : 'Reg unknown'}</span>
+        <span className="tournament-modal__status" role="status" data-available={hasStandings || undefined}>{standingsLabel}</span>
+      </div>}
     >
-      {error ? <DetailState>Could not load standings for {formatPascalCase(tournament.name)}.</DetailState> : null}
-      {unavailable ? <DetailState>Standings are not available yet.</DetailState> : null}
-      {!error && !details && !unavailable ? <DetailState>Loading standings for {formatPascalCase(tournament.name)}...</DetailState> : null}
-      {details ? <TournamentStandingsBreakdown key={tournament.id} standings={standings} /> : null}
+      {status === 'error' ? <DetailState>Could not load standings for {formatPascalCase(tournament.name)}.</DetailState> : null}
+      {status === 'unavailable' || (status === 'ready' && !hasStandings) ? <DetailState>Standings are not available yet.</DetailState> : null}
+      {status === 'loading' ? <DetailState>Loading standings for {formatPascalCase(tournament.name)}...</DetailState> : null}
+      {hasStandings ? <TournamentStandingsBreakdown key={tournament.id} standings={standings} /> : null}
     </ModalShell>
   );
 }

@@ -776,6 +776,8 @@
   }
 
   .tournament-modal.player-modal--native { width: 100%; }
+  .tournament-modal__summary { font-size: 0.73rem; gap: 3px 5px; }
+  .tournament-modal__summary > :not(:first-child) { padding-inline-start: 5px; }
   .tournament-modal:has(.tournament-standings-panel) { height: 100dvh; }
 
   .player-modal__header {

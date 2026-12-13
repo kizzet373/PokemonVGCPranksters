@@ -48,8 +48,8 @@ export function ModalShell({ ariaLabel, children, className = '', eyebrow, onClo
   const body = <>
     <header className="player-modal__header">
       {portrait ? <div className="player-modal__identity">
-        {portrait}<div><small>{eyebrow}</small><h2>{title}</h2></div>
-      </div> : <div><small>{eyebrow}</small><h2>{title}</h2></div>}
+        {portrait}<div>{eyebrow && <small>{eyebrow}</small>}<h2>{title}</h2></div>
+      </div> : <div>{eyebrow && <small>{eyebrow}</small>}<h2>{title}</h2></div>}
       <button ref={closeRef} aria-label={`Close ${title}`} className="icon-button" onClick={onClose} type="button">
         <X size={19} aria-hidden="true" />
       </button>

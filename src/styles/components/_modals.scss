@@ -79,7 +79,25 @@
 
 .tournament-modal {
   width: min(1320px, 100%);
+  gap: 10px;
 }
+
+.tournament-modal__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 7px;
+  min-width: 0;
+  color: #abc1da;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+
+  > * { white-space: nowrap; }
+  > :not(:first-child) { padding-inline-start: 7px; border-inline-start: 1px solid #38536f; }
+}
+
+.tournament-modal__status[data-available] { color: #a3e0d1; }
 
 .player-modal--native {
   position: fixed;
