@@ -58,8 +58,12 @@ export function totalPoints(points) {
   return spreadStats.reduce((sum, key) => sum + (points?.[key] ?? 0), 0);
 }
 
+export function getChampionsBaseStats(species) {
+  return species && (championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
+}
+
 export function getMemberStats(species, member) {
-  const rawStats = species && (championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
+  const rawStats = getChampionsBaseStats(species);
   if (!rawStats) return null;
   const customNature = customNatureOptions.find(({ name }) => name === member.nature);
 
