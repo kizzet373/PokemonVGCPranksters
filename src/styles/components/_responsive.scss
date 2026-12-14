@@ -64,10 +64,6 @@
     align-items: end;
   }
 
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .team-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -211,7 +207,7 @@
     grid-column: auto;
   }
 
-  .metrics-grid {
+  .metrics-strip {
     display: none;
   }
 
@@ -229,15 +225,8 @@
     width: 100%;
   }
 
-  .table-panel--tournaments .table-filter {
-    width: 100%;
-  }
-
-  .table-panel--tournaments .table-filter:not(.table-filter--sort) span {
-    display: none;
-  }
-
-  .table-panel--tournaments .table-search-summary {
+  .table-panel--tournaments .table-search-summary,
+  .table-toolbar--with-filter .table-search-summary {
     grid-template-columns: minmax(0, 1fr) max-content;
     gap: 8px;
 
@@ -273,6 +262,18 @@
 
   .mobile-sort-controls .sort-direction-button {
     min-width: 86px;
+  }
+
+  .table-toolbar--with-filter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+
+    .table-search-summary { grid-column: 1 / -1; }
+    .table-filter { min-width: 0; min-height: 36px; }
+    .table-filter select { min-height: 36px; padding-inline: 6px; font-size: 0.75rem; text-overflow: ellipsis; }
+    .mobile-sort-controls { gap: 5px; }
+    .sort-direction-button { min-width: 0; min-height: 36px; gap: 3px; padding-inline: 6px; }
+    .sort-direction-button svg { flex: none; width: 13px; }
   }
 
   .table-panel--pokemon .table-toolbar {
@@ -738,7 +739,9 @@
     > .name-with-sprite strong { font-size: 0.72rem; word-break: normal; overflow-wrap: normal; white-space: normal; }
   }
 
-  .table-panel--tournaments .mobile-field--winnerTeam .winner-team { width: 100%; }
+  .mobile-field--winnerTeam { display: block; }
+
+  .winner-team-toggle { width: 42px; height: 40px; }
 
   .empty-state {
     padding: 28px;

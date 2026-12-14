@@ -1,10 +1,10 @@
 import React from 'react';
 
-export function Metric({ label, value, tone = 'neutral' }) {
+export function Metric({ label, value }) {
   return (
-    <article className={`metric metric--${tone}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </article>
+    <div className="metric">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
   );
 }

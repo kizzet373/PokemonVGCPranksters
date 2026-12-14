@@ -1,10 +1,11 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { FittedPokemonName } from './FittedPokemonName';
-import { getPokedexSprite, getTypeIcon } from '../../utils/assets';
+import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
 export function typingForPokemon(pokemon) {
@@ -78,25 +79,47 @@ export function TournamentCell({ row }) {
   return <strong>{formatPascalCase(row.original.name)}</strong>;
 }
 
-export function WinnerTeam({ team, winnerName }) {
+export function WinnerTeam({ team, tournament, expanded, onToggle }) {
+  const detailsId = React.useId();
   if (!team?.length) {
     return null;
   }
 
   return (
-    <span className="winner-team">
-      {team.map((pokemon) => (
-        <span className="winner-pokemon" key={`${winnerName}-${pokemon.id}-${pokemon.item}`}>
-          <TournamentPokemonName pokemon={pokemon} />
-          <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
-        </span>
-      ))}
-    </span>
+    <div className="winner-team-disclosure">
+      <div className="winner-team-preview">
+        <div className="winner-team-sprites">
+          {team.map((pokemon, index) => {
+            const name = formatPascalCase(pokemon.name);
+            const sprite = getPokemonSprite(pokemon.id ?? pokemon.name);
+            return sprite ? <img key={index} src={sprite} alt={name} title={name} loading="lazy" /> : (
+              <span key={index} title={name}>{name}</span>
+            );
+          })}
+        </div>
+        <button type="button" className="winner-team-toggle" aria-expanded={expanded} aria-controls={detailsId}
+          aria-label={`${expanded ? 'Hide' : 'Show'} winning team for ${formatPascalCase(tournament.name)}`} title={expanded ? 'Hide team' : 'Show team'}
+          onClick={onToggle}>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <div id={detailsId} hidden={!expanded}>
+        {expanded && <div className="winner-team">
+          {team.map((pokemon, index) => (
+            <span className="winner-pokemon" key={index}>
+              <TournamentPokemonName pokemon={pokemon} />
+              <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
+            </span>
+          ))}
+        </div>}
+      </div>
+    </div>
   );
 }
 
-export function TournamentWinnerCell({ row }) {
-  const winner = row.original.winner;
+export function TournamentWinnerCell({ row, table }) {
+  const tournament = row.original;
+  const winner = tournament.winner;
 
   if (!winner) {
     return <span className="muted">No winner data</span>;
@@ -108,7 +131,7 @@ export function TournamentWinnerCell({ row }) {
         <strong>{formatPascalCase(winner.name)}</strong>
         <small>{formatCountryCode(winner.country)}</small>
       </span>
-      <WinnerTeam team={winner.team} winnerName={winner.name} />
+      <WinnerTeam team={winner.team} tournament={tournament} {...table.options.meta.winnerTeamProps(tournament)} />
     </div>
   );
 }

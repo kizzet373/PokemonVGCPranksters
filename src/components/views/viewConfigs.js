@@ -11,19 +11,19 @@ import { formatNumber, formatTournamentFormat, formatWholeNumber } from '../../u
 
 function buildUsageMetrics(label) {
   return ({ activeScope, rows, stats }) => [
-    { label: 'Tournaments', value: formatNumber(activeScope.totals.tournaments), tone: 'green' },
-    { label: 'Teams', value: formatNumber(activeScope.totals.recordsWithTeams), tone: 'blue' },
-    { label: 'Pokemon sets', value: formatNumber(activeScope.totals.pokemonSets), tone: 'gold' },
-    { label: `Total ${label}`, value: stats ? formatNumber(rows.length) : '...', tone: 'rose' },
+    { label: 'Tournaments', value: formatNumber(activeScope.totals.tournaments) },
+    { label: 'Teams', value: formatNumber(activeScope.totals.recordsWithTeams) },
+    { label: 'Pokemon sets', value: formatNumber(activeScope.totals.pokemonSets) },
+    { label: `Total ${label}`, value: stats ? formatNumber(rows.length) : '...' },
   ];
 }
 
 function buildPlayerMetrics({ activeScope }) {
   return [
-    { label: 'Tournaments', value: activeScope ? formatNumber(activeScope.totals.tournaments) : '...', tone: 'green' },
-    { label: 'Ranked Players', value: activeScope ? formatNumber(activeScope.totals.players) : '...', tone: 'blue' },
-    { label: 'Average Size', value: activeScope ? formatWholeNumber(activeScope.totals.averageTournamentSize) : '...', tone: 'gold' },
-    { label: 'Total Games', value: activeScope ? formatNumber(activeScope.totals.totalGamesPlayed) : '...', tone: 'rose' },
+    { label: 'Tournaments', value: activeScope ? formatNumber(activeScope.totals.tournaments) : '...' },
+    { label: 'Ranked Players', value: activeScope ? formatNumber(activeScope.totals.players) : '...' },
+    { label: 'Average Size', value: activeScope ? formatWholeNumber(activeScope.totals.averageTournamentSize) : '...' },
+    { label: 'Total Games', value: activeScope ? formatNumber(activeScope.totals.totalGamesPlayed) : '...' },
   ];
 }
 
@@ -32,10 +32,10 @@ function buildTournamentMetrics({ rows, stats, tournamentFormat }) {
   const formatLabel = tournamentFormat ? formatTournamentFormat(tournamentFormat) : 'All Formats';
 
   return [
-    { label: 'Tournaments', value: stats ? formatNumber(rows.length) : '...', tone: 'green' },
-    { label: 'Players', value: stats ? formatNumber(playerTotal) : '...', tone: 'blue' },
-    { label: 'Average Tournament Size', value: stats && rows.length ? formatWholeNumber(playerTotal / rows.length) : '...', tone: 'gold' },
-    { label: 'Format', value: formatLabel, tone: 'rose' },
+    { label: 'Tournaments', value: stats ? formatNumber(rows.length) : '...' },
+    { label: 'Players', value: stats ? formatNumber(playerTotal) : '...' },
+    { label: 'Average Tournament Size', value: stats && rows.length ? formatWholeNumber(playerTotal / rows.length) : '...' },
+    { label: 'Format', value: formatLabel },
   ];
 }
 

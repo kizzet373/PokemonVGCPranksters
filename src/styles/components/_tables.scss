@@ -655,15 +655,55 @@
 }
 
 .winner-cell {
-  display: grid;
-  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 4px;
+  width: 100%;
   min-width: 0;
 }
 
-.winner-cell > span:first-child {
+.winner-team-disclosure {
+  display: grid;
+  gap: 6px;
   min-width: 0;
+}
+
+.winner-team-disclosure:has(.winner-team-toggle[aria-expanded='true']) { flex-basis: 100%; }
+
+.winner-team-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.winner-team-sprites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+
+  img { width: 27px; height: 27px; object-fit: contain; }
+  span { color: #b6c9df; font-size: 0.72rem; }
+}
+
+.winner-team-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #2d4a6e;
+  border-radius: $radius-sm;
+  color: #c5d9ed;
+  background: #10233d;
+
+  &:hover { border-color: #6685a8; }
+  &:focus-visible { outline: 2px solid #85bfff; outline-offset: 1px; }
+  &[aria-expanded='true'] svg { transform: rotate(180deg); }
 }
 
 .winner-cell strong,
@@ -696,11 +736,8 @@
   .data-grid__cell { padding-inline: 8px; }
   .tournament-table-date { font-size: 0.77rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  .winner-cell {
-    width: 100%;
-    grid-template-columns: 90px minmax(0, 1fr);
-    font-size: 0.85rem;
-  }
+  .data-row { min-height: 56px; }
+  .winner-cell { font-size: 0.85rem; }
 
   .winner-team { grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); }
   .winner-pokemon .tournament-pokemon-loadout > .name-with-sprite { max-width: none; }
@@ -716,7 +753,6 @@
 
 @container tournament-table (max-width: 1006px) {
   .table-panel--tournaments .data-grid { --tournament-winner-min: 0px; }
-  .table-panel--tournaments .desktop-table .winner-cell { grid-template-columns: minmax(0, 1fr); }
   .table-panel--tournaments .desktop-table .winner-cell > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
   .table-panel--tournaments .desktop-table .winner-cell > span:first-child small { margin-top: 0; }
   .table-panel--tournaments .desktop-table .winner-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,5 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Search } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ListOrdered, Search } from 'lucide-react';
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
@@ -20,13 +20,13 @@ import { desktopGridTemplate, DESKTOP_TABLE_ROW_HEIGHT, MOBILE_CARD_HEIGHT, POKE
 
 const isRankColumn = (id) => id === 'pokemonRank' || id === 'tournamentRank';
 
-function DetailsButton({ label, name, onOpen }) {
+function DetailsButton({ icon: Icon = ChevronDown, label, name, onOpen }) {
   return <button aria-haspopup="dialog" aria-label={`${label} for ${formatPascalCase(name)}`} title={label}
     className="expand-pill" type="button" onClick={(event) => {
       event.stopPropagation();
       event.currentTarget.focus({ preventScroll: true });
       onOpen();
-    }}><ChevronDown size={15} aria-hidden="true" /></button>;
+    }}><Icon size={15} aria-hidden="true" /></button>;
 }
 
 export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, getSearchEntries, searchLabel, pokedex = false, separateMegas = false, reportReady = true }) {
@@ -42,6 +42,11 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const columns = useMemo(() => buildColumns(category, statRanges, pokedex), [category, statRanges, pokedex]);
   const isTournamentTable = category === 'tournaments';
   const hasMoveTypeFilter = category === 'moves';
+  const [openWinnerTeam, setOpenWinnerTeam] = useState(null);
+  const winnerTeamProps = (entry) => {
+    const key = `${scope?.id}:${rowDetailId(entry)}`;
+    return { expanded: openWinnerTeam === key, onToggle: () => setOpenWinnerTeam((current) => current === key ? null : key) };
+  };
   const tableScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
   const detail = params.get('detail');
@@ -105,6 +110,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const table = useReactTable({
     data: filteredData,
     columns,
+    meta: { winnerTeamProps },
     state: {
       sorting,
       globalFilter: getSearchFilter ? '' : search,
@@ -193,6 +199,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
   const openDetails = (row) => openRouteDetails(rowDetailId(row.original), scope?.id);
   const openRowDetails = (event, row) => {
+    if (event.target.closest('button, a')) return;
     event.currentTarget.querySelector('.expand-pill')?.focus({ preventScroll: true });
     openDetails(row);
   };
@@ -200,7 +207,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
   return (
     <section className={`table-panel table-panel--${category}${pokedex ? ' table-panel--pokedex' : ''}`}>
-      <div className="table-toolbar">
+      <div className={`table-toolbar${hasMoveTypeFilter || (isTournamentTable && isFullScope(scope)) ? ' table-toolbar--with-filter' : ''}`}>
         <div className="table-search-summary">
           {category === 'pokemon' ? <PokemonSearchField label={searchLabel} search={search} matches={matches} getEntries={getSearchEntries}
             onChange={setSearch}
@@ -234,7 +241,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
         {hasMoveTypeFilter ? (
           <label className="table-filter table-filter--move-type">
             <span>Type</span>
-            <select value={moveTypeFilter} onChange={(event) => updateTableParams({ type: event.target.value === 'all' ? null : event.target.value })}>
+            <select aria-label="Type" value={moveTypeFilter} onChange={(event) => updateTableParams({ type: event.target.value === 'all' ? null : event.target.value })}>
               <option value="all">All types</option>
               {typeOptions.map((type) => (
                 <option key={type} value={type}>
@@ -332,7 +339,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                     ))}
                     {tableConfig.detailType ? (
                       <div className="data-grid__cell expand-cell" aria-label={actionLabel} role="cell">
-                        <DetailsButton label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} />
+                        <DetailsButton icon={isTournamentTable ? ListOrdered : undefined} label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} />
                       </div>
                     ) : null}
                   </div>
@@ -362,8 +369,9 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
                   transform: `translateY(${rowY}px)`,
                 }}
               >
-                {tableConfig.detailType ? <DetailsButton label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} /> : null}
-                <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} rank={virtualRow.index + 1} />
+                {tableConfig.detailType ? <DetailsButton icon={isTournamentTable ? ListOrdered : undefined} label={actionLabel} name={row.original.name} onOpen={() => openDetails(row)} /> : null}
+                <MobileCardFields category={category} row={row} statRanges={statRanges} pokedex={pokedex} rank={virtualRow.index + 1}
+                  winnerTeamProps={isTournamentTable ? winnerTeamProps(row.original) : undefined} />
               </article>
             );
           })}

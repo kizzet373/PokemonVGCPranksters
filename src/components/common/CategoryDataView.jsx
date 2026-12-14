@@ -62,9 +62,9 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
           updateParams({ scope, q: null, pick: null, searchKind: null, detail: null, tab: null, player: null, format: null })} />
       </header>
 
-      {!hideMetrics && <section className="metrics-grid" aria-label="Metagame totals">
+      {!hideMetrics && <dl className="metrics-strip" aria-label="Metagame totals">
         {metrics.map((metric) => <Metric key={metric.label} {...metric} />)}
-      </section>}
+      </dl>}
 
       {stats || hideMetrics ? (
         renderTable({ rows, scope: activeScope, search, setSearch, reportReady: Boolean(stats) })

@@ -95,7 +95,7 @@ function MobileUsageDetailCard({ category, rank, row }) {
   );
 }
 
-function MobileTournamentCard({ row, rank }) {
+function MobileTournamentCard({ row, rank, winnerTeamProps }) {
   const tournament = row.original;
   const winner = tournament.winner;
 
@@ -124,8 +124,7 @@ function MobileTournamentCard({ row, rank }) {
       </MobileMetric>
       {winner?.team?.length ? (
         <div className="mobile-field mobile-field--winnerTeam">
-          <span>Team</span>
-          <WinnerTeam team={winner.team} winnerName={winner.name} />
+          <WinnerTeam team={winner.team} tournament={tournament} {...winnerTeamProps} />
         </div>
       ) : null}
     </div>
@@ -177,7 +176,7 @@ function GenericMobileCard({ row }) {
   );
 }
 
-export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
+export function MobileCardFields({ category, row, statRanges, pokedex, rank, winnerTeamProps }) {
   if (category === 'pokemon') {
     return <MobilePokemonCard row={row} statRanges={statRanges} pokedex={pokedex} rank={rank} />;
   }
@@ -187,7 +186,7 @@ export function MobileCardFields({ category, row, statRanges, pokedex, rank }) {
   }
 
   if (category === 'tournaments') {
-    return <MobileTournamentCard row={row} rank={rank} />;
+    return <MobileTournamentCard row={row} rank={rank} winnerTeamProps={winnerTeamProps} />;
   }
 
   if (category === 'players') {

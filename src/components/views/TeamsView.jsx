@@ -6,6 +6,7 @@ import { loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
 import { MetaScopePicker } from '../common/MetaScopePicker';
+import { Metric } from '../common/Metric';
 import { formatNumber, formatPascalCase, formatPercent } from '../../utils/format';
 import { readViewSort, resolveViewScope } from '../../data/viewParams';
 import { useViewParams } from '../../hooks/useViewParams';
@@ -151,24 +152,12 @@ export function TeamsView() {
         </div>
       </header>
 
-      <section className="metrics-grid" aria-label="Team composition totals">
-        <article className="metric metric--green">
-          <span>Tournaments</span>
-          <strong>{formatNumber(activeScope?.totals?.tournaments)}</strong>
-        </article>
-        <article className="metric metric--blue">
-          <span>Teams</span>
-          <strong>{formatNumber(activeScope?.totals?.recordsWithTeams)}</strong>
-        </article>
-        <article className="metric metric--gold">
-          <span>Team Compositions</span>
-          <strong>{sizeStats?.compositionCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.compositionCount)}</strong>
-        </article>
-        <article className="metric metric--rose">
-          <span>Unique Pokemon</span>
-          <strong>{sizeStats?.uniquePokemonCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.uniquePokemonCount)}</strong>
-        </article>
-      </section>
+      <dl className="metrics-strip" aria-label="Team composition totals">
+        <Metric label="Tournaments" value={formatNumber(activeScope?.totals?.tournaments)} />
+        <Metric label="Teams" value={formatNumber(activeScope?.totals?.recordsWithTeams)} />
+        <Metric label="Team Compositions" value={sizeStats?.compositionCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.compositionCount)} />
+        <Metric label="Unique Pokemon" value={sizeStats?.uniquePokemonCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.uniquePokemonCount)} />
+      </dl>
 
       <div className="teams__controls">
         <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={(scope) => updateParams({ scope })} />
