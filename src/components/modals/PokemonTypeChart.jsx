@@ -49,7 +49,7 @@ export default function PokemonTypeChart({ types, pokemon, opponents, statsByNam
     </section>
     <section>
       <h3><Shield size={17} aria-hidden="true" />Defense</h3>
-      {types.length ? <TypeMatchupGroups defenderTypes={types} heading="h4" />
+      {types.length ? <TypeMatchupGroups defenderTypes={types} heading="h4" collapseNeutral />
         : <p className="pokemon-learnset__empty">Typing unavailable for this Pokemon.</p>}
     </section>
     <section>
@@ -59,7 +59,7 @@ export default function PokemonTypeChart({ types, pokemon, opponents, statsByNam
           <button type="button" aria-pressed={!selectedMove} onClick={() => setChosenMove('')}>All damaging moves</button>
           {attacks.map(({ id, name }) => <button key={id} type="button" aria-pressed={selectedMove?.id === id} onClick={() => setChosenMove(id)}>{name}</button>)}
         </div>}
-        <TypeEffectivenessGroups groups={coverage} direction="offense" heading="h4"
+        <TypeEffectivenessGroups groups={coverage} direction="offense" heading="h4" collapseNeutral
           label={selectedMove ? `${selectedMove.name} into each type` : 'Best damaging move into each type'} />
       </>
         : <p className="pokemon-learnset__empty">No damaging moves to chart.</p>}

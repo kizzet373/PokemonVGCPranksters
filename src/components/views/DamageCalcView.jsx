@@ -183,6 +183,13 @@ const defaultBattleModifiers = {
   isLightScreen: false,
   isReflect: false,
 };
+const battleToggles = [
+  ['isFireBoost', 'Fire Boost'],
+  ['isHelpingHand', 'Helping Hand'],
+  ['isCrit', 'Critical Hit'],
+  ['isReflect', 'Reflect'],
+  ['isLightScreen', 'Light Screen'],
+];
 const emptyStatPoints = Object.fromEntries(stats.map((stat) => [stat, 0]));
 const natureByBoostDrop = new Map([
   ['atk:spa', 'Adamant'],
@@ -1477,36 +1484,31 @@ function StatEditor({ config, id, onNatureChange, onStatChange }) {
 }
 
 function BattleModifiersEditor({ config, id, onChange }) {
-  const modifiers = {
-    ...defaultBattleModifiers,
-    ...(config.battleModifiers ?? {}),
-  };
+  const modifiers = getBattleModifiers(config);
+  const activeStatus = modifiers.status && statusOptions.find(([value]) => value === modifiers.status)?.[1];
+  const activeEffects = [activeStatus, ...battleToggles.flatMap(([key, label]) => modifiers[key] ? [label] : [])].filter(Boolean);
 
   return (
-    <section className="damage-calc-section damage-calc-battle-section">
-      <span className="damage-calc-section__label">Battle</span>
-      <label className="damage-calc-field" htmlFor={`${id}-status`}>
-        <span>Status</span>
-        <select id={`${id}-status`} value={modifiers.status} onChange={(event) => onChange('status', event.target.value)}>
-          {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
-      <div className="damage-calc-toggle-grid">
-        <ToggleField checked={modifiers.isFireBoost} label="Fire Boost" onChange={(value) => onChange('isFireBoost', value)} />
-        <ToggleField
-          checked={modifiers.isHelpingHand}
-          label="Helping Hand"
-          onChange={(value) => onChange('isHelpingHand', value)}
-        />
-        <ToggleField checked={modifiers.isCrit} label="Critical Hit" onChange={(value) => onChange('isCrit', value)} />
-        <ToggleField checked={modifiers.isReflect} label="Reflect" onChange={(value) => onChange('isReflect', value)} />
-        <ToggleField
-          checked={modifiers.isLightScreen}
-          label="Light Screen"
-          onChange={(value) => onChange('isLightScreen', value)}
-        />
+    <details className="damage-calc-battle-section">
+      <summary>
+        <span className="damage-calc-section__label">Battle</span>
+        {activeEffects.length > 0 && <span className="damage-calc-battle-section__effects">
+          {activeEffects.join(' \u00b7 ')}
+        </span>}
+        <ChevronDown size={16} aria-hidden="true" />
+      </summary>
+      <div className="damage-calc-section damage-calc-battle-section__controls">
+        <label className="damage-calc-field" htmlFor={`${id}-status`}>
+          <span>Status</span>
+          <select id={`${id}-status`} value={modifiers.status} onChange={(event) => onChange('status', event.target.value)}>
+            {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div className="damage-calc-toggle-grid">
+          {battleToggles.map(([key, label]) => <ToggleField key={key} checked={modifiers[key]} label={label} onChange={(value) => onChange(key, value)} />)}
+        </div>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -2045,6 +2047,12 @@ export function DamageCalcView() {
 
       <section className="damage-calc" aria-labelledby="damage-calc-title">
         <div className="damage-calc__grid">
+          <div className="damage-calc__field-controls" role="group" aria-label="Battlefield">
+            <SelectField id="damage-calc-weather" label="Weather" onChange={(value) => updateField('weather', value)}
+              options={weatherOptions} value={field.weather} />
+            <SelectField id="damage-calc-terrain" label="Terrain" onChange={(value) => updateField('terrain', value)}
+              options={terrainOptions} value={field.terrain} />
+          </div>
           <div className="damage-calc__switcher" role="group" aria-label="Switch Pokemon panels">
             {[pokemonOne, pokemonTwo].map(({ species: name }, index) => {
               const species = getSpeciesRecord(name);
@@ -2083,28 +2091,6 @@ export function DamageCalcView() {
             />
           </div>
 
-          <article className="damage-calc-card damage-calc-card--field">
-            <header className="damage-calc-card__header">
-              <Calculator size={19} aria-hidden="true" />
-              <h2>Field</h2>
-            </header>
-            <div className="damage-calc-card__controls">
-              <SelectField
-                id="damage-calc-weather"
-                label="Weather"
-                onChange={(value) => updateField('weather', value)}
-                options={weatherOptions}
-                value={field.weather}
-              />
-              <SelectField
-                id="damage-calc-terrain"
-                label="Terrain"
-                onChange={(value) => updateField('terrain', value)}
-                options={terrainOptions}
-                value={field.terrain}
-              />
-            </div>
-          </article>
         </div>
       </section>
     </section>

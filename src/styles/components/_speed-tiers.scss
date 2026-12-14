@@ -52,7 +52,7 @@
 .speed-tiers {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
   width: min(100%, 1100px);
   min-height: 0;
   margin: 0 auto;
@@ -70,65 +70,53 @@
 
 .speed-tier-block {
   flex: 0 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
   align-items: stretch;
   min-width: 0;
-  border: 1px solid #263f5f;
-  border-radius: 8px;
-  background: rgba(10, 22, 39, 0.88);
-  overflow: hidden;
+  border-bottom: 1px solid #263f5f;
 }
 
-.speed-tier-block__header {
-  flex: 0 0 112px;
-  display: grid;
-  place-content: center;
-  gap: 4px;
-  padding: 14px 12px;
-  border-right: 1px solid #263f5f;
-  color: #91a9c5;
-  background: #10233d;
-  text-align: center;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-  font-weight: 900;
+.speed-tier-block:first-of-type { border-top: 1px solid #263f5f; }
 
-  strong {
-    color: #7fd9ff;
-    font-size: 1.5rem;
-    line-height: 1;
-  }
+.speed-tier-block__speed {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-right: 1px solid #263f5f;
+  color: #9addff;
+  background: #102139;
+  font-size: 1.18rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .speed-tier-block__list {
-  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 5px;
   min-width: 0;
   margin: 0;
-  padding: 8px;
+  padding: 5px 8px;
   list-style: none;
   background: rgba(7, 17, 31, 0.72);
 }
 
 .speed-tier-entry {
-  display: grid;
-  grid-template-columns: max-content max-content;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   width: fit-content;
   max-width: 100%;
   min-width: 0;
-  min-height: 48px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 4px 8px;
   border: 1px solid #2b476b;
   border-radius: 7px;
   color: #dceaff;
   background: #0f2139;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
 
   > .name-with-sprite {
     min-width: 0;
@@ -137,17 +125,14 @@
 
   .name-with-sprite__label {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
 }
 
 .speed-tier-entry__details {
-  justify-self: end;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -155,15 +140,12 @@
 
 .speed-tier-entry__detail {
   min-width: 0;
-  max-width: 142px;
   padding: 3px 8px;
   border: 1px solid #35557f;
   border-radius: 999px;
   color: #cde0f8;
   background: #10233d;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -196,33 +178,19 @@
   }
 
   .speed-tier-block {
-    display: block;
+    grid-template-columns: 42px minmax(0, 1fr);
   }
 
-  .speed-tier-block__header {
-    grid-template-columns: auto auto;
-    justify-content: start;
-    place-content: initial;
-    align-items: baseline;
-    padding: 9px 10px;
-    border-right: 0;
-    border-bottom: 1px solid #263f5f;
-    text-align: left;
-
-    strong {
-      font-size: 1.15rem;
-    }
-  }
+  .speed-tier-block__speed { font-size: 1rem; }
 
   .speed-tier-block__list {
-    align-items: stretch;
+    padding-inline: 5px;
   }
 
   .speed-tier-entry {
-    grid-template-columns: max-content max-content;
-    gap: 7px;
-    min-height: 44px;
-    padding: 7px 8px;
+    gap: 4px 6px;
+    min-height: 38px;
+    padding: 4px 6px;
     font-size: 0.82rem;
 
     > .name-with-sprite {
@@ -236,7 +204,6 @@
   }
 
   .speed-tier-entry__detail {
-    max-width: 96px;
     padding-inline: 6px;
     font-size: 0.7rem;
   }
@@ -245,21 +212,5 @@
     .name-with-sprite__image {
       display: none;
     }
-  }
-}
-
-@media (max-width: 520px) {
-  .speed-tier-entry {
-    grid-template-columns: minmax(0, max-content);
-  }
-
-  .speed-tier-entry__details {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-  }
-
-  .speed-tier-entry__detail {
-    max-width: 100%;
   }
 }

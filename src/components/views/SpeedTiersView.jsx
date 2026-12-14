@@ -328,10 +328,7 @@ export function SpeedTiersView() {
             ? <p className="empty-state">{query ? 'No matching Pokemon.' : 'No speed tier entries.'}</p> : null}
         {visibleTiers.groups.map((group) => (
           <section className="speed-tier-block" key={group.speed} aria-label={`Speed ${group.speed}`}>
-            <header className="speed-tier-block__header">
-              <span>Speed</span>
-              <strong>{formatNumber(group.speed)}</strong>
-            </header>
+            <strong className="speed-tier-block__speed">{formatNumber(group.speed)}</strong>
             <ul className="speed-tier-block__list">
               {group.entries.map((entry) => <SpeedTierEntry entry={entry} key={entry.key} />)}
             </ul>

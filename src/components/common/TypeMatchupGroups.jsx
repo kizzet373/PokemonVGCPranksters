@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase } from '../../utils/format';
 import { groupTypeMatchups } from '../../utils/typeMatchups';
@@ -29,21 +30,34 @@ export function EffectValue({ value, compact = false }) {
   </span>;
 }
 
-export function TypeMatchupGroups({ attackType, defenderTypes, heading: Heading = 'h2' }) {
+export function TypeMatchupGroups({ attackType, defenderTypes, heading: Heading = 'h2', collapseNeutral = false }) {
   const direction = attackType ? 'offense' : 'defense';
   const groups = groupTypeMatchups({ attackType, defenderTypes });
 
-  return <TypeEffectivenessGroups groups={groups} direction={direction} heading={Heading}
+  return <TypeEffectivenessGroups groups={groups} direction={direction} heading={Heading} collapseNeutral={collapseNeutral}
     label={attackType ? `${formatPascalCase(attackType)} outgoing damage multipliers` : 'Incoming damage multipliers'} />;
 }
 
-export function TypeEffectivenessGroups({ groups, direction, label, heading: Heading }) {
+export function TypeEffectivenessGroups({ groups, direction, label, heading: Heading, collapseNeutral = false }) {
   return <ul className="type-chart__groups" aria-label={label}>
-    {[4, 2, 0.5, 0.25, 0, 1].filter((value) => groups.has(value)).map((value) => (
-      <li key={value} className="type-chart__group">
-        <Heading className="type-chart__group-label"><EffectValue value={value} />{matchupEffects[value][direction]}</Heading>
-        <ul>{groups.get(value).map((type) => <li key={type}><TypeLabel type={type} /></li>)}</ul>
-      </li>
-    ))}
+    {[4, 2, 0.5, 0.25, 0, 1].filter((value) => groups.has(value)).map((value) => {
+      const types = groups.get(value);
+      const list = <ul>{types.map((type) => <li key={type}><TypeLabel type={type} /></li>)}</ul>;
+      return value === 1 && collapseNeutral ? (
+        <li key={value}>
+          <details className="type-chart__group type-chart__group--neutral">
+            <summary className="type-chart__group-label">
+              <EffectValue value={value} /> Neutral ({types.length}) <ChevronDown size={15} aria-hidden="true" />
+            </summary>
+            {list}
+          </details>
+        </li>
+      ) : (
+        <li key={value} className="type-chart__group">
+          <Heading className="type-chart__group-label"><EffectValue value={value} />{matchupEffects[value][direction]}</Heading>
+          {list}
+        </li>
+      );
+    })}
   </ul>;
 }

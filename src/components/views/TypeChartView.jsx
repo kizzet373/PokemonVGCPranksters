@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowRight, Grid3X3, Shield, Swords, X } from 'lucide-react';
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase } from '../../utils/format';
@@ -7,6 +7,13 @@ import { EffectValue, matchupEffects, TypeLabel, TypeMatchupGroups } from '../co
 import { useViewParams } from '../../hooks/useViewParams';
 
 const validType = (value, fallback = '') => typeList.includes(value) ? value : fallback;
+const mobileTypeChartQuery = '(max-width: 700px)';
+const getMobileTypeChart = () => window.matchMedia(mobileTypeChartQuery).matches;
+function subscribeMobileTypeChart(onChange) {
+  const query = window.matchMedia(mobileTypeChartQuery);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
 
 function TypeMatrix() {
   const { params, updateParams } = useViewParams();
@@ -86,6 +93,7 @@ function TypeSelect({ label, value, onChange, optional = false, excluded }) {
 
 function MatchupExplorer() {
   const { params, updateParams } = useViewParams();
+  const updateMatchup = (changes) => updateParams({ mode: 'matchups', ...changes });
   const isDefense = params.get('direction') !== 'offense';
   const primary = validType(params.get('primary'), 'fire');
   const secondary = params.get('secondary') !== primary ? validType(params.get('secondary')) : '';
@@ -95,13 +103,13 @@ function MatchupExplorer() {
     <div className="type-chart__explorer">
       <div className="type-chart__explorer-controls">
         <div className="type-chart__segments" role="group" aria-label="Matchup direction">
-          <button type="button" aria-pressed={isDefense} onClick={() => updateParams({ direction: null })}><Shield size={16} aria-hidden="true" /> Defense</button>
-          <button type="button" aria-pressed={!isDefense} onClick={() => updateParams({ direction: 'offense' })}><Swords size={16} aria-hidden="true" /> Offense</button>
+          <button type="button" aria-pressed={isDefense} onClick={() => updateMatchup({ direction: null })}><Shield size={16} aria-hidden="true" /> Defense</button>
+          <button type="button" aria-pressed={!isDefense} onClick={() => updateMatchup({ direction: 'offense' })}><Swords size={16} aria-hidden="true" /> Offense</button>
         </div>
         <div className="type-chart__selects">
           <TypeSelect label={isDefense ? 'Defending type' : 'Attacking type'} value={primary}
-            onChange={(type) => updateParams({ primary: type, secondary: secondary === type ? null : secondary })} />
-          {isDefense ? <TypeSelect label="Second type" value={secondary} onChange={(type) => updateParams({ secondary: type })} optional excluded={primary} /> : null}
+            onChange={(type) => updateMatchup({ primary: type, secondary: secondary === type ? null : secondary })} />
+          {isDefense ? <TypeSelect label="Second type" value={secondary} onChange={(type) => updateMatchup({ secondary: type })} optional excluded={primary} /> : null}
         </div>
       </div>
 
@@ -112,8 +120,12 @@ function MatchupExplorer() {
 
 export function TypeChartView() {
   const { params, updateParams } = useViewParams();
-  const mode = params.get('mode') === 'matchups' ? 'matchups' : 'chart';
-  const setMode = (next) => updateParams({ mode: next === 'chart' ? null : next });
+  const isMobile = useSyncExternalStore(subscribeMobileTypeChart, getMobileTypeChart);
+  const requestedMode = params.get('mode');
+  const hasMatrixHighlight = validType(params.get('attack')) || validType(params.get('defense'));
+  const mode = requestedMode === 'chart' || requestedMode === 'matchups' ? requestedMode
+    : isMobile && !hasMatrixHighlight ? 'matchups' : 'chart';
+  const setMode = (next) => { if (mode !== next) updateParams({ mode: next }); };
 
   return (
     <section className="workspace type-chart" aria-labelledby="type-chart-title">
@@ -124,8 +136,7 @@ export function TypeChartView() {
           <button type="button" aria-pressed={mode === 'matchups'} onClick={() => setMode('matchups')}><Swords size={16} aria-hidden="true" /> Matchups</button>
         </div>
       </header>
-      <div className="type-chart__content" hidden={mode !== 'chart'}><TypeMatrix /></div>
-      <div className="type-chart__content" hidden={mode !== 'matchups'}><MatchupExplorer /></div>
+      <div className="type-chart__content">{mode === 'chart' ? <TypeMatrix /> : <MatchupExplorer />}</div>
     </section>
   );
 }

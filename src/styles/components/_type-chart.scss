@@ -383,6 +383,27 @@
   }
 }
 
+.pokemon-modal-type-chart .type-chart__group--neutral {
+  display: block;
+  padding-block: 4px;
+
+  summary {
+    min-height: 36px;
+    width: fit-content;
+    max-width: 100%;
+    padding-inline: 2px 8px;
+    color: var(--chart-text-muted);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { outline: 2px solid var(--chart-accent); outline-offset: -2px; }
+  }
+
+  &[open] > summary svg { transform: rotate(180deg); }
+  &[open] > ul { padding-block: 4px 6px; }
+}
+
 .pokemon-modal-type-chart__moves,
 .pokemon-modal-type-chart__coverage-controls {
   display: flex;

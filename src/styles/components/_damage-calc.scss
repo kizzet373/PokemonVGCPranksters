@@ -40,12 +40,23 @@
 .damage-calc__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
   gap: 14px;
   min-height: 0;
   overflow: auto;
   padding-right: 2px;
 
   @include hide-scrollbar;
+}
+
+.damage-calc__field-controls {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px 16px;
+  padding: 6px 10px;
+  border-block: 1px solid #2d4a6e;
 }
 
 .damage-calc__switcher {
@@ -506,7 +517,6 @@
   grid-template-columns: 42px minmax(58px, 0.78fr) minmax(84px, 1fr) minmax(84px, 1fr) minmax(58px, 0.78fr);
 }
 
-.damage-calc-card--field,
 .damage-calc-result {
   align-self: start;
 }
@@ -520,6 +530,35 @@
 .damage-calc-battle-section .damage-calc-toggle-grid {
   grid-template-columns: 1fr;
 }
+
+.damage-calc-battle-section {
+  min-width: 0;
+
+  summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 2px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    &:focus-visible { outline: 2px solid #85bfff; outline-offset: -2px; }
+    > svg { grid-column: 3; color: #adc3db; }
+  }
+
+  &[open] summary > svg { transform: rotate(180deg); }
+}
+
+.damage-calc-battle-section__effects {
+  color: #b6e9df;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.damage-calc-battle-section__controls { margin-top: 6px; }
 
 .damage-calc-toggle {
   display: flex;
@@ -1080,7 +1119,8 @@
 
   .damage-calc__grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
     gap: 8px;
     padding-right: 0;
     overflow: hidden;
@@ -1149,8 +1189,12 @@
     border-radius: 10px;
   }
 
-  .damage-calc-card--field {
-    grid-column: 1 / -1;
+  .damage-calc__field-controls {
+    gap: 8px;
+    padding: 5px 0;
+
+    .damage-calc-field { grid-template-columns: auto minmax(0, 1fr); gap: 5px; }
+    .damage-calc-field select { min-height: 34px; }
   }
 
   .damage-calc-pokemon-search {
@@ -1204,14 +1248,6 @@
     align-items: start;
     column-gap: 6px;
     row-gap: 8px;
-  }
-
-  .damage-calc-card--field .damage-calc-card__controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .damage-calc-card--field .damage-calc-card__controls .damage-calc-field {
-    grid-column: auto;
   }
 
   .damage-calc-field {
