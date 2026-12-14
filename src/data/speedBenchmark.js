@@ -1,7 +1,5 @@
 import { calcStat, Generations, toID } from '../vendor/champions-calc.js';
-import { getObservedSpread } from './championsSpreads.js';
-import { defaultChampionsSpread } from './defaultChampionsSpread.js';
-import { generation, getChampionsBaseStats, maxPerStat, maxPoints, natures, totalPoints } from './teamBuilder.js';
+import { getChampionsBaseStats, makeMetaBenchmarkSet, maxPerStat, maxPoints, totalPoints } from './teamBuilder.js';
 
 const champions = Generations.get(0);
 const halfSpeedItems = new Set(['ironball', 'machobrace', 'poweranklet', 'powerband', 'powerbelt', 'powerbracer', 'powerlens', 'powerweight']);
@@ -35,20 +33,9 @@ export function effectiveSpeed(rawSpeed, { stage = 0, tailwind = false, paralyze
 }
 
 export function makeOpponentSpeedSet(catalog, species) {
-  const baseStats = getChampionsBaseStats(species);
-  if (!Number.isFinite(baseStats?.spe)) return null;
-  const set = species.report?.topSets?.[0];
-  const item = generation.items.get(toID(set?.item))?.name ?? set?.item ?? species.mega?.item ?? '';
-  const ability = species.mega ? species.megaAbility : generation.abilities.get(toID(set?.ability))?.name ?? set?.ability ?? '';
-  const observed = getObservedSpread(catalog.spreads, species.report ?? species, [species.id]);
-  const fallback = defaultChampionsSpread(baseStats, (set?.attacks ?? [])
-    .filter((move) => champions.moves.get(toID(move))?.category === 'Status').length, toID(item));
-  const observedNature = natures.find((nature) => toID(nature.name) === toID(observed?.nature));
-  return {
-    species, item, ability,
-    nature: observedNature?.name ?? fallback.nature,
-    points: observed?.points?.[5] ?? fallback.statPoints.spe,
-  };
+  if (!Number.isFinite(getChampionsBaseStats(species)?.spe)) return null;
+  const { moves, points, ...opponent } = makeMetaBenchmarkSet(catalog, species);
+  return { ...opponent, points: points.spe };
 }
 
 function speedAt(baseSpeed, nature, points, modifiers) {

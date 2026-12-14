@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Gauge, LayoutGrid, Pencil, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Crosshair, Gauge, LayoutGrid, Pencil, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
 import { toID } from '@smogon/calc';
 import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { defaultMetaScope } from '../../data/metaScopes';
@@ -16,6 +16,7 @@ import { SpreadOrigin } from '../common/SetTransferActions';
 import { readSetTransfer, resolveTransferScope } from '../../data/setTransfer';
 import { useViewParams } from '../../hooks/useViewParams';
 import { TeamSpeedBenchmark } from './TeamSpeedBenchmark';
+import { TeamDamageBenchmark } from './TeamDamageBenchmark';
 
 async function loadCatalog() {
   const descriptionsRequest = loadChampionsDescriptions();
@@ -333,9 +334,13 @@ function MemberEditor({ member, species, catalog, occupied, slot, onEdit, onPick
           <td>{stats?.total[stat] ?? '\u2013'}</td>
         </tr>)}</tbody>
       </table>
-      {species && <button className="tb-button tb-speed-launch" type="button" aria-haspopup="dialog" onClick={(event) => {
-        event.currentTarget.focus({ preventScroll: true }); onBenchmark();
-      }}><Gauge size={16} aria-hidden="true" />Speed Benchmark</button>}
+      {species && <div className="tb-actions tb-speed-launch">
+        {[['benchmark', 'Speed Benchmark', Gauge], ['damage-benchmark', 'KO & Survival Benchmark', Crosshair]].map(([id, label, Icon]) => (
+          <button key={id} className="tb-button" type="button" aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true }); onBenchmark(id);
+          }}><Icon size={16} aria-hidden="true" />{label}</button>
+        ))}
+      </div>}
     </div>
   </section>;
 }
@@ -523,7 +528,7 @@ export function TeamBuilderView() {
       {member ? <MemberEditor key={`${team.id}-${slot}`} member={member} species={species} catalog={catalog} occupied={occupied} slot={slot}
         onEdit={(patch) => writeSlot({ ...member, ...patch, ...(member.spreadOrigin && (patch.points || (patch.nature && patch.nature !== member.nature)) && { spreadOrigin: 'edited' }) })} onPick={(entry) => writeSlot(makeMember(catalog, entry))}
         onEditNickname={() => setDialog('nickname')} onMove={moveSlot} onRemove={() => writeSlot(null)}
-        onBenchmark={() => setDialog('benchmark')} /> : <section className="tb-editor tb-empty">
+        onBenchmark={setDialog} /> : <section className="tb-editor tb-empty">
         <header><h2>Slot {slot + 1}</h2><button className="tb-button tb-primary" type="button" onClick={() => setDialog('pokemon')}><Plus size={16} />Add Pokemon</button></header>
         <h3>Popular picks</h3><div className="tb-quick-picks">{catalog.species.filter((entry) => !occupied.has(entry.speciesClauseId)).slice(0, 6).map((entry) =>
           <button key={entry.id} type="button" onClick={() => writeSlot(makeMember(catalog, entry))}><Sprite species={entry} /><strong>{entry.name}</strong></button>)}</div>
@@ -537,6 +542,7 @@ export function TeamBuilderView() {
     {member && dialog === 'nickname' && <NicknameDialog nickname={member.nickname} speciesName={species?.name ?? member.species}
       onClose={() => setDialog('')} onSave={(nickname) => { writeSlot({ ...member, nickname }); setDialog(''); }} />}
     {species && dialog === 'benchmark' && <TeamSpeedBenchmark catalog={catalog} member={member} species={species} onClose={() => setDialog('')} />}
+    {species && dialog === 'damage-benchmark' && <TeamDamageBenchmark catalog={catalog} member={member} species={species} onClose={() => setDialog('')} />}
     {catalog && ['import', 'export'].includes(dialog) && <TransferDialog mode={dialog} team={team} teams={library.teams} catalog={catalog} onClose={() => setDialog('')} onImport={addTeams} />}
     {dialog === 'delete' && <Dialog title="Delete team?" onClose={() => setDialog('')}><p className="tb-delete-name">{team.name || 'Untitled Team'}</p><div className="tb-actions"><button type="button" className="tb-button" onClick={() => setDialog('')}>Cancel</button><button type="button" className="tb-button tb-danger" onClick={deleteTeam}><Trash2 size={16} />Delete</button></div></Dialog>}
     {rawTransfer && transferResult?.raw === rawTransfer && transferResult.member && <AddSetDialog key={rawTransfer}

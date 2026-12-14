@@ -1,14 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, Calculator, ChevronDown, ChevronRight, X } from 'lucide-react';
-import {
-  calculate,
-  Field,
-  Generations,
-  Move as CalcMove,
-  Pokemon as CalcPokemon,
-  calcStat,
-  toID,
-} from '../../vendor/champions-calc';
+import { toID } from '../../vendor/champions-calc';
+import { calculateChampionsDamage, championsDamageGeneration as generation, defaultBattleModifiers, getChampionsDamageStats,
+  getDamageRollTotals, statusOptions, terrainOptions, weatherOptions } from '../../data/championsDamage';
 import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
 import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
@@ -26,13 +20,8 @@ import { formatPascalCase } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { useViewParams } from '../../hooks/useViewParams';
 
-const GEN = 0;
-const CHAMPIONS_LEVEL = 50;
-const CHAMPIONS_GAME_TYPE = 'Doubles';
 const CHAMPIONS_MAX_STAT_POINTS = 32;
 const CHAMPIONS_TOTAL_STAT_POINTS = 66;
-const LAST_RESPECTS_REPORTING_BASE_POWER = 100;
-const generation = Generations.get(GEN);
 const stats = spreadStats;
 const boostStats = ['atk', 'def', 'spa', 'spd', 'spe'];
 const statLabels = {
@@ -43,12 +32,6 @@ const statLabels = {
   spd: 'SpD',
   spe: 'Spe',
 };
-const weatherOptions = ['', 'Sun', 'Rain', 'Sand', 'Snow'];
-const terrainOptions = ['', 'Electric', 'Grassy', 'Misty', 'Psychic'];
-const statusOptions = [
-  ['', 'None'], ['brn', 'Burned'], ['par', 'Paralyzed'], ['psn', 'Poisoned'],
-  ['tox', 'Badly Poisoned'], ['slp', 'Asleep'], ['frz', 'Frozen'],
-];
 const matchupCategories = {
   immune: 'Immune',
   extremeResist: 'Extreme Resist',
@@ -94,7 +77,6 @@ let moveById = new Map();
 let itemById = new Map();
 const natureByName = new Map(natureOptions.map((nature) => [nature.name, nature]));
 const natureById = new Map(natureOptions.map((nature) => [toID(nature.name), nature.name]));
-const customNatureNames = new Set(customNatureOptions.map((nature) => nature.name));
 const natureNames = natureOptions.map((nature) => nature.name);
 const statPointOptions = Array.from({ length: CHAMPIONS_MAX_STAT_POINTS + 1 }, (_, index) => index);
 const statStageOptions = Array.from({ length: 13 }, (_, index) => index - 6);
@@ -174,16 +156,7 @@ async function loadDamageCalcData() {
   return usageIndex.scopes;
 }
 
-const defaultIvs = Object.fromEntries(stats.map((stat) => [stat, 31]));
 const defaultBoosts = Object.fromEntries(boostStats.map((stat) => [stat, 0]));
-const defaultBattleModifiers = {
-  status: '',
-  isFireBoost: false,
-  isCrit: false,
-  isHelpingHand: false,
-  isLightScreen: false,
-  isReflect: false,
-};
 const battleToggles = [
   ['isFireBoost', 'Fire Boost'],
   ['isHelpingHand', 'Helping Hand'],
@@ -654,40 +627,9 @@ function applyStatStage(statValue, stage) {
   return Math.floor((statValue * 2) / (2 - normalizedStage));
 }
 
-function calcChampionsStat(species, nature, stat, statPoints) {
-  const natureRecord = natureByName.get(nature);
-  const isCustomNature = customNatureNames.has(nature);
-  let baseStat = calcStat(
-    GEN,
-    stat,
-    species.baseStats[stat],
-    defaultIvs[stat],
-    clampNumber(statPoints?.[stat], 0, CHAMPIONS_MAX_STAT_POINTS),
-    CHAMPIONS_LEVEL,
-    isCustomNature ? 'Serious' : nature,
-  );
-
-  if (isCustomNature && natureRecord?.plus !== natureRecord?.minus) {
-    if (natureRecord?.plus === stat) {
-      baseStat = Math.floor(baseStat * 1.1);
-    } else if (natureRecord?.minus === stat) {
-      baseStat = Math.floor(baseStat * 0.9);
-    }
-  }
-
-  return baseStat;
-}
-
 function getChampionsStats(config) {
   const species = getSpeciesRecord(config.species);
-
-  if (!species) {
-    return null;
-  }
-
-  const statPoints = normalizeStatPoints(config.statPoints);
-
-  return Object.fromEntries(stats.map((stat) => [stat, calcChampionsStat(species, config.nature, stat, statPoints)]));
+  return getChampionsDamageStats(species?.baseStats, config.nature, normalizeStatPoints(config.statPoints));
 }
 
 function getChampionBaseStatsForConfig(config) {
@@ -700,74 +642,10 @@ function getChampionBaseStatsForConfig(config) {
   return getAdjustedCalcStats(species.baseStats);
 }
 
-function applyChampionsStats(pokemon, championStats) {
-  if (!championStats) {
-    return pokemon;
-  }
-
-  // @smogon/calc clones Pokemon before calculating, so keep the direct SP stats on clones too.
-  const defaultClone = Object.getPrototypeOf(pokemon).clone;
-
-  function patch(target) {
-    target.rawStats = { ...target.rawStats, ...championStats };
-    target.stats = { ...target.stats, ...championStats };
-    target.originalCurHP = championStats.hp;
-    target.clone = function cloneWithChampionsStats() {
-      return patch(defaultClone.call(this));
-    };
-
-    return target;
-  }
-
-  return patch(pokemon);
-}
-
-function makePokemon(config) {
-  const species = getSpeciesRecord(config.species)?.calcName ?? config.species;
-  const statPoints = normalizeStatPoints(config.statPoints);
-  const nature = customNatureNames.has(config.nature) ? 'Serious' : config.nature || 'Serious';
-
-  const pokemon = new CalcPokemon(GEN, species, {
-    ability: config.ability || undefined,
-    boosts: normalizeBoosts(config.boosts),
-    evs: statPoints,
-    item: config.item || undefined,
-    ivs: defaultIvs,
-    level: CHAMPIONS_LEVEL,
-    nature,
-    status: getBattleModifiers(config).status,
-  });
-  return customNatureNames.has(config.nature) ? applyChampionsStats(pokemon, getChampionsStats(config)) : pokemon;
-}
-
-function getDamageRollTotals(damage) {
-  if (typeof damage === 'number') {
-    return [damage];
-  }
-
-  if (!Array.isArray(damage)) {
-    return [];
-  }
-
-  if (damage.every((value) => typeof value === 'number')) {
-    return damage;
-  }
-
-  const rollGroups = damage
-    .map((value) => getDamageRollTotals(value))
-    .filter((values) => values.length);
-
-  if (!rollGroups.length) {
-    return [];
-  }
-
-  const rollCount = Math.max(...rollGroups.map((values) => values.length));
-
-  return Array.from({ length: rollCount }, (_, index) => rollGroups.reduce((total, values) => {
-    const fallback = index === 0 ? Math.min(...values) : Math.max(...values);
-
-    return total + (values[index] ?? fallback);
-  }, 0));
+function damageInput(config) {
+  const species = getSpeciesRecord(config.species);
+  return { ...config, species: species?.calcName ?? config.species, baseStats: species?.baseStats,
+    statPoints: normalizeStatPoints(config.statPoints), boosts: normalizeBoosts(config.boosts) };
 }
 
 function formatPercentRange(values, maxHp) {
@@ -1776,34 +1654,6 @@ function getBattleModifiers(config) {
   };
 }
 
-function makeDamageField(field, attacker, defender) {
-  const attackerModifiers = getBattleModifiers(attacker);
-  const defenderModifiers = getBattleModifiers(defender);
-
-  return new Field({
-    gameType: CHAMPIONS_GAME_TYPE,
-    terrain: field.terrain || undefined,
-    weather: field.weather || undefined,
-    attackerSide: {
-      isFireBoost: attackerModifiers.isFireBoost,
-      isHelpingHand: attackerModifiers.isHelpingHand,
-    },
-    defenderSide: {
-      isLightScreen: defenderModifiers.isLightScreen,
-      isReflect: defenderModifiers.isReflect,
-    },
-  });
-}
-
-function getMoveOverridesForReporting(moveRecord) {
-  if (toID(moveRecord?.name) === 'lastrespects') {
-    return {
-      basePower: LAST_RESPECTS_REPORTING_BASE_POWER,
-    };
-  }
-
-  return undefined;
-}
 
 function calculateMoveResult(attacker, defender, field, moveName) {
   if (!moveName) {
@@ -1814,8 +1664,6 @@ function calculateMoveResult(attacker, defender, field, moveName) {
   }
 
   try {
-    const attackerPokemon = makePokemon(attacker);
-    const defenderPokemon = makePokemon(defender);
     const moveRecord = getMoveRecord(moveName);
 
     if (moveRecord?.category === 'Status') {
@@ -1825,23 +1673,15 @@ function calculateMoveResult(attacker, defender, field, moveName) {
         desc: '',
         error: null,
         koChanceLabel: '',
-        maxHp: defenderPokemon.maxHP(),
+        maxHp: getChampionsStats(defender)?.hp,
         moveName: moveRecord.name,
         moveType: moveRecord.type,
         percentLabel: '',
       };
     }
 
-    const move = new CalcMove(GEN, moveRecord?.name ?? moveName, {
-      ability: attacker.ability || undefined,
-      isCrit: getBattleModifiers(attacker).isCrit,
-      item: attacker.item || undefined,
-      overrides: getMoveOverridesForReporting(moveRecord),
-      species: getSpeciesRecord(attacker.species)?.calcName ?? attacker.species,
-    });
-    const calculation = calculate(GEN, attackerPokemon, defenderPokemon, move, makeDamageField(field, attacker, defender));
+    const { calculation, move, maxHp } = calculateChampionsDamage(damageInput(attacker), damageInput(defender), field, moveRecord?.name ?? moveName);
     const damageValues = getDamageRollTotals(calculation.damage);
-    const maxHp = defenderPokemon.maxHP();
     const category = move.category;
     const moveNameResult = move.name;
     const moveType = move.type;

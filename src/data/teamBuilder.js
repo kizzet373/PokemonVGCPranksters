@@ -1,6 +1,7 @@
 import { Sets, Teams } from '@pkmn/sets';
 import { Generations, toID } from '@smogon/calc';
-import { Generations as ChampionsGenerations, calcStat } from '../vendor/champions-calc.js';
+import { championsDamageGeneration, getChampionsDamageStats } from './championsDamage.js';
+import { readStatPoints } from './tournamentSpreads.js';
 import { getAdjustedCalcStats } from '../utils/championStats.js';
 import { multiplierFor, typeList } from '../utils/typeMatchups.js';
 import { getLearnsetMoveIds } from './championsLearnsets.js';
@@ -16,7 +17,6 @@ export const maxPerStat = 32;
 export const matchupOpponentLimit = 50;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
-const championsGeneration = ChampionsGenerations.get(0);
 export const natures = [...generation.natures, ...customNatureOptions].sort((a, b) => a.name.localeCompare(b.name));
 const blankPoints = () => Object.fromEntries(spreadStats.map((stat) => [stat, 0]));
 const asText = (value, max = 100) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -59,21 +59,15 @@ export function totalPoints(points) {
 }
 
 export function getChampionsBaseStats(species) {
-  return species && (championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
+  return species && (championsDamageGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
 }
 
 export function getMemberStats(species, member) {
   const rawStats = getChampionsBaseStats(species);
   if (!rawStats) return null;
-  const customNature = customNatureOptions.find(({ name }) => name === member.nature);
-
   return {
     base: getAdjustedCalcStats(rawStats),
-    total: Object.fromEntries(spreadStats.map((stat) => {
-      const value = calcStat(championsGeneration, stat, rawStats[stat], 31, member.points[stat], 50,
-        customNature ? 'Serious' : member.nature || 'Serious');
-      return [stat, customNature?.plus === stat ? Math.floor(value * 1.1) : customNature?.minus === stat ? Math.floor(value * 0.9) : value];
-    })),
+    total: getChampionsDamageStats(rawStats, member.nature, member.points),
   };
 }
 
@@ -136,6 +130,24 @@ export function makeMember(catalog, species) {
   });
 }
 
+export function makeMetaBenchmarkSet(catalog, species) {
+  const baseStats = getChampionsBaseStats(species);
+  if (!baseStats) return null;
+  const set = species.report?.topSets?.[0];
+  const item = species.mega?.item ?? generation.items.get(toID(set?.item))?.name ?? set?.item ?? '';
+  const ability = species.mega ? species.megaAbility : generation.abilities.get(toID(set?.ability))?.name ?? set?.ability ?? '';
+  const observed = getObservedSpread(catalog.spreads, species.report ?? species, [species.id]);
+  const fallback = defaultChampionsSpread(baseStats, (set?.attacks ?? [])
+    .filter((move) => championsDamageGeneration.moves.get(toID(move))?.category === 'Status').length, toID(item));
+  const observedNature = natures.find((nature) => toID(nature.name) === toID(observed?.nature));
+  const observedPoints = readStatPoints(observed?.points);
+  return {
+    species, item, ability, nature: observedNature?.name ?? fallback.nature,
+    points: observedPoints ? Object.fromEntries(spreadStats.map((stat, index) => [stat, observedPoints[index]])) : fallback.statPoints,
+    moves: set?.attacks ?? [],
+  };
+}
+
 export function makeTransferredMember(catalog, transfer, reports) {
   const { species, item } = resolveTransferSpecies(transfer, (name) => catalog.lookup.get(toID(name)), generation);
   if (!species) return null;
@@ -146,7 +158,7 @@ export function makeTransferredMember(catalog, transfer, reports) {
     ?? (species.mega && toID(species.megaAbility) === toID(transfer.ability) ? ''
       : generation.abilities.get(toID(transfer.ability))?.name ?? transfer.ability) : defaults.ability;
   const observed = getObservedSpread(reports, transferSpreadEntry(transfer, species));
-  const baseStats = championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats;
+  const baseStats = getChampionsBaseStats(species);
   const fallback = defaultChampionsSpread(baseStats, moves.filter((move) => generation.moves.get(toID(move))?.category === 'Status').length, toID(heldItem));
   const spread = resolveTransferredSpread(transfer, observed, fallback, (name) => natures.find((nature) => toID(nature.name) === toID(name))?.name);
   return cleanMember({ ...defaults, ...spread, moves, ability, item: heldItem, spreadScope: transfer.scope });
@@ -224,14 +236,14 @@ const matchupTiers = new Map([0, 0.25, 0.5, 1, 2, 4].map((value, index) => [valu
 
 function matchupTyping(species) {
   const types = species.report?.typing?.length ? species.report.typing
-    : championsGeneration.species.get(species.id)?.types ?? species.types ?? [];
+    : championsDamageGeneration.species.get(species.id)?.types ?? species.types ?? [];
   return [...new Set(types.map(toID))].filter((type) => typeList.includes(type));
 }
 
 function matchupMoves(names) {
   return names.flatMap((name) => {
     const id = toID(name);
-    const champions = championsGeneration.moves.get(id);
+    const champions = championsDamageGeneration.moves.get(id);
     const standard = generation.moves.get(id);
     const type = toID(champions?.type ?? standard?.type);
     const category = champions?.category ?? standard?.category;
