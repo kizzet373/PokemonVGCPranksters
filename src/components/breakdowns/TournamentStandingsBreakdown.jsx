@@ -9,8 +9,10 @@ import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { useViewParams } from '../../hooks/useViewParams';
+import { makeSetTransfer } from '../../data/setTransfer';
+import { SetTransferActions } from '../common/SetTransferActions';
 
-export function TournamentStandingsBreakdown({ standings }) {
+export function TournamentStandingsBreakdown({ standings, tournament }) {
   const scrollRef = useRef(null);
   const listId = useId();
   const { params, updateParams, closeDetails } = useViewParams();
@@ -105,7 +107,7 @@ export function TournamentStandingsBreakdown({ standings }) {
               </button> : <small className="tournament-standing__no-team">No public team</small>}
               {team.length > 0 && <div className="tournament-standing__team" id={teamId} hidden={!isExpanded}>
                 {isExpanded && team.map((pokemon, index) => (
-                  <span className="tournament-standing__pokemon" key={`${pokemon.id}-${index}`}>
+                  <div className="tournament-standing__pokemon" key={`${pokemon.id}-${index}`}>
                     <TournamentPokemonName className="tournament-standing__pokemon-name" pokemon={pokemon} />
                     <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
                     {pokemon.attacks?.length ? (
@@ -116,7 +118,8 @@ export function TournamentStandingsBreakdown({ standings }) {
                         </React.Fragment>)}
                       </span>
                     ) : null}
-                  </span>
+                    <SetTransferActions compact transfer={makeSetTransfer(pokemon, pokemon, { tournament, published: true })} />
+                  </div>
                 ))}
               </div>}
             </article>

@@ -6,12 +6,15 @@ import { defaultMetaScope } from '../../data/metaScopes';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
-  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
+  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, makeTransferredMember, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { formatMonth, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { SpreadOrigin } from '../common/SetTransferActions';
+import { readSetTransfer, resolveTransferScope } from '../../data/setTransfer';
+import { useViewParams } from '../../hooks/useViewParams';
 
 async function loadCatalog() {
   const descriptionsRequest = loadChampionsDescriptions();
@@ -27,6 +30,7 @@ async function loadCatalog() {
   return {
     ...buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage: moveUsage?.scopeId === scope.id ? moveUsage : null,
       spreads, pokemonStats: { ...pokemon, mega }, metaScope: scope }),
+    scopes: index.scopes,
     moveStats: descriptions?.moveStats,
   };
 }
@@ -231,6 +235,26 @@ function FieldSelect({ label, value, options, onChange, empty = 'None', disabled
   </select></label>;
 }
 
+function AddSetDialog({ library, member, catalog, onClose, onAdd }) {
+  const species = catalog.byId.get(member.species);
+  const eligible = library.teams.filter((team) => team.slots.includes(null)
+    && !team.slots.some((entry) => entry && catalog.byId.get(entry.species)?.speciesClauseId === species.speciesClauseId));
+  const [teamId, setTeamId] = useState(() => eligible.find(({ id }) => id === library.active)?.id ?? eligible[0]?.id ?? '');
+  return <Dialog title={`Add ${species.name} to Team Builder`} onClose={onClose}>
+    <form className="tb-add-set" onSubmit={(event) => { event.preventDefault(); onAdd(teamId, member, species.name); }}>
+      <SpreadOrigin origin={member.spreadOrigin} scope={member.spreadScope} />
+      <label className="tb-field">Destination team<select value={teamId} onChange={(event) => setTeamId(event.target.value)}>
+        {eligible.map((team) => <option key={team.id} value={team.id}>{team.name || 'Untitled Team'} ({team.slots.filter(Boolean).length}/6)</option>)}
+        <option value="">New team</option>
+      </select></label>
+      <div className="tb-actions">
+        <button className="tb-button" type="button" onClick={onClose}>Cancel</button>
+        <button className="tb-button tb-primary" type="submit"><Plus size={16} aria-hidden="true" />Add Pokemon</button>
+      </div>
+    </form>
+  </Dialog>;
+}
+
 function MemberEditor({ member, species, catalog, occupied, slot, onEdit, onPick, onEditNickname, onMove, onRemove }) {
   const moves = useMemo(() => moveOptions(catalog, species), [catalog, species]);
   const points = totalPoints(member.points);
@@ -296,6 +320,7 @@ function MemberEditor({ member, species, catalog, occupied, slot, onEdit, onPick
       })}</div>
     </div>
     <div className="tb-editor-section"><header><h3 id="tb-stats-heading">Stats</h3><output aria-label="Stat points invested">{points} / {maxPoints}</output></header>
+      <SpreadOrigin origin={member.spreadOrigin} scope={member.spreadScope} />
       <table className="tb-points" aria-labelledby="tb-stats-heading">
         <thead><tr><th scope="col">Stat</th><th scope="col">Champions Base</th><th scope="col">Stat Points</th><th scope="col">Total</th></tr></thead>
         <tbody>{spreadStats.map((stat, index) => <tr key={stat}>
@@ -380,12 +405,15 @@ function WorstMatchups({ slots, catalog }) {
 }
 
 export function TeamBuilderView() {
+  const { params, updateParams } = useViewParams();
+  const rawTransfer = params.get('set');
   const [library, setLibrary] = useState(initialLibrary);
   const [storageError, setStorageError] = useState(false);
   const [catalog, setCatalog] = useState(null);
   const [catalogError, setCatalogError] = useState(false);
   const [slot, setSlot] = useState(0);
   const [dialog, setDialog] = useState('');
+  const [transferResult, setTransferResult] = useState(null);
   const team = library.teams.find(({ id }) => id === library.active) ?? library.teams[0];
   const member = team.slots[slot];
   const species = catalog?.byId.get(member?.species);
@@ -396,6 +424,17 @@ export function TeamBuilderView() {
     loadCatalog().then((data) => { if (!ignore) setCatalog(data); }).catch(() => { if (!ignore) setCatalogError(true); });
     return () => { ignore = true; };
   }, []);
+
+  useEffect(() => {
+    if (!catalog || !rawTransfer) return;
+    let ignored = false;
+    const transfer = readSetTransfer(rawTransfer);
+    const scope = transfer && resolveTransferScope(catalog.scopes, transfer.scope);
+    loadChampionsSpreads(scope).catch(() => null).then((reports) => {
+      if (!ignored) setTransferResult({ raw: rawTransfer, member: transfer && makeTransferredMember(catalog, transfer, reports) });
+    }).catch(() => { if (!ignored) setTransferResult({ raw: rawTransfer, member: null }); });
+    return () => { ignored = true; };
+  }, [catalog, rawTransfer]);
 
   useEffect(() => {
     if (library.storageBlocked) return;
@@ -413,6 +452,18 @@ export function TeamBuilderView() {
     setLibrary((state) => ({ ...state, teams: [...state.teams, ...teams], active: teams[0].id }));
     setSlot(teams[0].slots.findIndex(Boolean) > -1 ? teams[0].slots.findIndex(Boolean) : 0);
     setDialog('');
+  }
+  const closeTransfer = () => updateParams({ set: null }, { replace: true });
+  function addTransferredMember(teamId, entry, name) {
+    const target = library.teams.find(({ id }) => id === teamId);
+    const index = target?.slots.indexOf(null) ?? -1;
+    if (index < 0) addTeams([makeTeam(`${name} Team`, [entry])]);
+    else {
+      setLibrary((state) => ({ ...state, active: teamId, teams: state.teams.map((team) => team.id === teamId
+        ? { ...team, slots: team.slots.map((member, i) => i === index ? entry : member) } : team) }));
+      setSlot(index);
+    }
+    closeTransfer();
   }
   function moveSlot(direction) {
     const target = slot + direction;
@@ -452,6 +503,9 @@ export function TeamBuilderView() {
       </div>
     </div>
     <div className="tb-status" role="status">{library.storageBlocked || storageError ? <span className="tb-error">Local storage unavailable. Export to keep your changes.</span> : <><Check size={14} />Saved on this device</>}</div>
+    {rawTransfer && transferResult?.raw === rawTransfer && !transferResult.member && <div className="set-transfer__warning" role="status">
+      This set could not be loaded in Team Builder. <button className="tb-button" type="button" onClick={closeTransfer}>Dismiss</button>
+    </div>}
     <section className="tb-roster" aria-label="Team roster"><header><h2>Roster</h2><span>{filled} / 6</span></header>
       <div className="tb-slots">{team.slots.map((entry, index) => {
         const found = catalog?.byId.get(entry?.species);
@@ -463,7 +517,7 @@ export function TeamBuilderView() {
     </section>
     {catalog ? <div className="tb-workbench">
       {member ? <MemberEditor key={`${team.id}-${slot}`} member={member} species={species} catalog={catalog} occupied={occupied} slot={slot}
-        onEdit={(patch) => writeSlot({ ...member, ...patch })} onPick={(entry) => writeSlot(makeMember(catalog, entry))}
+        onEdit={(patch) => writeSlot({ ...member, ...patch, ...(member.spreadOrigin && (patch.points || (patch.nature && patch.nature !== member.nature)) && { spreadOrigin: 'edited' }) })} onPick={(entry) => writeSlot(makeMember(catalog, entry))}
         onEditNickname={() => setDialog('nickname')} onMove={moveSlot} onRemove={() => writeSlot(null)} /> : <section className="tb-editor tb-empty">
         <header><h2>Slot {slot + 1}</h2><button className="tb-button tb-primary" type="button" onClick={() => setDialog('pokemon')}><Plus size={16} />Add Pokemon</button></header>
         <h3>Popular picks</h3><div className="tb-quick-picks">{catalog.species.filter((entry) => !occupied.has(entry.speciesClauseId)).slice(0, 6).map((entry) =>
@@ -479,5 +533,7 @@ export function TeamBuilderView() {
       onClose={() => setDialog('')} onSave={(nickname) => { writeSlot({ ...member, nickname }); setDialog(''); }} />}
     {catalog && ['import', 'export'].includes(dialog) && <TransferDialog mode={dialog} team={team} teams={library.teams} catalog={catalog} onClose={() => setDialog('')} onImport={addTeams} />}
     {dialog === 'delete' && <Dialog title="Delete team?" onClose={() => setDialog('')}><p className="tb-delete-name">{team.name || 'Untitled Team'}</p><div className="tb-actions"><button type="button" className="tb-button" onClick={() => setDialog('')}>Cancel</button><button type="button" className="tb-button tb-danger" onClick={deleteTeam}><Trash2 size={16} />Delete</button></div></Dialog>}
+    {rawTransfer && transferResult?.raw === rawTransfer && transferResult.member && <AddSetDialog key={rawTransfer}
+      catalog={catalog} library={library} member={transferResult.member} onClose={closeTransfer} onAdd={addTransferredMember} />}
   </section>;
 }

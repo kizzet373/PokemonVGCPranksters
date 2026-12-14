@@ -19,6 +19,8 @@ import { PokemonSetBreakdown } from '../breakdowns';
 import { ModalShell } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { useViewParams } from '../../hooks/useViewParams';
+import { makeSetTransfer } from '../../data/setTransfer';
+import { SetTransferActions } from '../common/SetTransferActions';
 
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
 const PokemonTopResults = lazy(() => import('./PokemonTopResults'));
@@ -204,7 +206,8 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
           <ChampionStatsStrip pokemon={meta ?? pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} pokedex={!meta} />
           {meta && scope && <ObservedSpreadStrip pokemon={meta} scope={scope} />}
         </div>
-        {meta ? <PokemonSetBreakdown pokemon={meta} /> : <>
+        {!meta?.topSets?.length && <SetTransferActions transfer={makeSetTransfer(meta ?? pokemon, null, { scope })} />}
+        {meta ? <PokemonSetBreakdown pokemon={meta} scope={scope} /> : <>
           <p className="pokemon-learnset__empty">No tournament data for this Pokemon in the selected scope.</p>
           {pokemon.abilities?.length > 0 && <section className="pokemon-champion-stats pokemon-dex-abilities" aria-label="Abilities">
           <header><span>Abilities</span></header>

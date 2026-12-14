@@ -6,6 +6,8 @@ import { multiplierFor, typeList } from '../utils/typeMatchups.js';
 import { getLearnsetMoveIds } from './championsLearnsets.js';
 import { getObservedSpread, spreadStats } from './championsSpreads.js';
 import { rankCalcMoveOptions } from './calcMoveOptions.js';
+import { customNatureOptions, defaultChampionsSpread } from './defaultChampionsSpread.js';
+import { readTransferScope, resolveTransferredSpread, resolveTransferSpecies, spreadOriginLabels, transferSpreadEntry } from './setTransfer.js';
 
 export const slotCount = 6;
 export const storageKey = 'vgc-pranksters:teams:v1';
@@ -15,7 +17,7 @@ export const matchupOpponentLimit = 50;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
 const championsGeneration = ChampionsGenerations.get(0);
-export const natures = [...generation.natures].sort((a, b) => a.name.localeCompare(b.name));
+export const natures = [...generation.natures, ...customNatureOptions].sort((a, b) => a.name.localeCompare(b.name));
 const blankPoints = () => Object.fromEntries(spreadStats.map((stat) => [stat, 0]));
 const asText = (value, max = 100) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const makeId = () => globalThis.crypto.randomUUID?.() ?? Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16)).join('-');
@@ -34,6 +36,8 @@ function cleanMember(member) {
   return {
     species: asText(member.species), nickname: asText(member.nickname, 32), item: asText(member.item), ability: asText(member.ability),
     nature: asText(member.nature), moves: Array.from({ length: 4 }, (_, index) => asText(member.moves?.[index])), points,
+    ...(Object.hasOwn(spreadOriginLabels, member.spreadOrigin) && { spreadOrigin: member.spreadOrigin }),
+    ...(member.spreadScope && { spreadScope: readTransferScope(member.spreadScope) }),
   };
 }
 
@@ -57,12 +61,15 @@ export function totalPoints(points) {
 export function getMemberStats(species, member) {
   const rawStats = species && (championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
   if (!rawStats) return null;
+  const customNature = customNatureOptions.find(({ name }) => name === member.nature);
 
   return {
     base: getAdjustedCalcStats(rawStats),
-    total: Object.fromEntries(spreadStats.map((stat) => [stat,
-      calcStat(championsGeneration, stat, rawStats[stat], 31, member.points[stat], 50, member.nature || 'Serious'),
-    ])),
+    total: Object.fromEntries(spreadStats.map((stat) => {
+      const value = calcStat(championsGeneration, stat, rawStats[stat], 31, member.points[stat], 50,
+        customNature ? 'Serious' : member.nature || 'Serious');
+      return [stat, customNature?.plus === stat ? Math.floor(value * 1.1) : customNature?.minus === stat ? Math.floor(value * 0.9) : value];
+    })),
   };
 }
 
@@ -125,6 +132,22 @@ export function makeMember(catalog, species) {
   });
 }
 
+export function makeTransferredMember(catalog, transfer, reports) {
+  const { species, item } = resolveTransferSpecies(transfer, (name) => catalog.lookup.get(toID(name)), generation);
+  if (!species) return null;
+  const defaults = makeMember(catalog, species);
+  const moves = transfer.moves?.map((move) => generation.moves.get(toID(move))?.name ?? move) ?? defaults.moves;
+  const heldItem = species.mega?.item ?? (transfer.moves ? item?.name ?? transfer.item : defaults.item);
+  const ability = transfer.moves ? species.abilities.find((value) => toID(value) === toID(transfer.ability))
+    ?? (species.mega && toID(species.megaAbility) === toID(transfer.ability) ? ''
+      : generation.abilities.get(toID(transfer.ability))?.name ?? transfer.ability) : defaults.ability;
+  const observed = getObservedSpread(reports, transferSpreadEntry(transfer, species));
+  const baseStats = championsGeneration.species.get(species.id)?.baseStats ?? species.baseStats;
+  const fallback = defaultChampionsSpread(baseStats, moves.filter((move) => generation.moves.get(toID(move))?.category === 'Status').length, toID(heldItem));
+  const spread = resolveTransferredSpread(transfer, observed, fallback, (name) => natures.find((nature) => toID(nature.name) === toID(name))?.name);
+  return cleanMember({ ...defaults, ...spread, moves, ability, item: heldItem, spreadScope: transfer.scope });
+}
+
 export function exportShowdown(team, catalog) {
   return team.slots.filter(Boolean).map((member) => {
     const species = catalog.byId.get(member.species);
@@ -149,7 +172,9 @@ export function importTeams(text, catalog) {
     return backup.teams.map(cleanTeam);
   }
 
-  const parsed = Teams.importTeams(input.replace(/^(?:Stat Points|SPs?):/gim, 'EVs:'));
+  const showdownText = input.replace(/^(?:Stat Points|SPs?):/gim, 'EVs:')
+    .replace(/^HP\+\/(Atk|SpA)- Nature[ \t]*$/gim, (_, stat) => `HPBoostMinus${stat} Nature`);
+  const parsed = Teams.importTeams(showdownText);
   if (!parsed.length) throw new Error('No Showdown teams found.');
   return parsed.map(({ name, team }) => {
     if (!team.length || team.length > slotCount) throw new Error('Each team needs one to six Pokemon.');
@@ -164,7 +189,8 @@ export function importTeams(text, catalog) {
       return cleanMember({
         species: species.id, nickname: set.name, item: item?.name ?? (set.item || species.mega?.item),
         ability: ability ?? (species.mega && toID(set.ability) === toID(species.megaAbility) ? species.abilities[0] : set.ability),
-        nature: generation.natures.get(toID(set.nature))?.name ?? set.nature,
+        nature: ({ hpboostminusatk: 'HP+/Atk-', hpboostminusspa: 'HP+/SpA-' })[toID(set.nature)]
+          ?? generation.natures.get(toID(set.nature))?.name ?? set.nature,
         moves: set.moves?.map((move) => generation.moves.get(toID(move))?.name ?? move), points: set.evs,
       });
     }));

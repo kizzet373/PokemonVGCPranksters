@@ -6,8 +6,11 @@ import { formatDate, formatNumber, formatPascalCase, formatTournamentFormat, rec
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
+import { makeSetTransfer } from '../../data/setTransfer';
+import { SetTransferActions } from '../common/SetTransferActions';
 
-function ResultTeam({ tournamentId, standingIndex, player, placing, team, pokemonId }) {
+function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonId }) {
+  const tournamentId = tournament.id;
   const [members, setMembers] = useState();
 
   useEffect(() => {
@@ -35,6 +38,7 @@ function ResultTeam({ tournamentId, standingIndex, player, placing, team, pokemo
         {attacks?.length > 0 && <div className="pokemon-result__moves">
           {attacks.map((move, i) => <ChampionsDescription key={`${move}-${i}`} kind="moves" name={move}>{formatPascalCase(move)}</ChampionsDescription>)}
         </div>}
+        <SetTransferActions compact transfer={makeSetTransfer(pokemon, pokemon, { tournament, published: true })} />
       </li>;
     })}
   </ul>;
@@ -66,7 +70,7 @@ function PokemonResult({ result: { tournament, standingIndex, placing, player, r
       </span>
       <ChevronDown size={16} aria-hidden="true" className="pokemon-result__chevron" />
     </summary>
-    {expanded && <ResultTeam tournamentId={tournament.id} standingIndex={standingIndex} team={team} pokemonId={pokemonId} player={player} placing={placing} />}
+    {expanded && <ResultTeam tournament={tournament} standingIndex={standingIndex} team={team} pokemonId={pokemonId} player={player} placing={placing} />}
   </details>;
 }
 

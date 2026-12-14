@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildTeamCatalog, exportShowdown, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
+import { buildTeamCatalog, exportShowdown, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, makeTransferredMember, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
 
 const catalog = buildTeamCatalog({
   learnsets: { species: { raichu: [0], raichumegay: 'raichu', rillaboom: [0, 1], indeedeef: [0] }, moves: ['protect', 'woodhammer'] },
@@ -26,6 +26,25 @@ test('Showdown export/import preserves Mega identity, base ability, nickname, an
   assert.match(text, /Sparky \(Raichu\) @ Raichunite Y/);
   assert.deepEqual(importTeams(text, catalog)[0].slots, team.slots);
   assert.equal(importTeams('Indeedee (F)\n- Protect', catalog)[0].slots[0].species, 'indeedeef');
+});
+
+test('transferred Mega keeps its reported base ability and its published spread in backups', () => {
+  const member = makeTransferredMember(catalog, {
+    species: 'raichu', item: 'raichunite y', ability: 'static', moves: ['protect'],
+    points: [2, 0, 0, 32, 0, 32], nature: 'timid', scope: { month: '2026-10', format: 'm-c' },
+  });
+  assert.equal(member.species, 'raichumegay');
+  assert.equal(member.ability, 'Static');
+  assert.equal(member.spreadOrigin, 'published');
+  assert.equal(member.points.spa, 32);
+  assert.deepEqual(importTeams(teamBackup([makeTeam('Imported', [member])]), catalog)[0].slots[0], member);
+});
+
+test('Showdown text round-trips an estimated HP-boosting Champions nature', () => {
+  const member = makeTransferredMember(catalog, { species: 'rillaboom', item: 'focus sash', moves: ['protect'] });
+  assert.equal(member.nature, 'HP+/SpA-');
+  assert.equal(member.spreadOrigin, 'estimated');
+  assert.equal(importTeams(exportShowdown(makeTeam('Example', [member]), catalog), catalog)[0].slots[0].nature, member.nature);
 });
 
 test('team imports validate size and Champions points, including explicit SPs', () => {

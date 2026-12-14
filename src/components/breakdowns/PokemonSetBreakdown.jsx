@@ -3,6 +3,8 @@ import { NameWithSprite, RankPill } from '../common';
 import { formatPascalCase, formatPercent } from '../../utils/format';
 import { getMoveIcon } from '../../utils/assets';
 import { ChampionsDescription } from '../common/ChampionsDescription';
+import { makeSetTransfer } from '../../data/setTransfer';
+import { SetTransferActions } from '../common/SetTransferActions';
 
 function PokemonAggregateList({ entries, kind, title, variant = kind }) {
   if (!entries?.length) {
@@ -44,7 +46,7 @@ function PokemonAggregateList({ entries, kind, title, variant = kind }) {
   );
 }
 
-export function PokemonSetBreakdown({ pokemon }) {
+export function PokemonSetBreakdown({ pokemon, scope }) {
   const isMega = Boolean(pokemon.megaStone);
 
   return (
@@ -81,6 +83,7 @@ export function PokemonSetBreakdown({ pokemon }) {
                   <small>Winrate</small>
                 </span>
               </div>
+              <SetTransferActions transfer={makeSetTransfer(pokemon, set, { scope })} />
             </article>
           ))}
         </div>

@@ -13,10 +13,13 @@ import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
 import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
+import { customNatureOptions, defaultChampionsSpread, emptyStatPoints } from '../../data/defaultChampionsSpread';
+import { readSetTransfer, readTransferScope, resolveTransferredSpread, resolveTransferScope, resolveTransferSpecies, spreadOriginLabels, transferSpreadEntry } from '../../data/setTransfer';
 import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { NativeDialog } from '../common/NativeDialog';
+import { SpreadOrigin } from '../common/SetTransferActions';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
@@ -84,16 +87,13 @@ let speciesOptions = [];
 let championsLearnsets;
 let championsSpreads;
 let itemOptions = [];
-const customNatureOptions = [
-  { id: 'hpplusatkminus', name: 'HP+/Atk-', plus: 'hp', minus: 'atk' },
-  { id: 'hpplusspaminus', name: 'HP+/SpA-', plus: 'hp', minus: 'spa' },
-];
 const natureOptions = [...generation.natures, ...customNatureOptions].sort((a, b) => a.name.localeCompare(b.name));
 
 let speciesById = new Map();
 let moveById = new Map();
 let itemById = new Map();
 const natureByName = new Map(natureOptions.map((nature) => [nature.name, nature]));
+const natureById = new Map(natureOptions.map((nature) => [toID(nature.name), nature.name]));
 const customNatureNames = new Set(customNatureOptions.map((nature) => nature.name));
 const natureNames = natureOptions.map((nature) => nature.name);
 const statPointOptions = Array.from({ length: CHAMPIONS_MAX_STAT_POINTS + 1 }, (_, index) => index);
@@ -171,6 +171,7 @@ async function loadDamageCalcData() {
     learnsets,
     spreads,
   });
+  return usageIndex.scopes;
 }
 
 const defaultIvs = Object.fromEntries(stats.map((stat) => [stat, 31]));
@@ -190,21 +191,6 @@ const battleToggles = [
   ['isReflect', 'Reflect'],
   ['isLightScreen', 'Light Screen'],
 ];
-const emptyStatPoints = Object.fromEntries(stats.map((stat) => [stat, 0]));
-const natureByBoostDrop = new Map([
-  ['atk:spa', 'Adamant'],
-  ['atk:spe', 'Brave'],
-  ['spa:atk', 'Modest'],
-  ['spa:spe', 'Quiet'],
-  ['spe:atk', 'Timid'],
-  ['spe:spa', 'Jolly'],
-  ['def:atk', 'Bold'],
-  ['def:spa', 'Impish'],
-  ['spd:atk', 'Calm'],
-  ['spd:spa', 'Careful'],
-  ['hp:atk', 'HP+/Atk-'],
-  ['hp:spa', 'HP+/SpA-'],
-]);
 
 function clampNumber(value, min, max) {
   const number = Number(value);
@@ -323,8 +309,8 @@ function makeSiteSpeciesOption(pokemon) {
   const usageAliases = uniqueValues([
     ...calcCandidateIds,
     calcSpecies?.id,
-    toID(pokemon?.id),
-    toID(pokemon?.name),
+    pokemon?.id && toID(pokemon.id),
+    pokemon?.name && toID(pokemon.name),
     toID(name),
   ]);
   const lookupKeys = uniqueValues([
@@ -340,7 +326,7 @@ function makeSiteSpeciesOption(pokemon) {
     .map((type) => formatPascalCase(type));
 
   return {
-    id: uniqueValues([toID(pokemon?.pokeApiName), toID(pokemon?.id), toID(pokemon?.name), calcSpecies?.id])[0],
+    id: usageAliases[0],
     name,
     calcName: calcSpecies?.name ?? '',
     baseStats: calcSpecies?.baseStats ?? toCalcBaseStats(pokemon?.baseStats),
@@ -522,104 +508,9 @@ function getCanonicalAbilityName(speciesName, abilityName) {
   return matchingAbility ?? formatPascalCase(abilityName);
 }
 
-function getHigherBaseStat(baseStats, first, second) {
-  return (baseStats?.[first] ?? 0) >= (baseStats?.[second] ?? 0) ? first : second;
-}
-
-function getLowerBaseStat(baseStats, first, second) {
-  return (baseStats?.[first] ?? 0) <= (baseStats?.[second] ?? 0) ? first : second;
-}
-
-function getNatureForStats(boostStat, dropStat) {
-  return natureByBoostDrop.get(`${boostStat}:${dropStat}`) ?? 'Serious';
-}
-
-function makeDefaultStatPoints(primaryStat, secondaryStat, tertiaryStats = []) {
-  const statPoints = { ...emptyStatPoints };
-  let remaining = CHAMPIONS_TOTAL_STAT_POINTS;
-
-  function invest(stat, amount) {
-    if (!stat || remaining <= 0) {
-      return;
-    }
-
-    const room = CHAMPIONS_MAX_STAT_POINTS - statPoints[stat];
-    const points = Math.min(room, amount, remaining);
-    statPoints[stat] += points;
-    remaining -= points;
-  }
-
-  invest(primaryStat, CHAMPIONS_MAX_STAT_POINTS);
-  invest(secondaryStat, CHAMPIONS_MAX_STAT_POINTS);
-
-  for (const stat of tertiaryStats) {
-    invest(stat, remaining);
-  }
-
-  return statPoints;
-}
-
 function getDefaultSpreadForSpecies(speciesName, moves, itemName = '') {
-  const species = getSpeciesRecord(speciesName);
-
-  if (!species) {
-    return {
-      nature: 'Serious',
-      statPoints: { ...emptyStatPoints },
-    };
-  }
-
-  const baseStats = species.baseStats;
-  const bestAttackStat = getHigherBaseStat(baseStats, 'atk', 'spa');
-  const otherAttackStat = bestAttackStat === 'atk' ? 'spa' : 'atk';
-  const worstAttackStat = baseStats.atk === baseStats.spa ? otherAttackStat : getLowerBaseStat(baseStats, 'atk', 'spa');
-  const worstDefenseStat = getLowerBaseStat(baseStats, 'def', 'spd');
-  const bestDefenseStat = worstDefenseStat === 'def' ? 'spd' : 'def';
-  const tertiaryBulkStats = ['hp', worstDefenseStat, bestDefenseStat];
-  const statusMoveCount = moves.filter((move) => getMoveRecord(move)?.category === 'Status').length;
-  const itemId = toID(itemName);
-  const hasChoiceScarf = itemId === 'choicescarf';
-  const hasFocusSash = itemId === 'focussash';
-
-  if (hasFocusSash) {
-    return {
-      nature: getNatureForStats('hp', worstAttackStat),
-      statPoints: makeDefaultStatPoints('spe', bestAttackStat, tertiaryBulkStats),
-    };
-  }
-
-  if (hasChoiceScarf) {
-    return {
-      nature: getNatureForStats('spe', worstAttackStat),
-      statPoints: makeDefaultStatPoints('spe', bestAttackStat, tertiaryBulkStats),
-    };
-  }
-
-  if (statusMoveCount >= 3) {
-    return {
-      nature: getNatureForStats(worstDefenseStat, worstAttackStat),
-      statPoints: makeDefaultStatPoints('hp', worstDefenseStat, tertiaryBulkStats),
-    };
-  }
-
-  if (baseStats.spe <= 55) {
-    return {
-      nature: getNatureForStats(bestAttackStat, 'spe'),
-      statPoints: makeDefaultStatPoints('hp', bestAttackStat, tertiaryBulkStats),
-    };
-  }
-
-  if (baseStats.spe <= 80) {
-    return {
-      nature: getNatureForStats(bestAttackStat, otherAttackStat),
-      statPoints: makeDefaultStatPoints('hp', bestAttackStat, tertiaryBulkStats),
-    };
-  }
-
-  return {
-    nature: getNatureForStats('spe', worstAttackStat),
-    statPoints: makeDefaultStatPoints(bestAttackStat, 'spe', tertiaryBulkStats),
-  };
+  return defaultChampionsSpread(getSpeciesRecord(speciesName)?.baseStats,
+    moves.filter((move) => getMoveRecord(move)?.category === 'Status').length, toID(itemName));
 }
 
 function makePokemonConfigFromUsage(pokemon) {
@@ -671,6 +562,31 @@ function getDefaultPokemonConfigs() {
   ];
 }
 
+function makeTransferredPokemon(transfer, reports) {
+  const { species, item, isMega } = resolveTransferSpecies(transfer, getSpeciesRecord, generation);
+  if (!species) return null;
+  const config = makePokemonConfigFromUsage({ name: species.name });
+  const unavailable = [];
+
+  if (transfer.moves) {
+    const legalMoves = new Map(getLearnableMoves(species.name).map((move) => [move.id, move.name]));
+    config.moves = Array.from({ length: 4 }, (_, index) => legalMoves.get(toID(transfer.moves[index])) ?? '');
+    config.item = item && !item.isNonstandard ? item.name : '';
+    unavailable.push(...transfer.moves.filter((move, index) => move && !config.moves[index]));
+    if (transfer.item && !config.item) unavailable.push(transfer.item);
+    const abilities = getAbilitiesForSpecies(species.name);
+    const reportedAbility = abilities.find((ability) => toID(ability) === toID(transfer.ability));
+    const megaAbility = Object.values(species.abilities)[0];
+    config.ability = isMega ? abilities.find((ability) => toID(ability) === toID(megaAbility)) || abilities[1] || '' : reportedAbility ?? '';
+    if (!isMega && transfer.ability && !config.ability) unavailable.push(transfer.ability);
+  }
+
+  const observed = getObservedSpread(reports, transferSpreadEntry(transfer, species), species.usageAliases);
+  const { nature, points, spreadOrigin } = resolveTransferredSpread(transfer, observed,
+    getDefaultSpreadForSpecies(species.name, config.moves, config.item), (value) => natureById.get(toID(value)));
+  return { ...config, nature, statPoints: points, spreadOrigin, spreadScope: transfer.scope, unavailable };
+}
+
 function readSharedPokemon(raw, fallback) {
   if (!raw || raw.length > 2000) return fallback;
   let values;
@@ -699,6 +615,9 @@ function readSharedPokemon(raw, fallback) {
       }
     }
   }
+  if (Object.hasOwn(spreadOriginLabels, values.spreadOrigin)) config.spreadOrigin = values.spreadOrigin;
+  config.spreadScope = readTransferScope(values.spreadScope);
+  if (Array.isArray(values.unavailable)) config.unavailable = values.unavailable.filter((value) => typeof value === 'string' && value.length <= 100).slice(0, 6);
   return config;
 }
 
@@ -1423,7 +1342,11 @@ function StatEditor({ config, id, onNatureChange, onStatChange }) {
 
   return (
     <section className="damage-calc-section damage-calc-stats-section">
-      <span className="damage-calc-section__label">Stats</span>
+      <div className="damage-calc-stats-heading">
+        <span className="damage-calc-section__label">Stats</span>
+        <SpreadOrigin origin={config.spreadOrigin} scope={config.spreadScope} />
+      </div>
+      {!!config.unavailable?.length && <p className="set-transfer__warning" role="status">Not available in this calc: {config.unavailable.map((value) => formatPascalCase(value)).join(', ')}.</p>}
       <NatureField
         id={`${id}-nature`}
         onChange={onNatureChange}
@@ -1727,7 +1650,8 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
   function updateField(field, value) {
     onChange((current) => {
-      const next = { ...current, [field]: value };
+      const next = { ...current, [field]: value,
+        ...(field === 'nature' && current.spreadOrigin && current.nature !== value && { spreadOrigin: 'edited' }) };
 
       if (field === 'species') {
         return getSpeciesRecord(value) ? makePokemonConfigForSpecies(value) : next;
@@ -1740,6 +1664,7 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
   function updateStat(group, stat, value) {
     onChange((current) => ({
       ...current,
+      ...(group === 'statPoints' && current.spreadOrigin && { spreadOrigin: 'edited' }),
       [group]: {
         ...current[group],
         [stat]: group === 'statPoints' ? clampStatPointChange(current[group], stat, value) : value,
@@ -1960,13 +1885,17 @@ export function DamageCalcView() {
   const { params, updateParams, openDetails, closeDetails } = useViewParams();
   const [defaults, setDefaults] = useState(null);
   const [loadError, setLoadError] = useState(null);
+  const [transferResult, setTransferResult] = useState(null);
   const [activePanel, setActivePanel] = useState(0);
   const pokemonTrack = useRef(null);
   const firstSet = params.get('p1');
   const secondSet = params.get('p2');
   const detail = params.get('detail');
-  const pokemonOne = useMemo(() => defaults ? readSharedPokemon(firstSet, defaults[0]) : null, [defaults, firstSet]);
-  const pokemonTwo = useMemo(() => defaults ? readSharedPokemon(secondSet, defaults[1]) : null, [defaults, secondSet]);
+  const rawTransfer = params.get('set');
+  const ready = defaults && (!rawTransfer || transferResult?.raw === rawTransfer);
+  const pokemonOne = useMemo(() => ready ? readSharedPokemon(firstSet, (rawTransfer && transferResult?.config) || defaults.pokemon[0]) : null,
+    [defaults, firstSet, rawTransfer, ready, transferResult]);
+  const pokemonTwo = useMemo(() => ready ? readSharedPokemon(secondSet, defaults.pokemon[1]) : null, [defaults, ready, secondSet]);
   const terrain = params.get('terrain');
   const weather = params.get('weather');
   const field = {
@@ -1980,12 +1909,12 @@ export function DamageCalcView() {
     let ignored = false;
 
     loadDamageCalcData()
-      .then(() => {
+      .then((scopes) => {
         if (ignored) {
           return;
         }
 
-        setDefaults(getDefaultPokemonConfigs());
+        setDefaults({ scopes, pokemon: getDefaultPokemonConfigs() });
       })
       .catch((error) => {
         if (!ignored) {
@@ -1998,12 +1927,23 @@ export function DamageCalcView() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!defaults || !rawTransfer) return;
+    let ignored = false;
+    const transfer = readSetTransfer(rawTransfer);
+    const scope = transfer && resolveTransferScope(defaults.scopes, transfer.scope);
+    loadChampionsSpreads(scope).catch(() => null).then((reports) => {
+      if (!ignored) setTransferResult({ raw: rawTransfer, config: transfer && makeTransferredPokemon(transfer, reports) });
+    }).catch(() => { if (!ignored) setTransferResult({ raw: rawTransfer, config: null }); });
+    return () => { ignored = true; };
+  }, [defaults, rawTransfer]);
+
   function updateField(fieldName, value) {
-    updateParams({ [fieldName]: value, p1: firstSet ?? JSON.stringify(pokemonOne), p2: secondSet ?? JSON.stringify(pokemonTwo) }, { replace: true });
+    updateParams({ set: null, [fieldName]: value, p1: firstSet ?? JSON.stringify(pokemonOne), p2: secondSet ?? JSON.stringify(pokemonTwo) }, { replace: true });
   }
 
   function updatePokemon(key, next) {
-    updateParams({ p1: JSON.stringify(key === 'p1' ? next(pokemonOne) : pokemonOne),
+    updateParams({ set: null, p1: JSON.stringify(key === 'p1' ? next(pokemonOne) : pokemonOne),
       p2: JSON.stringify(key === 'p2' ? next(pokemonTwo) : pokemonTwo) }, { replace: true });
   }
 
@@ -2047,6 +1987,7 @@ export function DamageCalcView() {
 
       <section className="damage-calc" aria-labelledby="damage-calc-title">
         <div className="damage-calc__grid">
+          {rawTransfer && !transferResult?.config && <p className="set-transfer__warning" role="status">This set could not be loaded in Damage Calc.</p>}
           <div className="damage-calc__field-controls" role="group" aria-label="Battlefield">
             <SelectField id="damage-calc-weather" label="Weather" onChange={(value) => updateField('weather', value)}
               options={weatherOptions} value={field.weather} />
