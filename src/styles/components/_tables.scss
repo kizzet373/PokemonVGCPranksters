@@ -105,6 +105,17 @@
   box-shadow: 0 10px 25px rgb(0 0 0 / 40%);
 
   ul { margin: 0; padding: 0; list-style: none; }
+  small { color: #a9bfd8; font-size: 0.72rem; }
+  &__term {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    svg { flex: none; color: #a3c5e8; }
+  }
+
   li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

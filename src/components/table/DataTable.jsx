@@ -5,6 +5,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
 import { isFullScope } from '../../data/metaScopes';
 import { readViewSort, rowDetailId } from '../../data/viewParams';
+import { completePokemonSearch } from '../../data/pokemonSearch';
 import { useViewParams } from '../../hooks/useViewParams';
 import typeMatchups from '../../data/type-matchups.json';
 import { getMoveType } from '../../utils/assets';
@@ -28,7 +29,7 @@ function DetailsButton({ label, name, onOpen }) {
     }}><ChevronDown size={15} aria-hidden="true" /></button>;
 }
 
-export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, searchLabel, pokedex = false, separateMegas = false, reportReady = true }) {
+export function DataTable({ category, data, scope, search, setSearch, toolbarControls = null, getSearchFilter, getSearchEntries, searchLabel, pokedex = false, separateMegas = false, reportReady = true }) {
   const { params, updateParams, openDetails: openRouteDetails, closeDetails } = useViewParams();
   const tableConfig = tableConfigFor(category);
   const isPokemonTable = category === 'pokemon';
@@ -63,7 +64,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   }, [data, isTournamentTable]);
   const format = params.get('format');
   const formatFilter = isFullScope(scope) && formatOptions.includes(format) ? format : 'all';
-  const searchFilter = useMemo(() => getSearchFilter?.(search), [getSearchFilter, search]);
+  const searchKind = params.get('searchKind');
+  const searchFilter = useMemo(() => getSearchFilter?.(search, searchKind), [getSearchFilter, search, searchKind]);
   const matches = useMemo(
     () =>
       data.filter((row) => {
@@ -200,9 +202,11 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
     <section className={`table-panel table-panel--${category}${pokedex ? ' table-panel--pokedex' : ''}`}>
       <div className="table-toolbar">
         <div className="table-search-summary">
-          {category === 'pokemon' ? <PokemonSearchField label={searchLabel} search={search} matches={matches}
+          {category === 'pokemon' ? <PokemonSearchField label={searchLabel} search={search} matches={matches} getEntries={getSearchEntries}
             onChange={setSearch}
-            onPick={(pokemon) => updateTableParams({ q: pokemon.name, pick: rowDetailId(pokemon) }, { replace: true })} /> : <label className="search-box">
+            onPick={({ kind, name, row }) => updateTableParams({
+              q: completePokemonSearch(search, name), pick: row ? rowDetailId(row) : null, searchKind: row ? null : kind,
+            }, { replace: true })} /> : <label className="search-box">
             <Search size={18} aria-hidden="true" />
             <input
               value={search}

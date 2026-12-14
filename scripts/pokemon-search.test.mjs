@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { indexPokemonStats, learnableMovesForRow, matchesPokemonSearch, searchTerms } from '../src/data/pokemonSearch.js';
+import { completePokemonSearch, indexPokemonStats, learnableMovesForRow, matchesPokemonSearch, pokemonSearchEntries, pokemonSearchSuggestions, searchTerms } from '../src/data/pokemonSearch.js';
 import { countPokemonFilters, matchesPokemonFilters } from '../src/data/pokemonFilters.js';
 
 const learnsets = { species: { raichu: [0], raichumegay: 'raichu', taurospaldeaaqua: [1, 2], basculegionf: [1] }, moves: ['zapcannon', 'wavecrash', 'closecombat'] };
@@ -25,6 +25,35 @@ test('Mega aliases and pre-Mega ability usage are available to search', () => {
 test('fall back to reported moves without the learnset snapshot', () => {
   assert.ok(matches(tauros, 'close combat', null));
   assert.equal(matches(tauros, 'wave crash', null), false);
+});
+
+test('suggestions include matching moves and abilities once and complete only the last term', () => {
+  const rows = [tauros, { ...tauros, id: 'another-tauros' }, mega];
+  const entries = (row) => pokemonSearchEntries(row, statsByName, learnsets);
+  const label = (name) => name;
+  const suggest = (query) => pokemonSearchSuggestions(rows, query, entries, label, label);
+  assert.deepEqual(suggest('tauros, w'), []);
+  assert.deepEqual(suggest('tauros, wave').map(({ kind, id }) => [kind, id]), [['move', 'wavecrash']]);
+  assert.deepEqual(suggest('anger').map(({ kind, id }) => [kind, id]), [['ability', 'angerpoint']]);
+  assert.equal(suggest('raichu')[0].kind, 'pokemon');
+  assert.equal(completePokemonSearch('tauros, wave', 'Wave Crash'), 'tauros, Wave Crash');
+});
+
+test('a selected suggestion matches the exact move or ability without changing earlier terms', () => {
+  const terms = searchTerms('tauros, Wave Crash');
+  assert.ok(matchesPokemonSearch(tauros, { terms, statsByName, learnsets, kind: 'move' }));
+  assert.equal(matchesPokemonSearch(tauros, { terms, statsByName, learnsets, kind: 'ability' }), false);
+  const rock = { id: 'test', name: 'test', topSets: [{ attacks: ['stealth rock'] }] };
+  assert.ok(matches(rock, 'rock', null));
+  assert.equal(matchesPokemonSearch(rock, { terms: ['rock'], statsByName, learnsets: null, kind: 'move' }), false);
+});
+
+test('a crowded species search still leaves room for matching moves and abilities', () => {
+  const rows = Array.from({ length: 15 }, (_, i) => ({ id: `mega-${i}`, name: `Mega ${i}`, abilities: ['mega sol'], topSets: [{ attacks: ['megahorn'] }] }));
+  const entries = (row) => pokemonSearchEntries(row, statsByName, null);
+  const suggestions = pokemonSearchSuggestions(rows, 'mega', entries, (name) => name, (name) => name);
+  assert.equal(suggestions.length, 12);
+  assert.deepEqual(new Set(suggestions.map(({ kind }) => kind)), new Set(['pokemon', 'ability', 'move']));
 });
 
 test('Pokédex entries are searchable by number or ability without tournament records', () => {

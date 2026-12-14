@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { DataTable } from '../table';
 import { CategoryDataView } from '../common/CategoryDataView';
-import { formKey, indexPokemonStats, matchesPokemonSearch, searchTerms } from '../../data/pokemonSearch';
+import { formKey, indexPokemonStats, matchesPokemonSearch, pokemonSearchEntries, searchTerms } from '../../data/pokemonSearch';
 import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters, pokemonFilterParams, readPokemonFilters } from '../../data/pokemonFilters';
 import typeMatchups from '../../data/type-matchups.json';
 import { useViewParams } from '../../hooks/useViewParams';
@@ -44,10 +44,11 @@ export function PokemonView() {
       return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
     });
   }, [dexRows, pokedex, statsByName]);
-  const getSearchFilter = useCallback((query) => {
+  const getSearchEntries = useCallback((row) => pokemonSearchEntries(row, statsByName, learnsets), [statsByName, learnsets]);
+  const getSearchFilter = useCallback((query, kind) => {
     const terms = query.trim().length >= 2 ? searchTerms(query) : [];
     return terms.length || filterCount ? (row) => (!filterCount || matchesPokemonFilters(row, filters, typingForPokemon(row)))
-      && (!terms.length || matchesPokemonSearch(row, { terms, statsByName, learnsets })) : null;
+      && (!terms.length || matchesPokemonSearch(row, { terms, statsByName, learnsets, kind })) : null;
   }, [statsByName, learnsets, filterCount, filters]);
 
   useEffect(() => {
@@ -100,6 +101,7 @@ export function PokemonView() {
           search={search}
           setSearch={setSearch}
           getSearchFilter={getSearchFilter}
+          getSearchEntries={getSearchEntries}
           searchLabel="Search Pokemon, moves, and abilities"
           toolbarControls={(
             <div className="pokemon-table-controls">

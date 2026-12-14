@@ -15,7 +15,7 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
   const stats = currentReport?.stats;
   const loadError = scopeError || currentReport?.error;
   const search = params.get('q') ?? '';
-  const setSearch = (q) => updateParams({ q, pick: null, scope: activeScope?.id }, { replace: true });
+  const setSearch = (q) => updateParams({ q, pick: null, searchKind: null, scope: activeScope?.id }, { replace: true });
 
   useEffect(() => {
     if (activeScope && !requestedScope) updateParams({ scope: activeScope.id }, { replace: true });
@@ -59,7 +59,7 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
           {headerControls}
         </div>
         <MetaScopePicker scopes={scopes} activeScope={activeScope} onChange={(scope) =>
-          updateParams({ scope, q: null, pick: null, detail: null, tab: null, player: null, format: null })} />
+          updateParams({ scope, q: null, pick: null, searchKind: null, detail: null, tab: null, player: null, format: null })} />
       </header>
 
       {!hideMetrics && <section className="metrics-grid" aria-label="Metagame totals">
