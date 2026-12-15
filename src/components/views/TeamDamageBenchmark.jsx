@@ -6,6 +6,7 @@ import { spreadStats } from '../../data/championsSpreads';
 import { makeMetaBenchmarkSet, maxPerStat, maxPoints, moveOptions, natures, statLabels, totalPoints } from '../../data/teamBuilder';
 import { toId } from '../../utils/championStats';
 import { NativeDialog } from '../common/NativeDialog';
+import { BenchmarkSetSource } from '../common/BenchmarkSetSource';
 
 const stages = Array.from({ length: 13 }, (_, index) => index - 6);
 const blankSide = { hpPercent: 100, boosts: {}, battleModifiers: {} };
@@ -14,7 +15,7 @@ const defenderFlags = [['isReflect', 'Reflect'], ['isLightScreen', 'Light Screen
 const attackerFlags = [['isHelpingHand', 'Helping Hand'], ['isCrit', 'Critical Hit'], ['isFireBoost', 'Fire Boost']];
 
 function Select({ label, value, options, onChange }) {
-  return <label className="tb-field">{label}<select value={value} onChange={(event) => onChange(event.target.value)}>
+  return <label className="tb-field">{label}<select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
     {options.map((option) => {
       const [value, name] = Array.isArray(option) ? option : [option, option || 'None'];
       return <option key={value} value={value}>{name}</option>;
@@ -82,11 +83,11 @@ function BenchmarkResult({ result, mode }) {
   </div>;
 }
 
-export function TeamDamageBenchmark({ catalog, member, species, onClose }) {
-  const opponents = useMemo(() => catalog.matchupOpponents.filter((entry) => championsDamageGeneration.species.get(entry.id))
-    .map((entry) => makeMetaBenchmarkSet(catalog, entry)).filter(Boolean), [catalog]);
+export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpponents, initialOpponent }) {
+  const opponents = useMemo(() => prepOpponents ?? catalog.matchupOpponents.filter((entry) => championsDamageGeneration.species.get(entry.id))
+    .map((entry) => makeMetaBenchmarkSet(catalog, entry)).filter(Boolean), [catalog, prepOpponents]);
   const [mode, setMode] = useState('ko');
-  const [opponentId, setOpponentId] = useState(opponents[0]?.species.id ?? '');
+  const [opponentId, setOpponentId] = useState(initialOpponent ?? (opponents[0]?.key || opponents[0]?.species.id || ''));
   const [moveId, setMoveId] = useState('');
   const [edits, setEdits] = useState({});
   const [yours, setYours] = useState(blankSide);
@@ -94,12 +95,14 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose }) {
   const [field, setField] = useState({ weather: '', terrain: '', hits: 0, singleTarget: false, splitDarts: true });
   const [request, setRequest] = useState(null);
   const [completed, setCompleted] = useState(null);
-  const preset = opponents.find((entry) => entry.species.id === opponentId);
+  const preset = opponents.find((entry) => (entry.key ?? entry.species.id) === opponentId);
   const enemy = preset && { ...preset, ...edits };
   const own = makeBenchmarkCombatant(species, member);
   const opponent = makeBenchmarkCombatant(enemy?.species, enemy);
   const isKo = mode === 'ko';
-  const moves = isKo ? moveChoices(member.moves) : moveChoices(enemy?.moves ?? [], moveOptions(catalog, enemy?.species));
+  const knownMoves = new Set(preset?.provenance?.scoutedMoves.map(toId));
+  const moves = isKo ? moveChoices(member.moves) : moveChoices(enemy?.moves ?? [],
+    preset?.provenance?.scoutedMoves.length === 4 ? [] : moveOptions(catalog, enemy?.species));
   const chosen = moves.find(({ id }) => id === moveId) ?? moves[0];
   const attacker = isKo ? own : opponent;
   const hitOptions = attacker && chosen ? getBenchmarkHitOptions(attacker, chosen) : [];
@@ -130,10 +133,11 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose }) {
         <button type="button" aria-pressed={!isKo} onClick={() => { if (isKo) { change(setMode, 'survive'); setMoveId(''); setField({ ...field, hits: 0 }); } }}>Survive</button>
       </div>
       <div className="tb-damage-controls">
-        <Select label="Threat" value={opponentId} options={opponents.map(({ species }) => [species.id, species.name])}
+        <Select label="Threat" value={opponentId} options={opponents.map(({ species, key }) => [key ?? species.id, species.name])}
           onChange={(id) => { change(setOpponentId, id); setEdits({}); if (!isKo) { setMoveId(''); setField({ ...field, hits: 0 }); } }} />
         <Select label={isKo ? 'Your move' : 'Threat move'} value={chosen?.id ?? ''} options={moves.length ? moves.map((move) =>
-          [move.id, move.id === 'lastrespects' ? 'Last Respects (1 death)' : move.name]) : [['', 'No supported damaging move']]}
+          [move.id, `${move.id === 'lastrespects' ? 'Last Respects (1 death)' : move.name}${!isKo && preset?.provenance && !knownMoves.has(move.id) ? ' (estimated)' : ''}`])
+          : [['', 'No supported damaging move']]}
           onChange={(id) => { change(setMoveId, id); setField({ ...field, hits: 0 }); }} />
         <Select label="Weather" value={field.weather} options={weatherOptions} onChange={(weather) => change(setField, { ...field, weather })} />
         <Select label="Terrain" value={field.terrain} options={terrainOptions} onChange={(terrain) => change(setField, { ...field, terrain })} />
@@ -144,7 +148,8 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose }) {
         {chosen?.id === 'dragondarts' && <Toggle label="Darts hit both foes" checked={field.splitDarts}
           onChange={(splitDarts) => change(setField, { ...field, splitDarts })} />}
       </div>
-      <p className="tb-speed-source">{edits.points || edits.nature ? 'Custom threat spread' : 'Estimated threat spread'}{enemy.ability && ` \u00b7 ${enemy.ability}`}{enemy.item && ` \u00b7 ${enemy.item}`}</p>
+      {preset.provenance ? <BenchmarkSetSource provenance={preset.provenance} edits={edits} move={chosen} showMoves={!isKo} item={enemy.item} ability={enemy.ability} /> :
+        <p className="tb-speed-source">{edits.points || edits.nature ? 'Custom threat spread' : 'Estimated threat spread'}{enemy.ability && ` \u00b7 ${enemy.ability}`}{enemy.item && ` \u00b7 ${enemy.item}`}</p>}
       <button type="submit" className="tb-button tb-primary tb-damage-run" disabled={!chosen || isCalculating} aria-busy={isCalculating}>
         <Crosshair size={16} aria-hidden="true" />{isCalculating ? 'Calculating...' : 'Calculate Benchmark'}
       </button>

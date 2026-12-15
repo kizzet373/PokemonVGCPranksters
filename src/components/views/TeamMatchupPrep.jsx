@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
-import { ClipboardList, Plus, Target, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ClipboardList, Crosshair, Gauge, Plus, Target, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { bringLimit, cleanPrepPlan, leadLimit, makePrepPlan, planNoteLimit, togglePrepPick } from '../../data/matchupPrep';
 import { importPrepOpponent, statLabels } from '../../data/teamBuilder';
 import { getPokemonSprite } from '../../utils/assets';
 import { formatDate, formatPascalCase, formatTournamentFormat } from '../../utils/format';
 import { NativeDialog } from '../common/NativeDialog';
+import { loadChampionsSpreads } from '../../data/reportDataClient';
+import { resolveTransferScope } from '../../data/setTransfer';
+import { makePrepBenchmarkSet } from '../../data/prepBenchmark';
+import { TeamSpeedBenchmark } from './TeamSpeedBenchmark';
+import { TeamDamageBenchmark } from './TeamDamageBenchmark';
 
 function PrepSprite({ entry, species }) {
   const src = getPokemonSprite(species?.showdownName) ?? getPokemonSprite(entry.species) ?? getPokemonSprite(entry.name);
@@ -94,6 +99,60 @@ function BringRoster({ team, catalog, plan, onPick }) {
   </section>;
 }
 
+function PrepBenchmarks({ team, plan, catalog }) {
+  const [dialog, setDialog] = useState('');
+  const [memberId, setMemberId] = useState('');
+  const [opponentId, setOpponentId] = useState('');
+  const roster = team.slots.filter((member) => member && catalog.byId.has(member.species));
+  const member = roster.find((entry) => entry.species === memberId)
+    ?? plan.leads.map((id) => roster.find((entry) => entry.species === id)).find(Boolean)
+    ?? plan.bring.map((id) => roster.find((entry) => entry.species === id)).find(Boolean) ?? roster[0];
+  const species = catalog.byId.get(member?.species);
+  const date = plan.source?.date;
+  const format = plan.source?.format;
+  const [report, setReport] = useState();
+  const scope = date && format && resolveTransferScope(catalog.scopes ?? [], { month: date.slice(0, 7), format });
+  const loading = Boolean(scope && report?.id !== scope.id);
+  const reports = date && format ? (report?.id === scope?.id ? report?.data : null) ?? null : catalog.spreads;
+
+  useEffect(() => {
+    if (!scope) return;
+    let ignored = false;
+    loadChampionsSpreads(scope).catch(() => null).then((data) => { if (!ignored) setReport({ id: scope.id, data }); });
+    return () => { ignored = true; };
+  }, [scope]);
+
+  const opponents = useMemo(() => plan.opponent.map((entry, index) => makePrepBenchmarkSet(catalog, entry,
+    { source: plan.source, index, reports })).filter(Boolean), [catalog, plan.opponent, plan.source, reports]);
+  const opponent = opponents.find(({ key }) => key === opponentId)
+    ?? plan.likelyLeads.map((index) => opponents.find(({ key }) => key === `prep-${index}`)).find(Boolean) ?? opponents[0];
+  if (!plan.opponent.length) return null;
+  const ready = Boolean(member && opponent && !loading);
+  const open = (event, kind) => { event.currentTarget.focus({ preventScroll: true }); setDialog(kind); };
+  const props = ready && { catalog, member, species, prepOpponents: opponents, initialOpponent: opponent.key, onClose: () => setDialog('') };
+
+  return <section className="tb-prep-benchmarks" aria-label="Matchup benchmarks">
+    <h3>Benchmarks</h3>
+    <div className="tb-prep-benchmarks__fields">
+      <label className="tb-field">Your Pokemon<select aria-label="Your Pokemon" value={member?.species ?? ''} onChange={(event) => setMemberId(event.target.value)} disabled={!roster.length}>
+        {!roster.length && <option value="">No team members</option>}
+        {roster.map((entry) => <option key={entry.species} value={entry.species}>{entry.nickname || catalog.byId.get(entry.species)?.name}</option>)}
+      </select></label>
+      <label className="tb-field">Opponent<select aria-label="Opponent" value={opponent?.key ?? ''} onChange={(event) => setOpponentId(event.target.value)} disabled={!opponents.length}>
+        {!opponents.length && <option value="">No supported opponents</option>}
+        {opponents.map((entry) => <option key={entry.key} value={entry.key}>{entry.species.name}</option>)}
+      </select></label>
+      <div className="tb-actions">
+        <button type="button" className="tb-button" aria-haspopup="dialog" disabled={!ready} onClick={(event) => open(event, 'speed')}><Gauge size={16} aria-hidden="true" />Speed Benchmark</button>
+        <button type="button" className="tb-button" aria-haspopup="dialog" disabled={!ready} onClick={(event) => open(event, 'damage')}><Crosshair size={16} aria-hidden="true" />KO &amp; Survival Benchmark</button>
+      </div>
+    </div>
+    {loading && <small className="tb-muted" role="status">Loading benchmark spreads...</small>}
+    {ready && dialog === 'speed' && <TeamSpeedBenchmark {...props} />}
+    {ready && dialog === 'damage' && <TeamDamageBenchmark {...props} />}
+  </section>;
+}
+
 export function TeamMatchupPrep({ team, catalog, onEdit }) {
   const [dialog, setDialog] = useState('');
   const plans = team.plans ?? [];
@@ -132,6 +191,7 @@ export function TeamMatchupPrep({ team, catalog, onEdit }) {
         {plan.source.date && <span>{formatDate(plan.source.date)}</span>}
         {plan.source.format && <span>Reg {formatTournamentFormat(plan.source.format)}</span>}
       </div>}
+      <PrepBenchmarks key={plan.id} team={team} plan={plan} catalog={catalog} />
       <div className="tb-prep-board">
         <OpponentRoster catalog={catalog} plan={plan} onPick={(kind, key) => patch((entry) => togglePrepPick(entry, kind, key))} />
         <BringRoster catalog={catalog} team={team} plan={plan} onPick={(kind, key) => patch((entry) => togglePrepPick(entry, kind, key))} />

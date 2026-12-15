@@ -5,6 +5,7 @@ import { generation, maxPerStat, natures } from '../../data/teamBuilder';
 import { formatPascalCase } from '../../utils/format';
 import { toId } from '../../utils/championStats';
 import { NativeDialog } from '../common/NativeDialog';
+import { BenchmarkSetSource } from '../common/BenchmarkSetSource';
 
 const pointsOptions = Array.from({ length: maxPerStat + 1 }, (_, points) => points);
 const speedStages = Array.from({ length: 13 }, (_, index) => index - 6);
@@ -59,14 +60,16 @@ function Results({ result, trickRoom }) {
   </div>;
 }
 
-export function TeamSpeedBenchmark({ catalog, member, species, onClose }) {
-  const opponents = useMemo(() => catalog.matchupOpponents.map((entry) => makeOpponentSpeedSet(catalog, entry)).filter(Boolean), [catalog]);
-  const [opponentId, setOpponentId] = useState(opponents[0]?.species.id ?? '');
+export function TeamSpeedBenchmark({ catalog, member, species, onClose, prepOpponents, initialOpponent }) {
+  const opponents = useMemo(() => prepOpponents
+    ? prepOpponents.map((entry) => ({ ...entry, points: entry.points.spe }))
+    : catalog.matchupOpponents.map((entry) => makeOpponentSpeedSet(catalog, entry)).filter(Boolean), [catalog, prepOpponents]);
+  const [opponentId, setOpponentId] = useState(initialOpponent ?? (opponents[0]?.key || opponents[0]?.species.id || ''));
   const [edits, setEdits] = useState({});
   const [yours, setYours] = useState(initialSide);
   const [theirs, setTheirs] = useState(initialSide);
   const [trickRoom, setTrickRoom] = useState(false);
-  const preset = opponents.find((entry) => entry.species.id === opponentId);
+  const preset = opponents.find((entry) => (entry.key ?? entry.species.id) === opponentId);
   const opponent = preset && { ...preset, ...edits };
   const result = getSpeedBenchmark(member, species, opponent, { yours, theirs, trickRoom });
   const yourAbility = species.mega ? species.megaAbility : member.ability;
@@ -80,23 +83,24 @@ export function TeamSpeedBenchmark({ catalog, member, species, onClose }) {
     </header>
     {opponent && result ? <div className="tb-speed-benchmark">
       <div className="tb-speed-fields">
-        <label className="tb-field tb-speed-opponent">Opponent<select value={opponentId} onChange={(event) => {
+        <label className="tb-field tb-speed-opponent">Opponent<select aria-label="Opponent" value={opponentId} onChange={(event) => {
           setOpponentId(event.target.value); setEdits({}); setTheirs({ ...theirs, abilityActive: false });
         }}>
-          {opponents.map(({ species: entry }) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          {opponents.map(({ species: entry, key }) => <option key={key ?? entry.id} value={key ?? entry.id}>{entry.name}</option>)}
         </select></label>
-        <label className="tb-field">Opponent nature<select value={opponent.nature} onChange={(event) => setEdits({ ...edits, nature: event.target.value })}>
-          {[...new Set([preset.nature, 'Serious', ...natureChoices.map(({ name }) => name)])].map((name) => <option key={name} value={name}>{name}</option>)}
+        <label className="tb-field">Opponent nature<select aria-label="Opponent nature" value={opponent.nature} onChange={(event) => setEdits({ ...edits, nature: event.target.value })}>
+          {[...new Set([preset.nature, 'Serious', ...(prepOpponents ? natures : natureChoices).map(({ name }) => name)])].map((name) => <option key={name} value={name}>{name}</option>)}
         </select></label>
         <label className="tb-field">Speed points<select aria-label="Opponent Speed points" value={opponent.points} onChange={(event) => setEdits({ ...edits, points: Number(event.target.value) })}>
           {pointsOptions.map((points) => <option key={points} value={points}>{points}</option>)}
         </select></label>
       </div>
-      <p className="tb-speed-source">
-        {edits.nature !== undefined || edits.points !== undefined ? 'Custom opponent spread' : 'Estimated opponent spread'}
-        {speedItemMultiplier(opponent.item, opponent.species.id) !== 1 && ` / Opponent: ${formatPascalCase(opponent.item)}`}
-        {speedItemMultiplier(member.item, species.id) !== 1 && ` / Yours: ${formatPascalCase(member.item)}`}
-      </p>
+      {preset.provenance ? <BenchmarkSetSource provenance={preset.provenance} edits={edits} speed item={opponent.item} ability={opponent.ability} /> :
+        <p className="tb-speed-source">
+          {edits.nature !== undefined || edits.points !== undefined ? 'Custom opponent spread' : 'Estimated opponent spread'}
+          {speedItemMultiplier(opponent.item, opponent.species.id) !== 1 && ` / Opponent: ${formatPascalCase(opponent.item)}`}
+          {speedItemMultiplier(member.item, species.id) !== 1 && ` / Yours: ${formatPascalCase(member.item)}`}
+        </p>}
       <div className="tb-speed-scenario" role="group" aria-label="Speed control">
         <SpeedToggle label="Your Tailwind" checked={yours.tailwind} onChange={(tailwind) => setYours({ ...yours, tailwind })} />
         <SpeedToggle label="Opponent Tailwind" checked={theirs.tailwind} onChange={(tailwind) => setTheirs({ ...theirs, tailwind })} />
