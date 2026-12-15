@@ -7,6 +7,7 @@ import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
 import { MetaScopePicker } from '../common/MetaScopePicker';
 import { Metric } from '../common/Metric';
+import { PokemonSetsModal } from '../modals/PokemonSetsModal';
 import { formatNumber, formatPascalCase, formatPercent } from '../../utils/format';
 import { readViewSort, resolveViewScope } from '../../data/viewParams';
 import { useViewParams } from '../../hooks/useViewParams';
@@ -41,25 +42,30 @@ function compareSortValues(leftValue, rightValue) {
   return Number(leftValue ?? 0) - Number(rightValue ?? 0);
 }
 
-function TeamComposition({ pokemon }) {
+function TeamComposition({ pokemon, onOpenPokemon }) {
   return (
     <div className="teams-composition">
-      {pokemon.map((entry) => (
-        <NameWithSprite kind="pokemon" id={entry.id} name={entry.name} key={entry.id}>
-          <strong>{formatPascalCase(entry.name)}</strong>
-        </NameWithSprite>
-      ))}
+      {pokemon.map((entry) => {
+        const name = formatPascalCase(entry.name);
+        return <button className="teams-composition__pokemon" type="button" key={entry.id} title={name}
+          aria-haspopup="dialog" aria-label={`Open Pokemon details for ${name}`} onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            onOpenPokemon(entry.id);
+          }}>
+          <NameWithSprite kind="pokemon" id={entry.id} name={entry.name}><strong>{name}</strong></NameWithSprite>
+        </button>;
+      })}
     </div>
   );
 }
 
-function TeamRow({ combo, rank }) {
+function TeamRow({ combo, rank, onOpenPokemon }) {
   return (
     <article className="teams-table__row">
       <div className="teams-table__rank">
         <RankPill>{rank}</RankPill>
       </div>
-      <TeamComposition pokemon={combo.pokemon ?? []} />
+      <TeamComposition pokemon={combo.pokemon ?? []} onOpenPokemon={onOpenPokemon} />
       <strong>{formatTeamUsagePercent(combo.usagePercent)}</strong>
       <strong>{formatPercent(combo.record?.winRate)}</strong>
       <span>{formatNumber(combo.count)}</span>
@@ -68,15 +74,23 @@ function TeamRow({ combo, rank }) {
 }
 
 export function TeamsView() {
-  const { params, updateParams } = useViewParams();
+  const { params, updateParams, openDetails, closeDetails } = useViewParams();
   const [{ scopes: scopeOptions, defaultScopeId, error: scopeError }, setScopeConfig] = useState({ scopes: [] });
   const teamSize = teamSizes.find((size) => String(size) === params.get('size')) ?? 6;
   const setTeamSize = (size) => updateParams({ size, scope: activeScope?.id });
   const [report, setReport] = useState(null);
+  const [pokemonReport, setPokemonReport] = useState(null);
   const sort = readViewSort(params, teamSortOptions, { id: 'usagePercent', desc: true });
   const setSort = ({ id, desc }) => updateParams({ sort: id, dir: desc ? 'desc' : 'asc', scope: activeScope?.id });
   const tableBodyRef = useRef(null);
   const activeScope = resolveViewScope(scopeOptions, params.get('scope'), defaultScopeId);
+  const detail = params.get('detail');
+  const hasPokemonDetails = Boolean(detail);
+  const scopedPokemon = pokemonReport?.scope === activeScope ? pokemonReport : null;
+  const hasScopedPokemon = Boolean(scopedPokemon?.entries);
+  const selectedPokemon = detail && scopedPokemon?.entries?.find((entry) => entry.id === detail);
+  const pokemonStatus = detail && !selectedPokemon && (scopeError || scopedPokemon?.error ? 'Could not load Pokemon details.'
+    : hasScopedPokemon ? 'This Pokemon is not available in this scope.' : 'Loading Pokemon details...');
   const currentReport = report?.scope === activeScope ? report : null;
   const stats = currentReport?.stats;
   const sizeStats = stats?.teamSizes?.find((entry) => entry.size === teamSize);
@@ -141,6 +155,17 @@ export function TeamsView() {
     };
   }, [activeScope]);
 
+  useEffect(() => {
+    if (!activeScope || !hasPokemonDetails || hasScopedPokemon) return;
+    let ignored = false;
+    loadUsageReport(activeScope, 'pokemon', { separateMegas: true }).then((result) => {
+      if (!ignored) setPokemonReport({ scope: activeScope, entries: result.pokemon ?? [] });
+    }).catch(() => { if (!ignored) setPokemonReport({ scope: activeScope, error: true }); });
+    return () => { ignored = true; };
+  }, [activeScope, hasPokemonDetails, hasScopedPokemon]);
+
+  const openPokemon = (id) => openDetails(id, activeScope?.id);
+
   return (
     <section className="workspace teams-workspace">
       <header className="workspace-header teams__head">
@@ -160,7 +185,7 @@ export function TeamsView() {
       </dl>
 
       <div className="teams__controls">
-        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={(scope) => updateParams({ scope })} />
+        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={(scope) => updateParams({ scope, detail: null, tab: null })} />
         <label className="teams-size-select">
           <span>Pokemon #</span>
           <select value={teamSize} onChange={(event) => setTeamSize(Number(event.target.value))}>
@@ -217,13 +242,17 @@ export function TeamsView() {
             </span>
           ))}
         </header>
+        {pokemonStatus && <p className="table-detail-unavailable teams-table__detail-status" role="status">{pokemonStatus}{(scopeError || scopedPokemon) &&
+          <> <button type="button" onClick={closeDetails}>Dismiss</button></>}</p>}
         <div className="teams-table__body" ref={tableBodyRef}>
-          {stats ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} />) : (
+          {stats ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} onOpenPokemon={openPokemon} />) : (
             <p className="teams-table__message" role="status">{scopeError || currentReport?.error ? 'Could not load teams.' : 'Loading teams...'}</p>
           )}
           {stats && !sortedCombos.length ? <p className="empty-state">No team compositions found</p> : null}
         </div>
       </section>
+      {selectedPokemon && <PokemonSetsModal key={`${activeScope.id}:${detail}`} pokemon={selectedPokemon}
+        pokemonEntries={scopedPokemon.entries} scope={activeScope} separateMegas onClose={closeDetails} />}
     </section>
   );
 }
