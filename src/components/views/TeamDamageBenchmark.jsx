@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Crosshair, X } from 'lucide-react';
-import { getBenchmarkMove, getDamageBenchmark, isBenchmarkMove, isSpreadBenchmarkMove, makeBenchmarkCombatant, resolveBenchmarkHits } from '../../data/damageBenchmark';
+import { getBenchmarkMove, isBenchmarkMove, isSpreadBenchmarkMove, makeBenchmarkCombatant, resolveBenchmarkHits } from '../../data/damageBenchmark';
 import { championsDamageGeneration, statusOptions, terrainOptions, weatherOptions } from '../../data/championsDamage';
 import { spreadStats } from '../../data/championsSpreads';
 import { makeMetaBenchmarkSet, maxPerStat, maxPoints, moveOptions, natures, statLabels, totalPoints } from '../../data/teamBuilder';
@@ -117,8 +117,30 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
 
   useEffect(() => {
     if (!request) return;
-    const timer = setTimeout(() => setCompleted({ request, result: getDamageBenchmark(request) }), 32);
-    return () => clearTimeout(timer);
+    let worker;
+    let active = true;
+    const complete = (result) => {
+      if (!active) return;
+      active = false;
+      worker?.terminate();
+      setCompleted({ request, result });
+    };
+    const fail = () => complete({ error: 'The benchmark could not run. Try calculating again.' });
+
+    try {
+      worker = new Worker(new URL('../../data/damageBenchmark.worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data }) => complete(data);
+      worker.onerror = (event) => { event.preventDefault(); fail(); };
+      worker.onmessageerror = fail;
+      worker.postMessage(request);
+    } catch {
+      fail();
+    }
+
+    return () => {
+      if (active) worker?.terminate();
+      active = false;
+    };
   }, [request]);
 
   return <NativeDialog className="tb-dialog tb-speed-dialog tb-damage-dialog" aria-label="KO & Survival Benchmark" onClose={onClose}>
@@ -128,7 +150,7 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
     {own && opponent ? <form className="tb-damage-form" onSubmit={(event) => {
       event.preventDefault();
       if (chosen) setRequest({ mode, member: { ...own, ...yours, hpPercent: Number(yours.hpPercent) || 100 },
-        opponent: { ...opponent, ...theirs, hpPercent: Number(theirs.hpPercent) || 100 }, move: chosen,
+        opponent: { ...opponent, ...theirs, hpPercent: Number(theirs.hpPercent) || 100 }, moveId: chosen.id,
         field: { ...field, singleTarget: isSpreadBenchmarkMove(chosen) && field.singleTarget } });
     }}>
       <div className="tb-segment" role="group" aria-label="Benchmark goal">
@@ -154,9 +176,12 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
       </div>
       {preset.provenance ? <BenchmarkSetSource provenance={preset.provenance} edits={edits} move={chosen} showMoves={!isKo} item={enemy.item} ability={enemy.ability} /> :
         <p className="tb-speed-source">{edits.points || edits.nature ? 'Custom threat spread' : 'Estimated threat spread'}{enemy.ability && ` \u00b7 ${enemy.ability}`}{enemy.item && ` \u00b7 ${enemy.item}`}</p>}
-      <button type="submit" className="tb-button tb-primary tb-damage-run" disabled={!chosen || isCalculating} aria-busy={isCalculating}>
-        <Crosshair size={16} aria-hidden="true" />{isCalculating ? 'Calculating...' : 'Calculate Benchmark'}
-      </button>
+      <div className="tb-actions">
+        <button type="submit" className="tb-button tb-primary tb-damage-run" disabled={!chosen || isCalculating} aria-busy={isCalculating}>
+          <Crosshair size={16} aria-hidden="true" />{isCalculating ? 'Calculating...' : 'Calculate Benchmark'}
+        </button>
+        {isCalculating && <button type="button" className="tb-button" onClick={() => setRequest(null)}>Cancel</button>}
+      </div>
       <BenchmarkResult result={result} mode={mode} />
       <p className="tb-speed-source">One use, assuming the first hit lands. No recovery, other chance-based effects, or end-of-turn damage.</p>
       <details className="tb-speed-advanced"><summary>Battle conditions <ChevronDown size={15} aria-hidden="true" /></summary>

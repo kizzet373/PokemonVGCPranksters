@@ -1,7 +1,7 @@
 import { toID } from '../vendor/champions-calc.js';
 import { calculateChampionsDamage, championsDamageGeneration, getDamageRollTotals, makeChampionsDamageMove } from './championsDamage.js';
 import { spreadStats } from './championsSpreads.js';
-import { getChampionsBaseStats, maxPerStat, maxPoints, totalPoints } from './teamBuilder.js';
+import { getChampionsBaseStats, maxPerStat, maxPoints, totalPoints } from './championsStatPoints.js';
 
 const spreadTargets = new Set(['allAdjacent', 'allAdjacentFoes']);
 const unsupportedMoves = new Set(['beatup', 'fissure', 'guillotine', 'horndrill', 'sheercold', 'counter', 'mirrorcoat', 'metalburst',

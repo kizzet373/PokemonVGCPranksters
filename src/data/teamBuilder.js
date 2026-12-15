@@ -1,6 +1,7 @@
 import { Sets, Teams } from '@pkmn/sets';
 import { Generations, toID } from '@smogon/calc';
 import { championsDamageGeneration, getChampionsDamageStats } from './championsDamage.js';
+import { getChampionsBaseStats, maxPerStat, maxPoints, totalPoints } from './championsStatPoints.js';
 import { readStatPoints } from './tournamentSpreads.js';
 import { cleanPrepOpponent, cleanPrepPlans } from './matchupPrep.js';
 import { getAdjustedCalcStats } from '../utils/championStats.js';
@@ -13,8 +14,7 @@ import { readTransferScope, resolveTransferredSpread, resolveTransferSpecies, sp
 
 export const slotCount = 6;
 export const storageKey = 'vgc-pranksters:teams:v1';
-export const maxPoints = 66;
-export const maxPerStat = 32;
+export { getChampionsBaseStats, maxPerStat, maxPoints, totalPoints } from './championsStatPoints.js';
 export const matchupOpponentLimit = 50;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
@@ -55,14 +55,6 @@ export function readLibrary(storage) {
   const saved = JSON.parse(raw);
   if (saved.version !== 1 || !Array.isArray(saved.teams) || !saved.teams.length) throw new Error('Saved teams could not be read.');
   return { teams: saved.teams.map((team) => cleanTeam(team, asText(team.id))), active: asText(saved.active) };
-}
-
-export function totalPoints(points) {
-  return spreadStats.reduce((sum, key) => sum + (points?.[key] ?? 0), 0);
-}
-
-export function getChampionsBaseStats(species) {
-  return species && (championsDamageGeneration.species.get(species.id)?.baseStats ?? species.baseStats);
 }
 
 export function getMemberStats(species, member) {
