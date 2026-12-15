@@ -7,10 +7,11 @@ export function BenchmarkSetSource({ provenance, edits, move, showMoves = false,
   if (!provenance) return null;
   const points = has(edits, 'points') ? 'Custom' : provenance.points;
   const nature = has(edits, 'nature') ? 'Custom' : provenance.nature;
+  const itemOrigin = has(edits, 'item') ? 'Custom' : provenance.item;
   const details = [
     [points, speed ? 'Speed points' : 'stat points'],
     [nature, 'nature'],
-    [has(edits, 'item') ? 'Custom' : provenance.item, `item${item ? `: ${item}` : ': none'}`],
+    [itemOrigin, itemOrigin === 'Unavailable' ? 'item (not applied)' : `item: ${item || 'none'}`],
     [has(edits, 'ability') ? 'Custom' : provenance.ability, `ability${ability ? `: ${ability}` : ': none'}`],
   ];
   if (showMoves) {

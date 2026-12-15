@@ -38,13 +38,16 @@ test('imports a roster from Showdown text or plain names without inventing sprea
   const paste = importPrepOpponent('Raichu @ Raichunite Y\nAbility: Static\nSPs: 32 SpA / 32 Spe\nTimid Nature\n- Protect\n\nRillaboom\n- Protect', catalog);
   assert.deepEqual(paste.opponent.map((member) => member.species), ['raichumegay', 'rillaboom']);
   assert.equal(paste.opponent[0].ability, 'Static');
+  assert.equal(paste.opponent[0].item, 'Raichunite Y');
   assert.deepEqual(paste.opponent[0].points, [0, 0, 0, 32, 0, 32]);
   assert.equal(paste.opponent[1].points, null);
+  assert.equal(paste.opponent[1].item, 'No Item');
   const ev = importPrepOpponent('Rillaboom\nEVs: 252 HP / 252 Atk / 4 Spe\n- Protect', catalog).opponent[0];
   assert.deepEqual(ev.evs, [252, 252, 0, 0, 0, 4]);
   assert.equal(ev.points, null);
   const names = importPrepOpponent('Rillaboom / Incineroar / Indeedee-F', catalog);
   assert.deepEqual(names.opponent.map((member) => member.species), ['rillaboom', 'incineroar', 'indeedeef']);
+  assert.equal(names.opponent[0].item, '');
   assert.throws(() => importPrepOpponent('Rillaboom\nNot a Pokemon', catalog), /not found/);
   assert.throws(() => importPrepOpponent(Array(7).fill('Rillaboom').join(', '), catalog), /up to six/);
 });

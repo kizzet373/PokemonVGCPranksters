@@ -223,6 +223,7 @@ export function importPrepOpponent(value, catalog) {
   const opponent = makeScoutedOpponent(catalog, parsed[0].team.map((set) => ({ ...set,
     species: set.gender === 'F' && catalog.lookup.has(`${toID(set.species)}f`) ? `${toID(set.species)}f` : set.species,
     name: set.species,
+    item: set.item || 'No Item',
   })));
   if (opponent.length !== parsed[0].team.length || opponent.some((entry) => !catalog.byId.has(entry.species))) {
     throw new Error('The paste contains a Pokemon not found in the Champions roster.');

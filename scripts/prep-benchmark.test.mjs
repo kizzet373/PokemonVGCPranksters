@@ -3,7 +3,7 @@ import test from 'node:test';
 import { makePrepBenchmarkSet } from '../src/data/prepBenchmark.js';
 import { getSpeedBenchmark } from '../src/data/speedBenchmark.js';
 import { getBenchmarkMove, getDamageBenchmark, makeBenchmarkCombatant } from '../src/data/damageBenchmark.js';
-import { buildTeamCatalog } from '../src/data/teamBuilder.js';
+import { buildTeamCatalog, importPrepOpponent } from '../src/data/teamBuilder.js';
 
 const catalog = buildTeamCatalog({
   learnsets: { species: { rillaboom: [0], incineroar: [0], raichu: [0], raichumegay: 'raichu' }, moves: ['protect'] },
@@ -53,4 +53,27 @@ test('uses the correct Mega ability and preserves a known empty item and zero po
   assert.equal(result.provenance.item, 'Pasted');
   assert.deepEqual(result.points, empty);
   assert.equal(makePrepBenchmarkSet(catalog, { species: 'unknown' }), null);
+});
+
+test('itemless Showdown pastes use no item in either benchmark while names-only lists can estimate', () => {
+  const paste = importPrepOpponent('Rillaboom\nAbility: Grassy Surge\nSPs: 0 HP\nSerious Nature\n- Wood Hammer', catalog).opponent[0];
+  const pasted = makePrepBenchmarkSet(catalog, paste);
+  const names = makePrepBenchmarkSet(catalog, importPrepOpponent('Rillaboom', catalog).opponent[0]);
+  assert.equal(pasted.item, '');
+  assert.equal(pasted.provenance.item, 'Pasted');
+  assert.equal(names.item, 'Assault Vest');
+  assert.equal(names.provenance.item, 'Estimated');
+  assert.equal(makeBenchmarkCombatant(pasted.species, pasted).item, '');
+});
+
+test('old itemless pastes stay itemless; unreported or unsupported items are not replaced', () => {
+  const legacy = makePrepBenchmarkSet(catalog, { species: 'rillaboom', nature: 'Serious', item: '', moves: ['Wood Hammer'] });
+  assert.equal(legacy.item, '');
+  assert.equal(legacy.provenance.item, 'Pasted');
+  const standings = makePrepBenchmarkSet(catalog, { species: 'rillaboom', item: '' }, { source: tournament });
+  assert.equal(standings.item, '');
+  assert.equal(standings.provenance.item, 'Unavailable');
+  const unsupported = makePrepBenchmarkSet(catalog, { species: 'rillaboom', item: 'Unsupported Item' });
+  assert.equal(unsupported.item, '');
+  assert.equal(unsupported.provenance.item, 'Unavailable');
 });
