@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateChampionsDamage } from '../src/data/championsDamage.js';
-import { getBenchmarkMove, getDamageBenchmark, isBenchmarkMove, makeBenchmarkCombatant } from '../src/data/damageBenchmark.js';
+import { getBenchmarkHitOptions, getBenchmarkMove, getDamageBenchmark, isBenchmarkMove, makeBenchmarkCombatant, resolveBenchmarkHits } from '../src/data/damageBenchmark.js';
 
 const zero = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 const pokemon = (id, config = {}) => makeBenchmarkCombatant({ id }, { nature: 'Serious', points: zero, ...config });
@@ -55,6 +55,63 @@ test('variable hit counts default conservatively and split Dragon Darts hits the
   const focused = run('survive', rillaboom, pokemon('dragapult'), 'Dragon Darts');
   assert.equal(split.hits, 1);
   assert.equal(split.current.max * 2, focused.current.max);
+});
+
+test('Population Bomb defaults to one hit for KO and ten hits for survival', () => {
+  const attacker = pokemon('maushold', { ability: 'Technician' });
+  const defender = { ...rillaboom, hpPercent: 35 };
+  const automatic = run('ko', attacker, defender, 'Population Bomb');
+  assert.equal(automatic.hits, 1);
+  assert.equal(automatic.current.hitCount, 1);
+  assert.equal(automatic.current.ko, false);
+  assert.equal(automatic.conditional, false);
+  const chosen = run('ko', attacker, defender, 'Population Bomb', { hits: 10 });
+  assert.equal(chosen.current.ko, true);
+  assert.equal(chosen.current.hitCount, 10);
+  assert.equal(chosen.conditional, true);
+  assert.equal(chosen.current.min, automatic.current.min * 10);
+  const survival = run('survive', defender, attacker, 'Population Bomb');
+  assert.equal(survival.hits, 10);
+  assert.equal(survival.current.survive, false);
+  const partial = run('survive', defender, attacker, 'Population Bomb', { hits: 1 });
+  assert.equal(partial.current.survive, true);
+  assert.equal(partial.conditional, true);
+});
+
+test('Triple Axel uses the first strike for the KO minimum and increasing power for later hits', () => {
+  const attacker = pokemon('weavile');
+  const one = run('ko', attacker, rillaboom, 'Triple Axel');
+  const two = run('ko', attacker, rillaboom, 'Triple Axel', { hits: 2 });
+  const three = run('survive', rillaboom, attacker, 'Triple Axel');
+  assert.deepEqual([one.hits, two.hits, three.hits], [1, 2, 3]);
+  assert.ok(two.current.max > one.current.max * 2);
+  assert.ok(three.current.max > two.current.max);
+});
+
+test('hit-count options respect Skill Link, Loaded Dice, fixed hits, and invalid overrides', () => {
+  const cases = [
+    ['Population Bomb', 'Technician', '', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+    ['Population Bomb', 'Technician', 'Loaded Dice', [4, 5, 6, 7, 8, 9, 10]],
+    ['Population Bomb', 'Skill Link', 'Loaded Dice', [10]],
+    ['Triple Axel', 'Technician', '', [1, 2, 3]],
+    ['Triple Axel', 'Technician', 'Loaded Dice', [3]],
+    ['Triple Axel', 'Skill Link', '', [3]],
+    ['Rock Blast', '', 'Loaded Dice', [4, 5]],
+    ['Double Hit', '', '', [2]],
+  ];
+  for (const [move, ability, item, expected] of cases) {
+    const attacker = pokemon('maushold', { ability, item });
+    const record = getBenchmarkMove(move);
+    assert.deepEqual(getBenchmarkHitOptions(attacker, record), expected, move);
+    assert.equal(resolveBenchmarkHits('ko', attacker, record, { hits: 11 }).hits, expected[0]);
+  }
+  assert.deepEqual(getBenchmarkHitOptions(pokemon('dragapult'), getBenchmarkMove('Dragon Darts'), { splitDarts: true }), [1]);
+});
+
+test('result reports the hits applied when Parental Bond adds a strike', () => {
+  const attacker = pokemon('kangaskhanmega', { ability: 'Parental Bond' });
+  assert.equal(run('ko', attacker, rillaboom, 'Fake Out').current.hitCount, 2);
+  assert.equal(run('ko', attacker, rillaboom, 'Rock Slide').current.hitCount, 1);
 });
 
 test('full-HP Focus Sash and Sturdy are not reported as a guaranteed KO', () => {

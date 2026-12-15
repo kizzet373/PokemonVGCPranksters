@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, Crosshair, X } from 'lucide-react';
-import { getBenchmarkHitOptions, getBenchmarkMove, getDamageBenchmark, isBenchmarkMove, isSpreadBenchmarkMove, makeBenchmarkCombatant } from '../../data/damageBenchmark';
+import { getBenchmarkMove, getDamageBenchmark, isBenchmarkMove, isSpreadBenchmarkMove, makeBenchmarkCombatant, resolveBenchmarkHits } from '../../data/damageBenchmark';
 import { championsDamageGeneration, statusOptions, terrainOptions, weatherOptions } from '../../data/championsDamage';
 import { spreadStats } from '../../data/championsSpreads';
 import { makeMetaBenchmarkSet, maxPerStat, maxPoints, moveOptions, natures, statLabels, totalPoints } from '../../data/teamBuilder';
@@ -60,23 +60,28 @@ function DamageRange({ range }) {
   return <span>{range.min}{'\u2013'}{range.max} HP ({pct(range.min)}%{'\u2013'}{pct(range.max)}%) {'\u00b7'} {range.currentHp} HP before hit</span>;
 }
 
+const hitLabel = (count) => `${count} ${count === 1 ? 'hit' : 'hits'}`;
+
 function BenchmarkResult({ result, mode }) {
   if (!result) return null;
   if (result.error) return <p className="tb-muted" role="status">{result.error}</p>;
   const { current, target } = result;
   const isKo = mode === 'ko';
   const success = isKo ? current.ko : current.survive;
-  const label = success ? isKo ? 'Guaranteed KO' : 'Guaranteed survival' : isKo ? 'KO not guaranteed' : 'Survival not guaranteed';
+  const usedHits = hitLabel(current.hitCount ?? result.hits);
+  const guarantee = isKo ? 'Guaranteed KO' : 'Guaranteed survival';
+  const conditional = isKo ? `KO if ${usedHits} ${current.hitCount === 1 ? 'lands' : 'land'}` : `Survives ${usedHits}`;
+  const label = success ? result.conditional ? conditional : guarantee : isKo ? 'KO not guaranteed' : 'Survival not guaranteed';
   const shield = target?.damage.shield || current.shield;
   return <div className="tb-damage-results" role="status">
     <div className="tb-damage-result-line"><span>Current spread</span><strong className={success ? 'tb-positive' : 'tb-negative'}>{label}</strong>
-      <small><DamageRange range={current} /></small></div>
-    <div className="tb-damage-result-line"><span>{isKo ? 'Minimum for KO' : 'Minimum to survive'}</span>
+      <small><DamageRange range={current} /> {'\u00b7'} {usedHits}</small></div>
+    <div className="tb-damage-result-line"><span>{isKo ? 'Minimum for KO' : 'Minimum to survive'}{result.conditional && ` at ${usedHits}`}</span>
       <strong>{target ? `${target.total} SP` : 'Not reachable'}</strong>
       {target ? <>
         {Object.keys(target.points).length > 0 && <span className="tb-damage-allocation">{spreadText(target.points)}</span>}
         {target.toFree > 0 && <small className="tb-damage-budget">Free {target.toFree} SP from other stats to fit the 66-point budget.</small>}
-        <small><DamageRange range={target.damage} /></small>
+        <small><DamageRange range={target.damage} /> {'\u00b7'} {hitLabel(target.damage.hitCount ?? result.hits)}</small>
       </> : <small>No legal investment reaches this benchmark with the selected sets and conditions.</small>}
     </div>
     {shield && <small className="tb-damage-budget">Accounts for {shield} at full HP. Damage ranges are before its effect.</small>}
@@ -105,9 +110,7 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
     preset?.provenance?.scoutedMoves.length === 4 ? [] : moveOptions(catalog, enemy?.species));
   const chosen = moves.find(({ id }) => id === moveId) ?? moves[0];
   const attacker = isKo ? own : opponent;
-  const hitOptions = attacker && chosen ? getBenchmarkHitOptions(attacker, chosen) : [];
-  const defaultHits = (isKo ? hitOptions[0] : hitOptions.at(-1)) ?? 1;
-  const hits = hitOptions.includes(field.hits) ? field.hits : defaultHits;
+  const hitScenario = attacker && chosen ? resolveBenchmarkHits(mode, attacker, chosen, field) : null;
   const isCalculating = Boolean(request && request !== completed?.request);
   const result = request && request === completed?.request ? completed.result : null;
   const change = (setter, value) => { setter(value); setRequest(null); };
@@ -126,7 +129,7 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
       event.preventDefault();
       if (chosen) setRequest({ mode, member: { ...own, ...yours, hpPercent: Number(yours.hpPercent) || 100 },
         opponent: { ...opponent, ...theirs, hpPercent: Number(theirs.hpPercent) || 100 }, move: chosen,
-        field: { ...field, hits, singleTarget: isSpreadBenchmarkMove(chosen) && field.singleTarget } });
+        field: { ...field, singleTarget: isSpreadBenchmarkMove(chosen) && field.singleTarget } });
     }}>
       <div className="tb-segment" role="group" aria-label="Benchmark goal">
         <button type="button" aria-pressed={isKo} onClick={() => { if (!isKo) { change(setMode, 'ko'); setMoveId(''); setField({ ...field, hits: 0 }); } }}>KO</button>
@@ -141,7 +144,8 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
           onChange={(id) => { change(setMoveId, id); setField({ ...field, hits: 0 }); }} />
         <Select label="Weather" value={field.weather} options={weatherOptions} onChange={(weather) => change(setField, { ...field, weather })} />
         <Select label="Terrain" value={field.terrain} options={terrainOptions} onChange={(terrain) => change(setField, { ...field, terrain })} />
-        {hitOptions.length > 1 && <Select label="Hits" value={hits} options={hitOptions.map((n) => [n, n])}
+        {hitScenario?.options.length > 1 && <Select label="Hits" value={hitScenario.options.includes(field.hits) ? field.hits : 0}
+          options={[[0, `${isKo ? 'Minimum' : 'Maximum'} (${hitLabel(hitScenario.defaultHits)})`], ...hitScenario.options.map((n) => [n, hitLabel(n)])]}
           onChange={(value) => change(setField, { ...field, hits: Number(value) })} />}
         {chosen && isSpreadBenchmarkMove(chosen) && <Toggle label="One target" checked={field.singleTarget}
           onChange={(singleTarget) => change(setField, { ...field, singleTarget })} />}
@@ -154,7 +158,7 @@ export function TeamDamageBenchmark({ catalog, member, species, onClose, prepOpp
         <Crosshair size={16} aria-hidden="true" />{isCalculating ? 'Calculating...' : 'Calculate Benchmark'}
       </button>
       <BenchmarkResult result={result} mode={mode} />
-      <p className="tb-speed-source">One use, assuming it connects. No recovery, chance-based effects, or end-of-turn damage.</p>
+      <p className="tb-speed-source">One use, assuming the first hit lands. No recovery, other chance-based effects, or end-of-turn damage.</p>
       <details className="tb-speed-advanced"><summary>Battle conditions <ChevronDown size={15} aria-hidden="true" /></summary>
         <div className="tb-speed-sides tb-damage-sides">
           <SideConditions label="Your side" side={yours} setSide={(value) => change(setYours, value)} flags={isKo ? attackerFlags : defenderFlags} />

@@ -26,13 +26,28 @@ export function makeBenchmarkCombatant(species, set) {
   };
 }
 
-export function getBenchmarkHitOptions(attacker, move) {
+export function getBenchmarkHitOptions(attacker, move, { splitDarts = false } = {}) {
+  if (move.id === 'dragondarts' && splitDarts) return [1];
   const probe = makeChampionsDamageMove(attacker, {}, move.name);
-  if (!Array.isArray(move.multihit)) return [probe.hits];
-  const [min, max] = move.multihit;
-  if (toID(attacker.ability) === 'skilllink') return [max];
-  const loadedDice = toID(attacker.item) === 'loadeddice' && max === 5;
-  return Array.from({ length: max - (loadedDice ? 4 : min) + 1 }, (_, i) => i + (loadedDice ? 4 : min));
+  const skillLink = toID(attacker.ability) === 'skilllink';
+  const loadedDice = toID(attacker.item) === 'loadeddice';
+  // The engine stores Population Bomb and Triple Axel as numbers, despite their separate accuracy checks.
+  const [min, max] = Array.isArray(move.multihit) ? move.multihit
+    : [move.multiaccuracy ? 1 : probe.hits, probe.hits];
+  let minimum = min;
+  if (skillLink) minimum = max;
+  else if (loadedDice) {
+    if (move.id === 'populationbomb' || (min === 2 && max === 5)) minimum = 4;
+    else if (move.multiaccuracy) minimum = max;
+  }
+  return Array.from({ length: max - minimum + 1 }, (_, i) => i + minimum);
+}
+
+export function resolveBenchmarkHits(mode, attacker, move, field = {}) {
+  const options = getBenchmarkHitOptions(attacker, move, field);
+  const defaultHits = mode === 'ko' ? options[0] : options.at(-1);
+  const hits = options.includes(field.hits) ? field.hits : defaultHits;
+  return { options, defaultHits, hits, conditional: hits !== defaultHits };
 }
 
 function searchStats(mode, move) {
@@ -57,17 +72,19 @@ function damageExtremes(attacker, defender, move, field) {
   const sturdy = ability === 'sturdy' && (item === 'abilityshield'
     || (!ignoreSturdyAbilities.has(toID(attacker.ability)) && !ignoreSturdyMoves.has(move.id)));
   const shield = item === 'focussash' ? 'Focus Sash' : sturdy ? 'Sturdy' : '';
+  const damage = calculation.damage;
+  const perHit = Array.isArray(damage) && Array.isArray(damage[0]);
   let adjustedMin = min;
   let adjustedMax = max;
   if (shield && currentHp === maxHp) {
-    const damage = calculation.damage;
-    const first = getDamageRollTotals(Array.isArray(damage) && Array.isArray(damage[0]) ? damage[0] : damage);
+    const first = getDamageRollTotals(perHit ? damage[0] : damage);
     const firstMin = Math.min(...first);
     const firstMax = Math.max(...first);
     if (firstMin >= currentHp) adjustedMin -= firstMin - (currentHp - 1);
     if (firstMax >= currentHp) adjustedMax -= firstMax - (currentHp - 1);
   }
-  return { min, max, currentHp, maxHp, ko: adjustedMin >= currentHp, survive: adjustedMax < currentHp,
+  const hitCount = perHit ? damage.length : calculation.move.hits;
+  return { min, max, currentHp, maxHp, hitCount, ko: adjustedMin >= currentHp, survive: adjustedMax < currentHp,
     shield: min !== adjustedMin || max !== adjustedMax ? shield : '' };
 }
 
@@ -86,9 +103,8 @@ export function getDamageBenchmark({ mode, member, opponent, move, field = {} })
   if (!member || !opponent || !isBenchmarkMove(move)) return null;
   try {
     const attacker = mode === 'ko' ? member : opponent;
-    const hitOptions = getBenchmarkHitOptions(attacker, move);
     const splitDarts = move.id === 'dragondarts' && field.splitDarts;
-    const hits = splitDarts ? 1 : hitOptions.includes(field.hits) ? field.hits : (mode === 'ko' ? hitOptions[0] : hitOptions.at(-1));
+    const { hits, conditional } = resolveBenchmarkHits(mode, attacker, move, field);
     // A two-target Dragon Darts hits the chosen defender once, unlike a focused two-hit use.
     const battle = { ...field, hits, ...(splitDarts && { moveOverrides: { multihit: 1 } }) };
     const relevant = searchStats(mode, move).filter((stat) => spreadStats.includes(stat));
@@ -104,9 +120,9 @@ export function getDamageBenchmark({ mode, member, opponent, move, field = {} })
         const changes = relevant.reduce((sum, stat) => sum + Math.abs(points[stat] - member.statPoints[stat]), 0);
         if (!best || changes < best.changes) best = { points, damage, changes };
       }
-      if (best) return { current, hits, target: { ...best, total, toFree: Math.max(0, fixedPoints + total - maxPoints) } };
+      if (best) return { current, hits, conditional, target: { ...best, total, toFree: Math.max(0, fixedPoints + total - maxPoints) } };
     }
-    return { current, hits, target: null };
+    return { current, hits, conditional, target: null };
   } catch {
     return { error: 'This move could not be evaluated with the selected sets.' };
   }
