@@ -2,6 +2,7 @@ import { Sets, Teams } from '@pkmn/sets';
 import { Generations, toID } from '@smogon/calc';
 import { championsDamageGeneration, getChampionsDamageStats } from './championsDamage.js';
 import { readStatPoints } from './tournamentSpreads.js';
+import { cleanPrepOpponent, cleanPrepPlans } from './matchupPrep.js';
 import { getAdjustedCalcStats } from '../utils/championStats.js';
 import { multiplierFor, typeList } from '../utils/typeMatchups.js';
 import { getLearnsetMoveIds } from './championsLearnsets.js';
@@ -43,7 +44,9 @@ function cleanMember(member) {
 
 function cleanTeam(team, id) {
   if (!Array.isArray(team?.slots) || team.slots.length > slotCount) throw new Error('Each team must have up to six slots.');
-  return { ...makeTeam(asText(team.name, 64) || 'Untitled Team', team.slots.map((slot) => slot == null ? null : cleanMember(slot))), ...(id ? { id } : {}) };
+  const clean = makeTeam(asText(team.name, 64) || 'Untitled Team', team.slots.map((slot) => slot == null ? null : cleanMember(slot)));
+  const plans = cleanPrepPlans(team.plans, clean.slots);
+  return { ...clean, ...(id ? { id } : {}), ...(plans.length && { plans, activePlan: plans.find((plan) => plan.id === team.activePlan)?.id ?? plans[0].id }) };
 }
 
 export function readLibrary(storage) {
@@ -176,7 +179,55 @@ export function exportShowdown(team, catalog) {
 }
 
 export function teamBackup(teams) {
-  return JSON.stringify({ version: 1, teams: teams.map(({ name, slots }) => ({ name, slots })) }, null, 2);
+  return JSON.stringify({ version: 1, teams: teams.map(({ name, slots, plans, activePlan }) => ({ name, slots, plans, activePlan })) }, null, 2);
+}
+
+function parseShowdown(input) {
+  return Teams.importTeams(input.replace(/^(?:Stat Points|SPs?):/gim, 'EVs:')
+    .replace(/^HP\+\/(Atk|SpA)- Nature[ \t]*$/gim, (_, stat) => `HPBoostMinus${stat} Nature`));
+}
+
+function showdownNature(value) {
+  const id = toID(value);
+  return ({ hpboostminusatk: 'HP+/Atk-', hpboostminusspa: 'HP+/SpA-' })[id] ?? generation.natures.get(id)?.name ?? value;
+}
+
+export function makeScoutedOpponent(catalog, team) {
+  return team.slice(0, slotCount).flatMap((member) => {
+    const { species, item } = resolveTransferSpecies({ species: member.species ?? member.id, name: member.name, item: member.item },
+      (name) => catalog.lookup.get(toID(name)), generation);
+    const pastedEvs = member.evs && spreadStats.map((stat) => member.evs[stat] ?? 0);
+    const points = readStatPoints(member.points ?? member.statPoints ?? pastedEvs);
+    const set = cleanPrepOpponent({ species: species?.id ?? member.species ?? member.id ?? member.name,
+      name: species?.name ?? member.name ?? member.species, item: item?.name ?? member.item ?? species?.mega?.item,
+      ability: generation.abilities.get(toID(member.ability))?.name ?? member.ability,
+      nature: showdownNature(member.nature), points, evs: !points ? pastedEvs : undefined,
+      moves: (member.attacks ?? member.moves ?? []).map((move) => generation.moves.get(toID(move))?.name ?? move) });
+    return set ? [set] : [];
+  });
+}
+
+export function importPrepOpponent(value, catalog) {
+  const text = value.trim();
+  if (!text || text.length > 20_000) throw new Error('Paste up to 20,000 characters of team text.');
+  const simple = text.split(/[\r\n/,]+/).map((line) => line.trim()).filter(Boolean);
+  if (simple.every((name) => catalog.lookup.has(toID(name)))) {
+    if (simple.length > slotCount) throw new Error('An opponent team can have up to six Pokemon.');
+    return { opponent: makeScoutedOpponent(catalog, simple.map((species) => ({ species }))) };
+  }
+  if (!/(?:@|\||^===|^\s*[-~]\s|^\s*(?:Ability|Level|EVs|SPs?|Stat Points|IVs)\s*:|\bNature\s*$)/im.test(text)) {
+    throw new Error('The list contains a Pokemon not found in the Champions roster.');
+  }
+  const parsed = parseShowdown(text);
+  if (parsed.length !== 1 || !parsed[0].team.length || parsed[0].team.length > slotCount) throw new Error('Paste one team with up to six Pokemon.');
+  const opponent = makeScoutedOpponent(catalog, parsed[0].team.map((set) => ({ ...set,
+    species: set.gender === 'F' && catalog.lookup.has(`${toID(set.species)}f`) ? `${toID(set.species)}f` : set.species,
+    name: set.species,
+  })));
+  if (opponent.length !== parsed[0].team.length || opponent.some((entry) => !catalog.byId.has(entry.species))) {
+    throw new Error('The paste contains a Pokemon not found in the Champions roster.');
+  }
+  return { opponent, title: asText(parsed[0].name, 64) };
 }
 
 export function importTeams(text, catalog) {
@@ -188,9 +239,7 @@ export function importTeams(text, catalog) {
     return backup.teams.map(cleanTeam);
   }
 
-  const showdownText = input.replace(/^(?:Stat Points|SPs?):/gim, 'EVs:')
-    .replace(/^HP\+\/(Atk|SpA)- Nature[ \t]*$/gim, (_, stat) => `HPBoostMinus${stat} Nature`);
-  const parsed = Teams.importTeams(showdownText);
+  const parsed = parseShowdown(input);
   if (!parsed.length) throw new Error('No Showdown teams found.');
   return parsed.map(({ name, team }) => {
     if (!team.length || team.length > slotCount) throw new Error('Each team needs one to six Pokemon.');
@@ -205,8 +254,7 @@ export function importTeams(text, catalog) {
       return cleanMember({
         species: species.id, nickname: set.name, item: item?.name ?? (set.item || species.mega?.item),
         ability: ability ?? (species.mega && toID(set.ability) === toID(species.megaAbility) ? species.abilities[0] : set.ability),
-        nature: ({ hpboostminusatk: 'HP+/Atk-', hpboostminusspa: 'HP+/SpA-' })[toID(set.nature)]
-          ?? generation.natures.get(toID(set.nature))?.name ?? set.nature,
+        nature: showdownNature(set.nature),
         moves: set.moves?.map((move) => generation.moves.get(toID(move))?.name ?? move), points: set.evs,
       });
     }));

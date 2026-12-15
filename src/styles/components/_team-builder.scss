@@ -452,6 +452,93 @@
 
 .tb-speed-launch { margin-top: 8px; }
 
+.team-builder > .tb-view-switch {
+  width: min(100%, 1200px);
+  grid-template-columns: repeat(2, max-content);
+  margin-block: 0 16px;
+}
+
+.tb-prep { display: grid; gap: 12px; }
+.tb-prep-header, .tb-prep-column > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.tb-prep-header h2, .tb-prep-column h3 { margin: 0; font-size: 1rem; }
+.tb-prep-header h2 { display: flex; align-items: center; gap: 7px; }
+.tb-prep-header h2 svg { color: #9adfff; }
+.tb-prep-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 8px;
+}
+.tb-prep-controls select { text-overflow: ellipsis; }
+.tb-prep-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; color: var(--tb-muted); font-size: 0.78rem; }
+.tb-prep-source a { color: #b5ddff; overflow-wrap: anywhere; }
+.tb-prep-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.tb-prep-column { min-width: 0; }
+.tb-prep-column > header { padding-block: 8px; border-block: 1px solid var(--tb-line); }
+.tb-prep-column > header > span { color: var(--tb-muted); font-size: 0.76rem; }
+.tb-prep-roster { display: grid; gap: 4px; list-style: none; margin: 6px 0 0; padding: 0; }
+.tb-prep-pokemon {
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--tb-line);
+  border-radius: 6px;
+  background: #0c1726;
+
+  &[data-picked] { border-color: #4e8b86; background: #132822; }
+}
+.tb-prep-pokemon__line {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+
+  .tb-sprite { width: 32px; height: 32px; }
+  strong { color: var(--tb-text); font-size: 0.84rem; overflow-wrap: anywhere; }
+}
+.tb-prep-picks { display: flex; gap: 4px; }
+.tb-prep-pick {
+  min-height: 34px;
+  padding: 3px 6px;
+  color: #b7c9dc;
+  font-size: 0.72rem;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] { border-color: #69ad9e; color: #d4f6eb; background: #21453e; }
+}
+.tb-prep-set {
+  margin-inline-start: 38px;
+  color: #bbcde1;
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+
+  summary { min-height: 24px; cursor: pointer; color: #aac5df; }
+  p { margin: 0 0 4px; }
+}
+.tb-prep-form, .tb-prep-empty { display: grid; gap: 8px; }
+.tb-prep-form p, .tb-prep-empty p { margin: 0; }
+.tb-prep-form .tb-actions { justify-content: end; }
+.tb-prep-notes textarea, .tb-prep-form textarea { resize: vertical; }
+.tb-prep-empty a { justify-self: start; text-decoration: none; }
+
+@media (max-width: 740px) {
+  .tb-prep-board { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+@media (max-width: 420px) {
+  .tb-prep-controls { grid-template-columns: minmax(0, 1fr) auto; }
+  .tb-prep-controls > :first-child { grid-column: 1 / -1; }
+  .tb-prep-pokemon__line { gap: 4px; }
+  .tb-prep-pick { min-height: 36px; }
+  .tb-prep-form textarea { font-size: 1rem; }
+}
+
 .tb-speed-dialog {
   header > div { min-width: 0; }
   header h2 { display: flex; align-items: center; gap: 7px; }

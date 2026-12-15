@@ -3,10 +3,10 @@ import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, Chev
 import { toID } from '@smogon/calc';
 import { loadChampionsDescriptions } from '../../data/championsDescriptions';
 import { defaultMetaScope } from '../../data/metaScopes';
-import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadChampionsSpreads, loadRawDocument, loadStandings, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
-  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, makeTransferredMember, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
+  buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeScoutedOpponent, makeTeam, makeTransferredMember, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
@@ -17,6 +17,8 @@ import { readSetTransfer, resolveTransferScope } from '../../data/setTransfer';
 import { useViewParams } from '../../hooks/useViewParams';
 import { TeamSpeedBenchmark } from './TeamSpeedBenchmark';
 import { TeamDamageBenchmark } from './TeamDamageBenchmark';
+import { TeamMatchupPrep } from './TeamMatchupPrep';
+import { cleanPrepPlans, makePrepPlan, prepStandingKey, readStandingReference, resolvePrepStanding } from '../../data/matchupPrep';
 
 async function loadCatalog() {
   const descriptionsRequest = loadChampionsDescriptions();
@@ -416,6 +418,8 @@ function WorstMatchups({ slots, catalog }) {
 export function TeamBuilderView() {
   const { params, updateParams } = useViewParams();
   const rawTransfer = params.get('set');
+  const scout = params.get('scout');
+  const isPrep = params.get('view') === 'prep' || Boolean(scout);
   const [library, setLibrary] = useState(initialLibrary);
   const [storageError, setStorageError] = useState(false);
   const [catalog, setCatalog] = useState(null);
@@ -423,6 +427,7 @@ export function TeamBuilderView() {
   const [slot, setSlot] = useState(0);
   const [dialog, setDialog] = useState('');
   const [transferResult, setTransferResult] = useState(null);
+  const [scoutError, setScoutError] = useState(null);
   const team = library.teams.find(({ id }) => id === library.active) ?? library.teams[0];
   const member = team.slots[slot];
   const species = catalog?.byId.get(member?.species);
@@ -453,10 +458,38 @@ export function TeamBuilderView() {
     } catch { setStorageError(true); }
   }, [library]);
 
+  useEffect(() => {
+    if (!catalog || !scout) return;
+    let ignored = false;
+    const reference = readStandingReference(scout);
+    const applyScout = async () => {
+      const report = reference && await loadStandings(reference.tournament);
+      const standing = resolvePrepStanding(report?.standings, reference);
+      const opponent = standing && makeScoutedOpponent(catalog, standing.team);
+      if (ignored) return;
+      if (!opponent?.length) { setScoutError(scout); return; }
+      const source = { ...reference, event: report.tournament?.name, date: report.tournament?.date, format: report.tournament?.format };
+      const plan = makePrepPlan({ title: formatPascalCase(reference.player).slice(0, 64), opponent, source });
+      const sourceKey = prepStandingKey(source);
+      setLibrary((state) => ({ ...state, teams: state.teams.map((entry) => {
+        if (entry.id !== team.id) return entry;
+        const plans = entry.plans ?? [];
+        const existing = plans.find((saved) => prepStandingKey(saved.source) === sourceKey);
+        return existing ? { ...entry, activePlan: existing.id } : { ...entry, plans: [...plans, plan], activePlan: plan.id };
+      }) }));
+      updateParams({ scout: null, view: 'prep' }, { replace: true });
+    };
+    applyScout().catch(() => { if (!ignored) setScoutError(scout); });
+    return () => { ignored = true; };
+  }, [catalog, scout, team.id, updateParams]);
+
   function editTeam(update) {
     setLibrary((state) => ({ ...state, teams: state.teams.map((entry) => entry.id === team.id ? { ...entry, ...update(entry) } : entry) }));
   }
-  function writeSlot(next) { editTeam((entry) => ({ slots: entry.slots.map((value, index) => index === slot ? next : value) })); }
+  function writeSlot(next) { editTeam((entry) => {
+    const slots = entry.slots.map((value, index) => index === slot ? next : value);
+    return { slots, ...(entry.plans && { plans: cleanPrepPlans(entry.plans, slots) }) };
+  }); }
   function addTeams(teams) {
     setLibrary((state) => ({ ...state, teams: [...state.teams, ...teams], active: teams[0].id }));
     setSlot(teams[0].slots.findIndex(Boolean) > -1 ? teams[0].slots.findIndex(Boolean) : 0);
@@ -472,7 +505,7 @@ export function TeamBuilderView() {
         ? { ...team, slots: team.slots.map((member, i) => i === index ? entry : member) } : team) }));
       setSlot(index);
     }
-    closeTransfer();
+    updateParams({ set: null, view: null }, { replace: true });
   }
   function moveSlot(direction) {
     const target = slot + direction;
@@ -512,9 +545,19 @@ export function TeamBuilderView() {
       </div>
     </div>
     <div className="tb-status" role="status">{library.storageBlocked || storageError ? <span className="tb-error">Local storage unavailable. Export to keep your changes.</span> : <><Check size={14} />Saved on this device</>}</div>
+    <div className="tb-segment tb-view-switch" role="group" aria-label="Team Builder view">
+      <button type="button" aria-pressed={!isPrep} onClick={() => updateParams({ view: null, scout: null })}>Roster</button>
+      <button type="button" aria-pressed={isPrep} onClick={() => updateParams({ view: 'prep' })}>Matchup Prep</button>
+    </div>
     {rawTransfer && transferResult?.raw === rawTransfer && !transferResult.member && <div className="set-transfer__warning" role="status">
       This set could not be loaded in Team Builder. <button className="tb-button" type="button" onClick={closeTransfer}>Dismiss</button>
     </div>}
+    {isPrep ? <>
+      {scout && <div className="set-transfer__warning" role="status">{scoutError === scout || catalogError ? <>Could not load this roster from standings.{' '}
+        <button type="button" className="tb-button" onClick={() => updateParams({ scout: null, view: 'prep' }, { replace: true })}>Dismiss</button></> : 'Loading opponent from standings...'}</div>}
+      {catalog ? <TeamMatchupPrep key={team.id} team={team} catalog={catalog} onEdit={editTeam} />
+        : <p className="tb-muted" role="status">{catalogError ? 'Could not load the Champions roster. Refresh to try again.' : 'Loading Champions roster...'}</p>}
+    </> : <>
     <section className="tb-roster" aria-label="Team roster"><header><h2>Roster</h2><span>{filled} / 6</span></header>
       <div className="tb-slots">{team.slots.map((entry, index) => {
         const found = catalog?.byId.get(entry?.species);
@@ -538,6 +581,7 @@ export function TeamBuilderView() {
         <Coverage slots={team.slots} catalog={catalog} />
       </div>}
     </div> : <p className="tb-muted" role="status">{catalogError ? 'Could not load the Champions roster. Refresh to try again.' : 'Loading Champions roster...'}</p>}
+    </>}
     {catalog && dialog === 'pokemon' && <PokemonPicker catalog={catalog} occupied={occupied} onClose={() => setDialog('')} onPick={(entry) => { writeSlot(makeMember(catalog, entry)); setDialog(''); }} />}
     {member && dialog === 'nickname' && <NicknameDialog nickname={member.nickname} speciesName={species?.name ?? member.species}
       onClose={() => setDialog('')} onSave={(nickname) => { writeSlot({ ...member, nickname }); setDialog(''); }} />}

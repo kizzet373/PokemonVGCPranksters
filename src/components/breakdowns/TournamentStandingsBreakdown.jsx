@@ -11,6 +11,7 @@ import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { useViewParams } from '../../hooks/useViewParams';
 import { makeSetTransfer } from '../../data/setTransfer';
 import { SetTransferActions } from '../common/SetTransferActions';
+import { ScoutTeamLink } from '../common/ScoutTeamLink';
 
 export function TournamentStandingsBreakdown({ standings, tournament }) {
   const scrollRef = useRef(null);
@@ -106,6 +107,7 @@ export function TournamentStandingsBreakdown({ standings, tournament }) {
                 <ChevronDown size={14} aria-hidden="true" />
               </button> : <small className="tournament-standing__no-team">No public team</small>}
               {team.length > 0 && <div className="tournament-standing__team" id={teamId} hidden={!isExpanded}>
+                {isExpanded && <ScoutTeamLink tournament={tournament} standing={standing} index={key} />}
                 {isExpanded && team.map((pokemon, index) => (
                   <div className="tournament-standing__pokemon" key={`${pokemon.id}-${index}`}>
                     <TournamentPokemonName className="tournament-standing__pokemon-name" pokemon={pokemon} />

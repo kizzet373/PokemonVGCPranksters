@@ -1,3 +1,25 @@
+.scout-team-link {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #355678;
+  border-radius: 6px;
+  color: #c2e3ff;
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-decoration: none;
+
+  &:hover { border-color: #75a9d4; }
+  &:focus-visible { outline: 2px solid #8ecaff; outline-offset: 2px; }
+  svg { flex: none; }
+}
+
+.pokemon-result__team > .pokemon-result__scout { grid-column: 1 / -1; padding: 0; border: 0; background: none; }
+
 .set-transfer {
   display: grid;
   grid-column: 1 / -1;

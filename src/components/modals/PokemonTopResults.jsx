@@ -8,6 +8,7 @@ import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { makeSetTransfer } from '../../data/setTransfer';
 import { SetTransferActions } from '../common/SetTransferActions';
+import { ScoutTeamLink } from '../common/ScoutTeamLink';
 
 function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonId }) {
   const tournamentId = tournament.id;
@@ -28,6 +29,7 @@ function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonI
   if (!members) return <p className="pokemon-result__status" role="status">{members === null ? 'Team details unavailable.' : 'Loading team...'}</p>;
 
   return <ul className="pokemon-result__team" aria-label={`${player}'s team`}>
+    <li className="pokemon-result__scout"><ScoutTeamLink tournament={tournament} standing={{ name: player, placing }} index={standingIndex} /></li>
     {members.map((pokemon, index) => {
       const { name, item, ability, attacks } = pokemon;
       const id = team[index];
