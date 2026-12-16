@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T00:11:05.435Z",
+  "generatedAt": "2026-12-16T15:16:37.952Z",
   "source": {
     "usageFile": "public/data/usage-stats/pokemon/full.json",
     "standingsIndexFile": "public/data/standings-index.json",
-    "pokemonCount": 440
+    "pokemonCount": 443
   },
   "summary": {
-    "fetched": 435,
+    "fetched": 436,
     "overrides": 0,
     "reusedPrevious": 0,
-    "missing": 5
+    "missing": 7
   },
   "entries": [
     {
@@ -35,6 +35,18 @@
       "name": "gourgeist [super size]",
       "status": "missing",
       "error": "Failed gourgeist [super size] (gourgeist-[super-size]): 403",
+      "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
+    },
+    {
+      "name": "bloodmoon ursaluna",
+      "status": "missing",
+      "error": "Failed bloodmoon ursaluna (bloodmoon-ursaluna): 404",
+      "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
+    },
+    {
+      "name": "ice rider calyrex",
+      "status": "missing",
+      "error": "Failed ice rider calyrex (ice-rider-calyrex): 404",
       "action": "Add a scripts/pokemon-stats-overrides.json pokemon entry or pokeApiNameOverrides alias."
     },
     {
