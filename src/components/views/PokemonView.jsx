@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { DataTable } from '../table';
 import { CategoryDataView } from '../common/CategoryDataView';
-import { formKey, indexPokemonStats, matchesPokemonSearch, pokemonSearchEntries, searchTerms } from '../../data/pokemonSearch';
+import { indexPokemonStats, matchesPokemonSearch, pokemonSearchEntries, searchTerms } from '../../data/pokemonSearch';
 import { countPokemonFilters, emptyPokemonFilters, matchesPokemonFilters, pokemonFilterParams, readPokemonFilters } from '../../data/pokemonFilters';
 import typeMatchups from '../../data/type-matchups.json';
 import { useViewParams } from '../../hooks/useViewParams';
-import { withPokedexMeta } from '../../data/pokedexMeta';
+import { withMetaChampionStats, withPokedexMeta } from '../../data/pokedexMeta';
 import { loadRawDocument } from '../../data/reportDataClient';
-import { getAdjustedChampionStats } from '../../utils/championStats';
 import { PokemonFiltersModal } from '../modals/PokemonFiltersModal';
 import { typingForPokemon } from '../table/tableCells';
 import { viewConfigs } from './viewConfigs';
@@ -39,10 +38,7 @@ export function PokemonView() {
   const getRows = useCallback((report) => {
     const rows = viewConfigs.pokemon.getRows(report);
     if (pokedex) return withPokedexMeta(dexRows ?? [], rows, statsByName);
-    return rows.map((row) => {
-      const baseStats = row.baseStats ?? statsByName.get(formKey(row.name))?.baseStats;
-      return baseStats ? { ...row, championsStats: getAdjustedChampionStats(baseStats) } : row;
-    });
+    return withMetaChampionStats(rows, statsByName, dexRows ?? []);
   }, [dexRows, pokedex, statsByName]);
   const getSearchEntries = useCallback((row) => pokemonSearchEntries(row, statsByName, learnsets), [statsByName, learnsets]);
   const getSearchFilter = useCallback((query, kind) => {
@@ -52,7 +48,6 @@ export function PokemonView() {
   }, [statsByName, learnsets, filterCount, filters]);
 
   useEffect(() => {
-    if (!pokedex || dexRows !== undefined) return;
     let ignored = false;
     fetch(publicDataUrl('pokedex.json')).then((response) => {
       if (!response.ok) throw new Error('Pokedex unavailable');
@@ -61,7 +56,7 @@ export function PokemonView() {
       if (!ignored) setDexRows(pokemon);
     }).catch(() => { if (!ignored) setDexRows(null); });
     return () => { ignored = true; };
-  }, [pokedex, dexRows]);
+  }, []);
 
   useEffect(() => {
     let ignored = false;
@@ -118,7 +113,7 @@ export function PokemonView() {
         />
       )}
     />
-    {showFilters && <PokemonFiltersModal pokedex={pokedex} filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => {
+    {showFilters && <PokemonFiltersModal filters={filters} onClose={() => setShowFilters(false)} onApply={(next) => {
       updateParams(pokemonFilterParams(next)); setShowFilters(false);
     }} />}</>
   );

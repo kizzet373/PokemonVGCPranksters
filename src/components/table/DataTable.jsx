@@ -36,8 +36,8 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
   const actionLabel = pokedex ? 'Open Pokemon details' : tableConfig.actionLabel;
   const defaultSort = pokedex ? 'dexNumber' : tableConfig.defaultSort;
   const statRanges = useMemo(
-    () => category === 'pokemon' && !pokedex ? getPokemonStatRanges(data, tableConfig.defaultMinimum) : undefined,
-    [category, data, pokedex, tableConfig.defaultMinimum],
+    () => isPokemonTable ? getPokemonStatRanges(data, tableConfig.defaultMinimum) : undefined,
+    [isPokemonTable, data, tableConfig.defaultMinimum],
   );
   const columns = useMemo(() => buildColumns(category, statRanges, pokedex), [category, statRanges, pokedex]);
   const isTournamentTable = category === 'tournaments';
@@ -290,7 +290,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
               <div className="data-grid__row data-grid__header-row" key={headerGroup.id} role="row">
                 {headerGroup.headers.map((header) => (
                   <div className={`data-grid__header${header.id.startsWith('champion-') ? ' pokemon-stat-heading' : isRankColumn(header.id) || header.id === 'dexNumber' ? ' pokemon-rank-heading' : ''}`}
-                    key={header.id} role="columnheader" title={header.id.startsWith('champion-') ? (pokedex ? 'Base stat' : 'Champions base stat') : undefined}
+                    key={header.id} role="columnheader" title={header.id.startsWith('champion-') ? 'Champions base stat' : undefined}
                     aria-sort={header.column.getIsSorted() === 'asc' ? 'ascending' : header.column.getIsSorted() === 'desc' ? 'descending' : undefined}>
                     {isRankColumn(header.id) ? <span className="column-button">Rank</span> : <button
                       className="column-button"

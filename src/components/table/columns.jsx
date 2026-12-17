@@ -95,7 +95,7 @@ export function buildColumns(category, statRanges, pokedex = false) {
       },
       ...championStatOrder.map((stat) => ({
         id: `champion-${stat}`,
-        accessorFn: (row) => (pokedex ? row.baseStats : row.championsStats)?.[stat],
+        accessorFn: (row) => row.championsStats?.[stat],
         header: championStatLabels[stat],
         sortUndefined: 'last',
         cell: ({ getValue }) => <PokemonTableStat value={getValue()} range={statRanges?.[stat]} />,

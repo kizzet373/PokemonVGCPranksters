@@ -6,7 +6,7 @@ import { getTypeIcon } from '../../utils/assets';
 import { championStatLabels } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 
-export function PokemonFiltersModal({ filters, onApply, onClose, pokedex = false }) {
+export function PokemonFiltersModal({ filters, onApply, onClose }) {
   const dialog = useRef(null);
   const [draft, setDraft] = useState(filters);
   useEffect(() => {
@@ -44,7 +44,7 @@ export function PokemonFiltersModal({ filters, onApply, onClose, pokedex = false
               types: current.types.includes(type) ? current.types.filter((value) => value !== type) : [...current.types, type],
             }))}><img alt="" src={getTypeIcon(type)} />{formatPascalCase(type)}</button>)}
         </div></fieldset>
-        <fieldset><legend>{pokedex ? 'Base Stats' : 'Champions Stats'}</legend><div className="pokemon-filters__ranges">{pokemonRangeFields.filter(({ percentage }) => !percentage).map(range)}</div></fieldset>
+        <fieldset><legend>Champions Stats</legend><div className="pokemon-filters__ranges">{pokemonRangeFields.filter(({ percentage }) => !percentage).map(range)}</div></fieldset>
         <fieldset><legend>Tournament Metrics</legend><div className="pokemon-filters__ranges">{pokemonRangeFields.filter(({ percentage }) => percentage).map(range)}</div></fieldset>
         {hasError && <p className="pokemon-filters__error" role="alert">Minimum cannot exceed maximum.</p>}
       </div>

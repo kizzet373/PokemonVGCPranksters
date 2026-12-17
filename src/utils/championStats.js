@@ -55,10 +55,16 @@ export function getAdjustedCalcStats(baseStats = {}) {
   );
 }
 
+export function getPokemonChampionStats(pokemon, fallbackBaseStats) {
+  const baseStats = pokemon?.baseStats ?? fallbackBaseStats;
+  return pokemon?.championsStats ?? (baseStats ? getAdjustedChampionStats(baseStats) : undefined);
+}
+
 export function getChampionStatMaxima(pokemonEntries = [], pokemonStatsById = new Map()) {
   return pokemonEntries.reduce((maxima, pokemon) => {
     const fallbackStats = pokemonStatsById.get(toId(pokemon?.name))?.baseStats;
-    const stats = getAdjustedChampionStats(pokemon?.baseStats ?? fallbackStats);
+    const stats = getPokemonChampionStats(pokemon, fallbackStats);
+    if (!stats) return maxima;
 
     for (const stat of championStatOrder) {
       maxima[stat] = Math.max(maxima[stat] ?? 0, stats[stat] ?? 0);

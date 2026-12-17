@@ -57,9 +57,8 @@ test('a crowded species search still leaves room for matching moves and abilitie
 });
 
 test('Pokédex entries are searchable by number or ability without tournament records', () => {
-  const bulbasaur = { id: 'bulbasaur', name: 'Bulbasaur', dexNumber: 1, abilities: ['chlorophyll'], baseStats: { specialAttack: 65 } };
+  const bulbasaur = { id: 'bulbasaur', name: 'Bulbasaur', dexNumber: 1, abilities: ['chlorophyll'] };
   assert.ok(matches(bulbasaur, '1, chlorophyll'));
-  assert.ok(matchesPokemonFilters(bulbasaur, { types: [], ranges: { specialAttack: { min: '65', max: '65' } } }));
 });
 
 test('typing and inclusive stat and percentage ranges combine without treating missing data as zero', () => {

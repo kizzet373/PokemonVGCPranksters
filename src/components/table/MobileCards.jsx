@@ -66,8 +66,8 @@ function MobilePokemonCard({ row, statRanges, pokedex, rank }) {
       <MobileMetric field="topSets" label="Top Set">
         <TopSetsCell row={row} />
       </MobileMetric>
-      <div className="pokemon-card-stats" aria-label={pokedex ? 'Base stats' : 'Champions stats'}>{championStatOrder.map((stat) => (
-        <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={(pokedex ? pokemon.baseStats : pokemon.championsStats)?.[stat]} range={statRanges?.[stat]} /></span>
+      <div className="pokemon-card-stats" aria-label="Champions stats">{championStatOrder.map((stat) => (
+        <span key={stat}><small>{championStatLabels[stat]}</small><PokemonTableStat value={pokemon.championsStats?.[stat]} range={statRanges?.[stat]} /></span>
       ))}</div>
     </div>
   );

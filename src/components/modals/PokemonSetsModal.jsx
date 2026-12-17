@@ -8,8 +8,8 @@ import {
   championStatLabels,
   championStatOrder,
   calcStatToChampionStat,
-  getAdjustedChampionStats,
   getChampionStatMaxima,
+  getPokemonChampionStats,
   toId,
 } from '../../utils/championStats';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel } from '../../utils/format';
@@ -32,25 +32,18 @@ const modalTabs = [
   { id: 'top-results', label: 'Top Results', Icon: Trophy },
 ];
 
-function getChampionBaseStats(pokemon, pokemonStatsById) {
-  const baseStats = pokemon?.baseStats ?? pokemonStatsById.get(toId(pokemon?.name))?.baseStats;
-
-  return baseStats ? getAdjustedChampionStats(baseStats) : null;
-}
-
-function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById, pokedex = false }) {
-  const championStats = pokedex ? pokemon.baseStats : getChampionBaseStats(pokemon, pokemonStatsById);
-  const championStatMaxima = pokedex ? {} : getChampionStatMaxima(pokemonEntries, pokemonStatsById);
-  const title = pokedex ? 'Base Stats' : 'Champion Stats';
+function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById }) {
+  const championStats = getPokemonChampionStats(pokemon, pokemonStatsById.get(toId(pokemon.name))?.baseStats);
 
   if (!championStats) {
     return null;
   }
+  const championStatMaxima = getChampionStatMaxima(pokemonEntries, pokemonStatsById);
 
   return (
-    <section className="pokemon-champion-stats" aria-label={title}>
+    <section className="pokemon-champion-stats" aria-label="Champions Stats">
       <header>
-        <span>{title}</span>
+        <span>Champions Stats</span>
       </header>
       <div className="pokemon-champion-stats__grid">
         {championStatOrder.map((stat) => {
@@ -63,9 +56,9 @@ function ChampionStatsStrip({ pokemon, pokemonEntries, pokemonStatsById, pokedex
                 <small>{championStatLabels[stat]}</small>
                 <strong>{championStats[stat]}</strong>
               </span>
-              {!pokedex && <span className="pokemon-champion-stats__meter" aria-hidden="true">
+              <span className="pokemon-champion-stats__meter" aria-hidden="true">
                 <span style={{ width: `${meterWidth}%` }} />
-              </span>}
+              </span>
             </span>
           );
         })}
@@ -203,7 +196,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
     >
       {tab === 'overview' ? <>
         <div className="pokemon-modal-stats">
-          <ChampionStatsStrip pokemon={meta ?? pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} pokedex={!meta} />
+          <ChampionStatsStrip pokemon={pokemon} pokemonEntries={pokemonEntries} pokemonStatsById={pokemonStatsById} />
           {meta && scope && <ObservedSpreadStrip pokemon={meta} scope={scope} />}
         </div>
         {!meta?.topSets?.length && <SetTransferActions transfer={makeSetTransfer(meta ?? pokemon, null, { scope })} />}

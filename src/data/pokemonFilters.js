@@ -43,7 +43,7 @@ export function matchesPokemonFilters(row, { types, ranges }, typing = row.typin
 
   return Object.entries(ranges).every(([key, { min, max }]) => {
     if (min === '' && max === '') return true;
-    const value = key === 'usagePercent' ? row.usagePercent : key === 'winRate' ? row.record?.winRate : (row.championsStats ?? row.baseStats)?.[key];
+    const value = key === 'usagePercent' ? row.usagePercent : key === 'winRate' ? row.record?.winRate : row.championsStats?.[key];
     return Number.isFinite(value) && (min === '' || value >= Number(min)) && (max === '' || value <= Number(max));
   });
 }
