@@ -9,7 +9,7 @@ import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/ass
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
 export function typingForPokemon(pokemon) {
-  return pokemon.typing ?? [];
+  return pokemon.typing?.length ? pokemon.typing : pokemon.catalog?.typing ?? [];
 }
 
 export function TypeIcons({ types }) {
@@ -174,7 +174,7 @@ export function TopSetsCell({ row }) {
   const set = row.original.topAbilityItems?.[0] ?? row.original.topSets?.[0];
 
   if (!set) {
-    return <span className="muted">{row.original.dexNumber && !row.original.meta ? '\u2013' : 'No public set'}</span>;
+    return <span className="muted">{row.original.dexNumber ? '\u2013' : 'No public set'}</span>;
   }
 
   return (

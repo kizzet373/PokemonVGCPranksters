@@ -9,7 +9,6 @@ const CHARACTER_WIDTH = 8;
 const CELL_INLINE_PADDING = 32;
 const SORT_ICON_INLINE_WIDTH = 36;
 const CHAMPION_STAT_WIDTH = 42;
-const DEX_NUMBER_WIDTH = 56;
 const TOURNAMENT_COLUMN_WIDTHS = { tournamentRank: 56, name: 176, date: 100, players: 76, winner: 550 };
 
 const COLUMN_WIDTH_LIMITS = {
@@ -44,7 +43,7 @@ const COLUMN_WIDTH_MINIMUMS = {
 
 export const tableCategoryConfig = {
   pokemon: {
-    actionLabel: 'Open sets',
+    actionLabel: 'Open Pokemon details',
     defaultMinimum: 10,
     defaultSort: 'usagePercent',
     detailType: 'pokemon',
@@ -176,7 +175,7 @@ export function desktopGridTemplate({ category, columns, rows, hasActionColumn }
       return columnId === 'winner' ? `minmax(var(--tournament-winner-min, ${width}px), 1fr)` : width;
     }
     if (columnId.startsWith('champion-')) return CHAMPION_STAT_WIDTH;
-    const fixedWidth = columnId === 'dexNumber' ? DEX_NUMBER_WIDTH : COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
+    const fixedWidth = COLUMN_FIXED_WIDTHS[`${category}:${columnId}`];
 
     if (fixedWidth) {
       return category === 'pokemon' && (columnId === 'name' || columnId === 'topSets') ? `minmax(${fixedWidth}px, 1fr)` : fixedWidth;

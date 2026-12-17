@@ -61,32 +61,6 @@
   flex-wrap: wrap;
 }
 
-.workspace.workspace--no-metrics { grid-template-rows: auto minmax(0, 1fr); }
-.workspace-header__with-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
-
-.pokemon-view-switch {
-  display: inline-flex;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid #2d4a6e;
-  border-radius: 8px;
-  background: #081426;
-
-  button {
-    min-height: 31px;
-    padding: 0 9px;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    color: #adc3d8;
-    background: transparent;
-    font-size: 0.78rem;
-    font-weight: 750;
-  }
-
-  button[aria-pressed='true'] { border-color: #43897f; color: #e1fff8; background: #193d3c; }
-  button:hover { color: #fff; }
-}
-
 .pokemon-search-field { position: relative; min-width: 0; }
 .pokemon-search-field:focus-within .search-box { border-color: #78b9b3; }
 .pokemon-search-results {

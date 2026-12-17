@@ -2,7 +2,6 @@ import React from 'react';
 import { formatDate, formatNumber, formatWholeNumber } from '../../utils/format';
 import { championStatLabels, championStatOrder } from '../../utils/championStats';
 import { PokemonTableStat } from './PokemonTableStat';
-import { RankPill } from '../common/RankPill';
 import {
   EloCell,
   NameCell,
@@ -25,7 +24,7 @@ const numericCell = (formatter = formatNumber) => {
   return NumericCell;
 };
 
-export function buildColumns(category, statRanges, pokedex = false) {
+export function buildColumns(category, statRanges) {
   if (category === 'tournaments') {
     return [
       { id: 'tournamentRank', header: 'Rank', enableSorting: false, enableGlobalFilter: false },
@@ -57,10 +56,7 @@ export function buildColumns(category, statRanges, pokedex = false) {
 
   if (category === 'pokemon') {
     return [
-      pokedex ? {
-        accessorKey: 'dexNumber', header: 'No.', sortDescFirst: false,
-        cell: ({ getValue }) => <RankPill>#{getValue()}</RankPill>,
-      } : {
+      {
         id: 'pokemonRank',
         header: 'Rank',
         enableSorting: false,
@@ -88,7 +84,7 @@ export function buildColumns(category, statRanges, pokedex = false) {
       },
       {
         id: 'winRate',
-        accessorFn: (row) => pokedex ? row.record?.winRate ?? undefined : row.record?.winRate ?? 0,
+        accessorFn: (row) => row.record?.winRate ?? undefined,
         header: 'Winrate',
         sortUndefined: 'last',
         cell: (context) => <WinRateCell {...context} showRecord={false} />,

@@ -6,7 +6,7 @@ import { getPokedexSprite } from '../../utils/assets';
 import { toId } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
-import { TypeIcons } from './tableCells';
+import { TypeIcons, typingForPokemon } from './tableCells';
 
 const moveNames = new Map(Object.keys(assetIndex.moves).map((name) => [toId(name), name]));
 for (const name of ['Heal Bell', 'Magnetic Flux', 'Tail Slap', 'Conversion 2']) moveNames.set(toId(name), name);
@@ -73,7 +73,7 @@ export function PokemonSearchField({ label, search, onChange, matches, getEntrie
               sprite={option.row.dexNumber ? getPokedexSprite(option.row.id, option.row.pokeApiId) : undefined}>
               <strong>{option.row.dexNumber ? option.name : formatPascalCase(option.name)}</strong>
             </NameWithSprite>
-            <TypeIcons types={option.row.typing} />
+            <TypeIcons types={typingForPokemon(option.row)} />
           </> : <>
             <span className="pokemon-search-results__term">
               {option.kind === 'move' ? <Swords size={16} aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}

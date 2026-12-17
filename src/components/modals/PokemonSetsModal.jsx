@@ -108,7 +108,7 @@ function ObservedSpreadStrip({ pokemon, scope }) {
   );
 }
 
-export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, pokedex = false, separateMegas = false }) {
+export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose, separateMegas = false }) {
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
   const { params, updateParams } = useViewParams();
   const tab = modalTabs.find(({ id }) => id === params.get('tab'))?.id ?? 'overview';
@@ -144,13 +144,12 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
   }
 
   const stats = statsByName.get(formKey(pokemon.name));
-  const meta = pokedex ? pokemon.meta : pokemon;
-  const dexMoves = learnableMovesForRow(pokemon, stats, learnsets);
-  const moves = dexMoves.length || !pokedex || !meta ? dexMoves : learnableMovesForRow(meta, stats, learnsets);
-  const sprite = pokedex ? getPokedexSprite(pokemon.id, pokemon.pokeApiId)
+  const meta = pokemon.count > 0 ? pokemon : null;
+  const moves = learnableMovesForRow(pokemon, stats, learnsets);
+  const sprite = pokemon.dexNumber ? getPokedexSprite(pokemon.id, pokemon.pokeApiId)
     : getPokemonSprite(pokemon.id) ?? getPokemonSprite(stats?.pokeApiName) ?? getPokemonSprite(pokemon.name);
-  const title = pokedex ? pokemon.name : formatPascalCase(pokemon.name);
-  const reportedTypes = meta?.typing?.length ? meta.typing : pokemon.typing?.length ? pokemon.typing : stats?.typing ?? [];
+  const title = pokemon.dexNumber ? pokemon.name : formatPascalCase(pokemon.name);
+  const reportedTypes = pokemon.typing?.length ? pokemon.typing : pokemon.catalog?.typing ?? stats?.typing ?? [];
   const types = [...new Set(reportedTypes.map(toId))].filter((type) => typeList.includes(type));
 
   function selectTab(next) {
@@ -161,14 +160,14 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
 
   return createPortal(
     <ModalShell
-      ariaLabel={`${title} ${pokedex ? 'details' : 'sets'}`}
+      ariaLabel={`${title} details`}
       className="pokemon-sets-modal"
-      eyebrow={meta && scope ? formatScopeLabel(scope) : `Pok\u00e9dex #${pokemon.dexNumber}`}
+      eyebrow={meta && scope ? formatScopeLabel(scope) : pokemon.dexNumber ? `#${pokemon.dexNumber}` : undefined}
       onClose={onClose}
       scrollBody
       title={title}
       portrait={<span className="pokemon-modal-portrait">
-        {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" onError={pokedex ? (event) => { event.currentTarget.hidden = true; } : undefined} />}
+        {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" onError={pokemon.dexNumber ? (event) => { event.currentTarget.hidden = true; } : undefined} />}
         <span>{types.map((type) => <img key={type} src={getTypeIcon(type)} alt={formatPascalCase(type)} title={formatPascalCase(type)} />)}</span>
       </span>}
       bodyId={`${id}-panel`}

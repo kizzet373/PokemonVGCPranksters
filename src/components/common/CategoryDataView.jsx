@@ -5,7 +5,7 @@ import { MetaScopePicker } from './MetaScopePicker';
 import { useViewParams } from '../../hooks/useViewParams';
 import { resolveViewScope } from '../../data/viewParams';
 
-export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable, headerControls, hideMetrics = false }) {
+export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable }) {
   const { params, updateParams } = useViewParams();
   const [{ scopes, defaultScopeId, error: scopeError }, setScopeConfig] = useState({ scopes: [] });
   const [report, setReport] = useState(null);
@@ -44,30 +44,27 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
 
   const rows = useMemo(() => getRows(stats), [getRows, stats]);
   const metrics = useMemo(
-    () => (activeScope && !hideMetrics ? getMetrics({ activeScope, rows, stats }) : []),
-    [activeScope, getMetrics, hideMetrics, rows, stats],
+    () => (activeScope ? getMetrics({ activeScope, rows, stats }) : []),
+    [activeScope, getMetrics, rows, stats],
   );
 
   return (
-    <section className={`workspace${hideMetrics ? ' workspace--no-metrics' : ''}`}>
+    <section className="workspace">
       <header className="workspace-header">
-        <div className={headerControls ? 'workspace-header__with-controls' : undefined}>
-          <h1>
-            <Icon size={34} aria-hidden="true" />
-            {label}
-          </h1>
-          {headerControls}
-        </div>
+        <h1>
+          <Icon size={34} aria-hidden="true" />
+          {label}
+        </h1>
         <MetaScopePicker scopes={scopes} activeScope={activeScope} onChange={(scope) =>
           updateParams({ scope, q: null, pick: null, searchKind: null, detail: null, tab: null, player: null, format: null })} />
       </header>
 
-      {!hideMetrics && <dl className="metrics-strip" aria-label="Metagame totals">
+      <dl className="metrics-strip" aria-label="Metagame totals">
         {metrics.map((metric) => <Metric key={metric.label} {...metric} />)}
-      </dl>}
+      </dl>
 
-      {stats || hideMetrics ? (
-        renderTable({ rows, scope: activeScope, search, setSearch, reportReady: Boolean(stats) })
+      {stats ? (
+        renderTable({ rows, scope: activeScope, search, setSearch })
       ) : (
         <section className="table-panel table-panel--loading">
           <Boxes size={24} aria-hidden="true" />

@@ -17,7 +17,7 @@ export function learnableMovesForRow(row, stats, snapshot) {
     .replace(/^tatsugiri-curly$/, 'tatsugiri');
 
   const dexAlias = row.dexNumber ? row.id.replace(/-(male|female)-mega$/, (_, sex) => `-${sex[0]}-mega`) : '';
-  return getLearnsetMoveIds(snapshot, row.championsId, row.id, apiName, normalizedForm, dexAlias, formKey(row.name));
+  return getLearnsetMoveIds(snapshot, row.championsId ?? row.catalog?.championsId, row.id, apiName, normalizedForm, dexAlias, formKey(row.name));
 }
 
 export function searchTerms(query) {
@@ -49,9 +49,10 @@ export function pokemonSearchEntries(row, statsByName, learnsets) {
   const stats = statsByName.get(formKey(row.name));
   const learnedMoves = learnableMovesForRow(row, stats, learnsets);
   return {
-    identity: [row.name, row.id, row.dexNumber, stats?.pokeApiName],
+    identity: [row.name, row.id, row.dexNumber, stats?.pokeApiName, row.catalog?.name, row.catalog?.id, row.catalog?.dexNumber],
     abilities: [
       ...(row.abilities ?? []),
+      ...(row.catalog?.abilities ?? []),
       ...(row.topAbilities ?? []).map(({ ability }) => ability),
       ...(row.baseAbilities ?? []).map(({ ability }) => ability),
       ...(row.megaStone ? [] : (stats?.abilities ?? []).map(({ name }) => name)),
