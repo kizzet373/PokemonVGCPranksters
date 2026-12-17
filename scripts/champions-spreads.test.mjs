@@ -15,6 +15,7 @@ test('selects data for the same regulation without looking ahead', () => {
   const future = { ...older, month: '2026-12' };
   const other = { ...latest, format: 'm-b' };
   assert.equal(spreadSourcesForScope([older, latest, future, other], { month: '2026-11', format: 'M-C' }).showdown, latest);
+  assert.equal(spreadSourcesForScope([older, latest, future, other], { id: 'full-m-c', format: 'M-C' }).showdown, future);
   assert.equal(spreadSourcesForScope([older, latest, future, other], { month: '2026-12', format: 'M-D' }).showdown, undefined);
 });
 

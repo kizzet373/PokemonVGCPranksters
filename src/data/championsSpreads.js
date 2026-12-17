@@ -17,11 +17,11 @@ export function topSetSpreadKey(set) {
 }
 
 export function spreadSourcesForScope(sources, scope) {
-  if (!scope?.month || !scope?.format) return {};
+  if (!scope?.format) return {};
 
   return Object.fromEntries(['showdown', 'ladder', 'community'].map((type) => [type, sources
     .filter((entry) => entry.type === type && entry.format === scope.format.toLowerCase()
-      && entry.month <= scope.month)
+      && (!scope.month || entry.month <= scope.month))
     .sort((a, b) => b.month.localeCompare(a.month))[0]]));
 }
 

@@ -137,7 +137,7 @@ async function syncCommunity(scopes) {
     if (!/^m[a-z]$/.test(reg) || !/^champions-m[a-z]\.json\.gz$/.test(file) || !revision
         || !new RegExp(`^gen9championsvgc\\d{4}reg${reg}$`).test(gameFormat)) continue;
     const format = `m-${reg[1]}`;
-    const months = [...new Set(scopes.filter((scope) => scope.format?.toLowerCase() === format).map(({ month }) => month))];
+    const months = [...new Set(scopes.filter((scope) => scope.month && scope.format?.toLowerCase() === format).map(({ month }) => month))];
     await refreshSource(async () => {
       const pending = [];
       for (const month of months) {

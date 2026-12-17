@@ -8,10 +8,10 @@ export function MetaScopePicker({ scopes, activeScope, onChange }) {
   const periods = useMemo(() => groupMetaPeriods(scopes), [scopes]);
   const [draft, setDraft] = useState(null);
   const periodId = metaPeriodId(draft);
-  const formatScopes = periodId === 'full' ? [] : periods.get(periodId) ?? [];
+  const formatScopes = periods.get(periodId) ?? [];
   const activePeriod = metaPeriodId(activeScope);
   const monthLabel = activePeriod === 'full' ? 'Full' : activePeriod ? formatMonth(activePeriod) : 'Meta scope';
-  const formatLabel = activePeriod === 'full' ? 'All Formats' : activeScope?.format ? `Reg ${formatTournamentFormat(activeScope.format)}` : null;
+  const formatLabel = activeScope?.format ? `Reg ${formatTournamentFormat(activeScope.format)}` : activePeriod === 'full' ? 'All Formats' : null;
   const close = () => setDraft(null);
 
   return (
@@ -38,17 +38,18 @@ export function MetaScopePicker({ scopes, activeScope, onChange }) {
               <span>Month / Year</span>
               <select value={periodId} onChange={(event) => {
                 const choices = periods.get(event.target.value);
-                setDraft(scopeForMetaPeriod(choices, draft.format ? draft : activeScope));
+                setDraft(scopeForMetaPeriod(choices, draft));
               }}>
                 {[...periods.keys()].map((id) => <option key={id} value={id}>{id === 'full' ? 'Full' : formatMonth(id)}</option>)}
               </select>
             </label>
             <label className="scope-select">
               <span>Regulation</span>
-              <select value={formatScopes.length ? draft.id : ''} disabled={formatScopes.length < 2}
+              <select value={draft.id} disabled={formatScopes.length < 2}
                 onChange={(event) => setDraft(formatScopes.find((scope) => scope.id === event.target.value))}>
-                {!formatScopes.length && <option value="">All Formats</option>}
-                {formatScopes.map((scope) => <option key={scope.id} value={scope.id}>Reg {formatTournamentFormat(scope.format)}</option>)}
+                {formatScopes.map((scope) => <option key={scope.id} value={scope.id}>
+                  {scope.format ? `Reg ${formatTournamentFormat(scope.format)}` : 'All Formats'}
+                </option>)}
               </select>
             </label>
           </div>

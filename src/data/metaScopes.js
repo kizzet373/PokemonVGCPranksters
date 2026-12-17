@@ -5,7 +5,16 @@ export function isRegulationMonthScope(scope) {
 }
 
 export function isFullScope(scope) {
-  return scope?.type === 'full' || scope?.id === 'full';
+  return scope?.type === 'full' || scope?.id === 'full' || Boolean(scope?.id?.startsWith('full-'));
+}
+
+export function isAllFormatsScope(scope) {
+  return isFullScope(scope) && !scope.format;
+}
+
+export function matchesMetaScope({ date, format }, scope) {
+  return (isFullScope(scope) || date?.slice(0, 7) === (scope.month ?? scope.id))
+    && (!scope.format || format?.toLowerCase() === scope.format.toLowerCase());
 }
 
 export function scopeSortKey(scope) {
@@ -13,12 +22,13 @@ export function scopeSortKey(scope) {
 }
 
 export function selectableMetaScopes(scopes = []) {
-  const fullScope = scopes.find(isFullScope);
+  const fullScopes = scopes.filter(isFullScope)
+    .sort((a, b) => (a.format ?? '').localeCompare(b.format ?? ''));
   const monthScopes = scopes
     .filter(isRegulationMonthScope)
     .sort((a, b) => scopeSortKey(a).localeCompare(scopeSortKey(b)));
 
-  return [fullScope, ...monthScopes].filter(Boolean);
+  return [...fullScopes, ...monthScopes];
 }
 
 export function defaultMetaScope(scopes = [], minimumTournaments = defaultScopeMinimumTournaments) {

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ListOrdered, Search } fro
 import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { categoryConfig } from '../../config/categories';
-import { isFullScope } from '../../data/metaScopes';
+import { isAllFormatsScope } from '../../data/metaScopes';
 import { readViewSort, rowDetailId } from '../../data/viewParams';
 import { completePokemonSearch } from '../../data/pokemonSearch';
 import { useViewParams } from '../../hooks/useViewParams';
@@ -68,7 +68,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
     );
   }, [data, isTournamentTable]);
   const format = params.get('format');
-  const formatFilter = isFullScope(scope) && formatOptions.includes(format) ? format : 'all';
+  const formatFilter = isAllFormatsScope(scope) && formatOptions.includes(format) ? format : 'all';
   const searchKind = params.get('searchKind');
   const searchFilter = useMemo(() => getSearchFilter?.(search, searchKind), [getSearchFilter, search, searchKind]);
   const matches = useMemo(
@@ -207,7 +207,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
 
   return (
     <section className={`table-panel table-panel--${category}${pokedex ? ' table-panel--pokedex' : ''}`}>
-      <div className={`table-toolbar${hasMoveTypeFilter || (isTournamentTable && isFullScope(scope)) ? ' table-toolbar--with-filter' : ''}`}>
+      <div className={`table-toolbar${hasMoveTypeFilter || (isTournamentTable && isAllFormatsScope(scope)) ? ' table-toolbar--with-filter' : ''}`}>
         <div className="table-search-summary">
           {category === 'pokemon' ? <PokemonSearchField label={searchLabel} search={search} matches={matches} getEntries={getSearchEntries}
             onChange={setSearch}
@@ -225,7 +225,7 @@ export function DataTable({ category, data, scope, search, setSearch, toolbarCon
           </label>}
           <span className="row-count">{formatNumber(rows.length)} {rowCountLabel}</span>
         </div>
-        {isTournamentTable && isFullScope(scope) ? (
+        {isTournamentTable && isAllFormatsScope(scope) ? (
           <label className="table-filter">
             <span>Format</span>
             <select aria-label="Format" value={formatFilter} onChange={(event) => updateTableParams({ format: event.target.value === 'all' ? null : event.target.value })}>

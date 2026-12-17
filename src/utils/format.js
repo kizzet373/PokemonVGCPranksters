@@ -1,3 +1,4 @@
+import { isFullScope } from '../data/metaScopes';
 import countryNames from '../data/country-names.json';
 
 export function formatNumber(value) {
@@ -57,8 +58,8 @@ export function formatMonth(monthId) {
 }
 
 export function formatScopeLabel(scope) {
-  if (scope.id === 'full') {
-    return 'Full';
+  if (isFullScope(scope)) {
+    return scope.format ? `Full / Reg ${formatTournamentFormat(scope.format)}` : 'Full';
   }
 
   if (scope.label && scope.label !== scope.id) {

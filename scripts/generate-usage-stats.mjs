@@ -8,6 +8,7 @@ import { normalizeDataText, normalizePokemon } from './pokemon-normalization.mjs
 import { spreadSpeciesId, topSetSpreadKey } from '../src/data/championsSpreads.js';
 import { defaultMetaScope } from '../src/data/metaScopes.js';
 import { addPokemonResults, createPokemonResults, serializePokemonResults } from './pokemon-results.mjs';
+import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -714,33 +715,6 @@ function statsFileName(scopeId) {
   return `${scopeId}.json`;
 }
 
-function safeScopeSegment(value) {
-  return normalizeDataText(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
-}
-
-function formatScopeMonth(month) {
-  const date = new Date(`${month}-01T00:00:00.000Z`);
-
-  if (!Number.isFinite(date.getTime())) {
-    return month;
-  }
-
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
-
-function tournamentScope(tournament) {
-  const month = tournament.date.slice(0, 7);
-  const format = tournament.format ?? 'unknown';
-
-  return {
-    id: `${month}-${safeScopeSegment(format)}`,
-    label: `${formatScopeMonth(month)} Reg ${String(format).toUpperCase()}`,
-    type: 'month',
-    month,
-    format,
-  };
-}
-
 function ensureScopedAccumulator(map, scope) {
   return ensureMapEntry(map, scope.id, () => ({
     scope,
@@ -784,7 +758,7 @@ async function writeTeamStats(stats) {
 
 async function writeTournamentNatures(scopeStats, ...reports) {
   const { id, month, format } = scopeStats.scope;
-  if (!month || !format) return;
+  if (!format) return;
 
   const species = {};
 
@@ -829,7 +803,7 @@ async function main() {
   const teamsOnly = process.argv.includes('--teams-only');
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
-  const fullScope = { id: 'full', label: 'full metagame', type: 'full' };
+  const fullScope = fullReportScope;
   const full = createAccumulator();
   const fullSeparateMegas = createAccumulator();
   const scopedAccumulators = new Map();
@@ -844,29 +818,26 @@ async function main() {
     }
 
     const tournamentStandings = await readJson(path.join(dataDir, indexEntry.file));
-    const scope = tournamentScope(tournamentStandings.tournament);
+    const scopes = tournamentReportScopes(tournamentStandings.tournament);
     if (teamsOnly) {
       const options = { separateMegas: true, teamsOnly: true };
       addTournamentToAccumulator(fullSeparateMegas, tournamentStandings, options);
-      addTournamentToAccumulator(ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope), tournamentStandings, options);
+      for (const scope of scopes) {
+        addTournamentToAccumulator(ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope), tournamentStandings, options);
+      }
       continue;
     }
-    const monthResults = ensureMapEntry(resultScopes, scope.id, createPokemonResults);
-    addPokemonResults([resultScopes.get('full'), monthResults], tournamentStandings, normalizePokemon, separateMegaPokemon);
+    const results = scopes.map(({ id }) => ensureMapEntry(resultScopes, id, createPokemonResults));
+    addPokemonResults([resultScopes.get('full'), ...results], tournamentStandings, normalizePokemon, separateMegaPokemon);
     if (resultsOnly) continue;
 
     addTournamentToAccumulator(full, tournamentStandings);
     addTournamentToAccumulator(fullSeparateMegas, tournamentStandings, { separateMegas: true });
-    addTournamentToAccumulator(
-      ensureScopedAccumulator(scopedAccumulators, scope),
-      tournamentStandings,
-      { trackNatures: true },
-    );
-    addTournamentToAccumulator(
-      ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope),
-      tournamentStandings,
-      { separateMegas: true, trackNatures: true },
-    );
+    for (const scope of scopes) {
+      addTournamentToAccumulator(ensureScopedAccumulator(scopedAccumulators, scope), tournamentStandings, { trackNatures: true });
+      addTournamentToAccumulator(ensureScopedAccumulator(scopedSeparateMegaAccumulators, scope), tournamentStandings,
+        { separateMegas: true, trackNatures: true });
+    }
   }
 
   if (teamsOnly) {
@@ -907,11 +878,7 @@ async function main() {
   const fullStats = serializeCategoryStats({
     accumulator: full,
     generatedAt,
-    scope: {
-      id: 'full',
-      label: 'full metagame',
-      type: 'full',
-    },
+    scope: fullScope,
     standingsIndex,
   });
 
@@ -919,11 +886,7 @@ async function main() {
   const fullSeparateMegaStats = serializeCategoryStats({
     accumulator: fullSeparateMegas,
     generatedAt,
-    scope: {
-      id: 'full',
-      label: 'full metagame',
-      type: 'full',
-    },
+    scope: fullScope,
     standingsIndex,
     includeBaseAbilityNotes: true,
   });
@@ -954,7 +917,7 @@ async function main() {
 
     await writeScopeStats(scopeStats);
     const separateMegaEntry = scopedSeparateMegaAccumulators.get(scope.id);
-    const separatedMonthStats = serializeCategoryStats({
+    const separatedScopeStats = serializeCategoryStats({
       accumulator: separateMegaEntry.accumulator,
       generatedAt,
       scope,
@@ -962,14 +925,14 @@ async function main() {
       includeBaseAbilityNotes: true,
     });
     await writeSeparateMegaStats({
-      ...separatedMonthStats.pokemon,
+      ...separatedScopeStats.pokemon,
       notes: {
-        ...separatedMonthStats.pokemon.notes,
+        ...separatedScopeStats.pokemon.notes,
         separateMegas: 'Pokemon holding a real mega stone are reported as their matching Mega species in this file.',
       },
     });
     await writeTournamentNatures(scopeStats.pokemon,
-      [scopeStats.pokemon, accumulator], [separatedMonthStats.pokemon, separateMegaEntry.accumulator]);
+      [scopeStats.pokemon, accumulator], [separatedScopeStats.pokemon, separateMegaEntry.accumulator]);
     await writeTeamStats(serializeTeamStats({
       accumulator: separateMegaEntry.accumulator,
       generatedAt,
@@ -1019,11 +982,7 @@ async function main() {
         totals: fullStats.pokemon.totals,
       },
       ...scopedStats.map((scopeStats) => ({
-        id: scopeStats.pokemon.scope.id,
-        label: scopeStats.pokemon.scope.label,
-        type: 'month',
-        month: scopeStats.pokemon.scope.month,
-        format: scopeStats.pokemon.scope.format,
+        ...scopeStats.pokemon.scope,
         files: {
           pokemon: `usage-stats/pokemon/${statsFileName(scopeStats.pokemon.scope.id)}`,
           pokemonSeparateMegas: `usage-stats/pokemon-separate-megas/${statsFileName(scopeStats.pokemon.scope.id)}`,
@@ -1039,7 +998,7 @@ async function main() {
   await writeFile(path.join(statsDir, 'index.json'), `${JSON.stringify(statsIndex, null, 2)}\n`, 'utf8');
   const calcScope = defaultMetaScope(statsIndex.scopes);
   await writeCalcMoveUsage(calcScope, scopedSeparateMegaAccumulators.get(calcScope.id)?.accumulator ?? fullSeparateMegas);
-  console.log(`Generated full usage stats and ${scopeEntries.length} monthly regulation stats files.`);
+  console.log(`Generated full usage stats and ${scopeEntries.length} regulation scopes.`);
 }
 
 main().catch((error) => {

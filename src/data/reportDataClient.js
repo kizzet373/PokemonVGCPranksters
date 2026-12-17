@@ -5,7 +5,7 @@ import countryNames from './country-names.json';
 import { publicDataUrl } from './publicDataUrl';
 import { normalizeDataValues } from '../utils/dataNormalization';
 import { spreadSourcesForScope } from './championsSpreads';
-import { defaultMetaScope, isFullScope } from './metaScopes';
+import { defaultMetaScope, isAllFormatsScope, matchesMetaScope } from './metaScopes';
 import { withTournamentSpreads } from './tournamentSpreads';
 
 const jsonCache = new Map();
@@ -36,7 +36,7 @@ export async function loadUsageIndex() {
 }
 
 export async function loadChampionsSpreads(scope) {
-  const activeScope = isFullScope(scope) ? defaultMetaScope((await loadUsageIndex()).scopes) : scope;
+  const activeScope = isAllFormatsScope(scope) ? defaultMetaScope((await loadUsageIndex()).scopes) : scope;
   if (!activeScope?.format) return {};
 
   const { sources } = await fetchJson('champions-spreads/index.json', 'Champions spread index');
@@ -101,24 +101,10 @@ export async function loadPlayerDetails(playerId) {
     withTournamentSpreads(standing, standing.tournamentId, standing.placing, spreads, [details.player?.name, playerId])) };
 }
 
-function tournamentMatchesScope(tournament, scope) {
-  if (scope.type === 'full') {
-    return true;
-  }
-
-  const month = scope.month ?? scope.id;
-
-  if (tournament.date?.slice(0, 7) !== month) {
-    return false;
-  }
-
-  return !scope.format || tournament.format === scope.format;
-}
-
 export async function loadTournamentReport(scope) {
   const [tournamentsData, spreads] = await Promise.all([loadRawDocument('tournament_index'), loadTournamentSpreads()]);
   const tournaments = (tournamentsData.tournaments ?? [])
-    .filter((tournament) => tournamentMatchesScope(tournament, scope))
+    .filter((tournament) => matchesMetaScope(tournament, scope))
     .map((tournament) => {
       if (!tournament.winner) return tournament;
       const winner = withTournamentSpreads(tournament.winner, tournament.id, 1, spreads);

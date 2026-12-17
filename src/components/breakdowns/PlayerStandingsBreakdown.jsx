@@ -1,24 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { matchesMetaScope } from '../../data/metaScopes';
 import { loadPlayerDetails } from '../../data/reportDataClient';
 import { formatNumber, formatPascalCase, formatPercent, formatScopeLabel, recordLabel } from '../../utils/format';
 import { DetailState, NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
-
-function standingMatchesScope(standing, scope) {
-  if (scope.type === 'full') {
-    return true;
-  }
-
-  const month = scope.month ?? scope.id;
-
-  if (standing.date.slice(0, 7) !== month) {
-    return false;
-  }
-
-  return !scope.format || standing.format === scope.format;
-}
 
 export function PlayerStandingsBreakdown({ player, scope }) {
   const [expandedStandings, setExpandedStandings] = useState(() => new Set());
@@ -57,7 +44,7 @@ export function PlayerStandingsBreakdown({ player, scope }) {
     return <DetailState>Loading standings for {formatPascalCase(player.name)}...</DetailState>;
   }
 
-  const standings = (details.standings ?? []).filter((standing) => standingMatchesScope(standing, scope));
+  const standings = (details.standings ?? []).filter((standing) => matchesMetaScope(standing, scope));
 
   if (standings.length === 0) {
     return (

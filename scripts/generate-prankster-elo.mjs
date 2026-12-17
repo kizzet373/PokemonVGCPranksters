@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filterMetricEligibleStandings, metricEligibilityNote, metricExclusionCounts } from './metric-filters.mjs';
 import { normalizeDataText, normalizePokemon } from './pokemon-normalization.mjs';
+import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -205,45 +206,6 @@ function splitPlayerDetails(player) {
   };
 }
 
-function safeScopeSegment(value) {
-  return normalizeDataText(value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'unknown';
-}
-
-function formatScopeMonth(month) {
-  const date = new Date(`${month}-01T00:00:00.000Z`);
-
-  if (!Number.isFinite(date.getTime())) {
-    return month;
-  }
-
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
-
-function tournamentScope(tournament) {
-  const month = tournament.date.slice(0, 7);
-  const format = tournament.format ?? 'unknown';
-
-  return {
-    id: `${month}-${safeScopeSegment(format)}`,
-    label: `${formatScopeMonth(month)} Reg ${String(format).toUpperCase()}`,
-    type: 'month',
-    month,
-    format,
-  };
-}
-
-function scopeFromInput(scope) {
-  if (scope === 'full' || scope.id === 'full') {
-    return {
-      id: 'full',
-      label: 'full metagame',
-      type: 'full',
-    };
-  }
-
-  return scope;
-}
-
 function serializeScope({ scope, tournaments, standingsIndex, generatedAt, includeDetails = false }) {
   const latestDate = tournaments.reduce((latest, tournament) => {
     const date = new Date(tournament.tournament.date);
@@ -306,7 +268,7 @@ function serializeScope({ scope, tournaments, standingsIndex, generatedAt, inclu
   const stats = {
     schemaVersion: 1,
     generatedAt,
-    scope: scopeFromInput(scope),
+    scope,
     source: {
       standingsIndex: 'standings-index.json',
       standingsDirectory: 'standings',
@@ -363,25 +325,19 @@ async function main() {
     }
 
     const tournamentStandings = await readJson(path.join(dataDir, indexEntry.file));
-    const scope = tournamentScope(tournamentStandings.tournament);
-
     allTournaments.push(tournamentStandings);
 
-    if (!byScope.has(scope.id)) {
-      byScope.set(scope.id, {
-        scope,
-        tournaments: [],
-      });
+    for (const scope of tournamentReportScopes(tournamentStandings.tournament)) {
+      if (!byScope.has(scope.id)) byScope.set(scope.id, { scope, tournaments: [] });
+      byScope.get(scope.id).tournaments.push(tournamentStandings);
     }
-
-    byScope.get(scope.id).tournaments.push(tournamentStandings);
   }
 
   await rm(outputDir, { recursive: true, force: true });
   await Promise.all([mkdir(outputDir, { recursive: true }), mkdir(detailsDir, { recursive: true })]);
 
   const fullStats = serializeScope({
-    scope: 'full',
+    scope: fullReportScope,
     tournaments: allTournaments,
     standingsIndex,
     generatedAt,
@@ -396,31 +352,25 @@ async function main() {
   const scopeEntries = [...byScope.values()].sort((a, b) => a.scope.id.localeCompare(b.scope.id));
   const scopes = [
     {
-      id: 'full',
-      label: 'full metagame',
-      type: 'full',
+      ...fullReportScope,
       file: `prankster-elo/${fileName('full')}`,
       totals: fullStats.totals,
     },
   ];
 
   for (const { scope, tournaments } of scopeEntries) {
-    const monthStats = serializeScope({
+    const scopeStats = serializeScope({
       scope,
       tournaments,
       standingsIndex,
       generatedAt,
     });
 
-    await writeFile(path.join(outputDir, fileName(scope.id)), `${JSON.stringify(monthStats, null, 2)}\n`, 'utf8');
+    await writeFile(path.join(outputDir, fileName(scope.id)), `${JSON.stringify(scopeStats, null, 2)}\n`, 'utf8');
     scopes.push({
-      id: scope.id,
-      label: scope.label,
-      type: 'month',
-      month: scope.month,
-      format: scope.format,
+      ...scope,
       file: `prankster-elo/${fileName(scope.id)}`,
-      totals: monthStats.totals,
+      totals: scopeStats.totals,
     });
   }
 
@@ -435,7 +385,7 @@ async function main() {
   };
 
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(index, null, 2)}\n`, 'utf8');
-  console.log(`Generated Prankster ELO for full metagame and ${scopeEntries.length} monthly regulation scopes.`);
+  console.log(`Generated Prankster ELO for full metagame and ${scopeEntries.length} regulation scopes.`);
 }
 
 main().catch((error) => {
