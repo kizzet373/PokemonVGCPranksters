@@ -166,6 +166,7 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
       onClose={onClose}
       scrollBody
       title={title}
+      fitTitle
       portrait={<span className="pokemon-modal-portrait">
         {sprite && <img className="pokemon-modal-portrait__sprite" src={sprite} alt="" onError={pokemon.dexNumber ? (event) => { event.currentTarget.hidden = true; } : undefined} />}
         <span>{types.map((type) => <img key={type} src={getTypeIcon(type)} alt={formatPascalCase(type)} title={formatPascalCase(type)} />)}</span>

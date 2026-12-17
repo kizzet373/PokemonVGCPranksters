@@ -33,10 +33,21 @@
 
 .pokemon-sets-modal .player-modal__identity {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 12px;
 
   h2 { font-size: 1.65rem; }
+
+  .player-modal__heading {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .player-modal__fitted-title {
+    overflow: hidden;
+    white-space: nowrap;
+  }
 }
 
 .pokemon-modal-portrait {

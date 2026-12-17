@@ -23,7 +23,7 @@ const getMetrics = ({ activeScope, stats }) => pokemonConfig.getMetrics({
 export function PokemonView() {
   const { params, updateParams } = useViewParams();
   const [dexRows, setDexRows] = useState([]);
-  const separateMegas = params.get('split') === '1';
+  const separateMegas = params.get('split') !== '0';
   const [learnsets, setLearnsets] = useState(null);
   const [pokemonStats, setPokemonStats] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -89,7 +89,7 @@ export function PokemonView() {
           toolbarControls={(
             <div className="pokemon-table-controls">
               <label className="table-toggle">
-                <input checked={separateMegas} onChange={(event) => updateParams({ split: event.target.checked ? '1' : null,
+                <input checked={separateMegas} onChange={(event) => updateParams({ split: event.target.checked ? null : '0',
                   scope: scope?.id, detail: null, tab: null, pick: null })} type="checkbox" />
                 <span>Split Megas</span>
               </label>

@@ -4,7 +4,7 @@ import { NameWithSprite, RankPill, UsageBar } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
-import { FittedPokemonName } from './FittedPokemonName';
+import { FittedText } from '../common/FittedText';
 import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
@@ -40,7 +40,7 @@ export function PokemonCell({ row }) {
     <div className="identity-cell--pokemon">
       <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}
         sprite={pokemon.dexNumber ? getPokedexSprite(pokemon.id, pokemon.pokeApiId) : undefined}>
-        <FittedPokemonName name={name} />
+        <FittedText className="pokemon-table-name" text={name} />
       </NameWithSprite>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
-export function FittedPokemonName({ name }) {
+export function FittedText({ as: Tag = 'strong', className, text: value }) {
   const text = useRef(null);
 
   useLayoutEffect(() => {
@@ -24,7 +24,7 @@ export function FittedPokemonName({ name }) {
       observer.disconnect();
       document.fonts?.removeEventListener('loadingdone', fit);
     };
-  }, [name]);
+  }, [value]);
 
-  return <strong className="pokemon-table-name" ref={text} title={name}>{name}</strong>;
+  return <Tag className={className} ref={text} title={value}>{value}</Tag>;
 }

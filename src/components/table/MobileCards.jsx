@@ -2,7 +2,7 @@ import React from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { NameWithSprite, RankPill } from '../common';
 import { ChampionsDescription } from '../common/ChampionsDescription';
-import { FittedPokemonName } from './FittedPokemonName';
+import { FittedText } from '../common/FittedText';
 import { PokemonTableStat } from './PokemonTableStat';
 import {
   formatCountryCode,
@@ -52,7 +52,7 @@ function MobilePokemonCard({ row, statRanges, rank }) {
         <span className="mobile-card__title-line">
           <NameWithSprite kind="pokemon" id={pokemon.id} name={pokemon.name}
             sprite={pokemon.dexNumber ? getPokedexSprite(pokemon.id, pokemon.pokeApiId) : undefined}>
-            <FittedPokemonName name={pokemonName} />
+            <FittedText className="pokemon-table-name" text={pokemonName} />
           </NameWithSprite>
           <TypeIcons types={typingForPokemon(pokemon)} />
         </span>
