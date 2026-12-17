@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import {
   AttacksView,
@@ -28,10 +28,11 @@ const TypeChartView = lazy(() => import('./components/views/TypeChartView').then
 })));
 
 export function App() {
+  const { search } = useLocation();
   return (
     <AppShell>
       <Routes>
-        <Route path="/" element={<Navigate to="/pokemon" replace />} />
+        <Route path="/" element={<Navigate to={{ pathname: '/pokemon', search }} replace />} />
         <Route path="/pokemon" element={<PokemonView />} />
         <Route path="/items" element={<ItemsView />} />
         <Route path="/moves" element={<AttacksView />} />
@@ -65,7 +66,7 @@ export function App() {
         <Route path="/team-builder" element={<Suspense fallback={<div className="empty-state">Loading Team Builder...</div>}><TeamBuilderView /></Suspense>} />
         <Route path="/type-check" element={<TypeCheckView />} />
         <Route path="/type-chart" element={<Suspense fallback={<div className="empty-state">Loading Type Chart...</div>}><TypeChartView /></Suspense>} />
-        <Route path="*" element={<Navigate to="/pokemon" replace />} />
+        <Route path="*" element={<Navigate to={{ pathname: '/pokemon', search }} replace />} />
       </Routes>
     </AppShell>
   );

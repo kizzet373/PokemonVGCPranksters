@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { NameWithSprite } from '../common/NameWithSprite';
-import { defaultMetaScope } from '../../data/metaScopes';
-import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadRawDocument, loadUsageReport } from '../../data/reportDataClient';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 import { checkSpeedAnswer } from '../../data/speedCheckAnswers';
 import { SPEED_CHECK_CONFIG, SPEED_STAGES } from '../../config/speedCheckConfig';
 import { formatScopeLabel } from '../../utils/format';
@@ -123,15 +123,17 @@ function SpeedEquation({ racer }) {
 
 export function SpeedCheckView() {
   const { params, updateParams } = useViewParams();
+  const { activeScope, error } = useMetaScope();
   const requested = params.get('mode');
   const mode = Object.hasOwn(SPEED_CHECK_CONFIG, requested) ? requested : 'easy';
-  return <SpeedCheckGame key={mode} mode={mode} onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
+  return <SpeedCheckGame key={`${mode}:${activeScope?.id}`} mode={mode} metaScope={activeScope} scopeError={error}
+    onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
 }
 
-function SpeedCheckGame({ mode, onModeChange }) {
+function SpeedCheckGame({ mode, onModeChange, metaScope, scopeError }) {
   const [monthUsage, setMonthUsage] = useState(null);
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
-  const [metaScope, setMetaScope] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [round, setRound] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState([]);
   const [result, setResult] = useState(null);
@@ -143,27 +145,23 @@ function SpeedCheckGame({ mode, onModeChange }) {
   );
 
   useEffect(() => {
+    if (!metaScope) return;
     let ignored = false;
 
     Promise.all([
-      loadUsageIndex().then((index) => {
-        const scope = defaultMetaScope(index.scopes);
-
-        return Promise.all([scope, loadUsageReport(scope, 'pokemon', { separateMegas: true })]);
-      }),
+      loadUsageReport(metaScope, 'pokemon', { separateMegas: true }),
       loadRawDocument('pokemon_stats'),
-    ]).then(([[scope, usage], statsData]) => {
+    ]).then(([usage, statsData]) => {
       if (!ignored) {
-        setMetaScope(scope);
         setMonthUsage(usage);
         setPokemonStatsData(statsData);
       }
-    });
+    }).catch(() => { if (!ignored) setLoadError(true); });
 
     return () => {
       ignored = true;
     };
-  }, []);
+  }, [metaScope]);
 
   useEffect(() => {
     if (monthUsage && pokemonStatsData && !round) {
@@ -171,7 +169,7 @@ function SpeedCheckGame({ mode, onModeChange }) {
     }
   }, [mode, monthUsage, pokemonStatsData, round]);
 
-  function buildRound(modeKey) {
+  function buildRound(modeKey, rerolls = 0) {
     const cfg = SPEED_CHECK_CONFIG[modeKey];
     const pool = (monthUsage?.pokemon ?? []).slice(0, cfg.pokemonCount);
 
@@ -201,7 +199,8 @@ function SpeedCheckGame({ mode, onModeChange }) {
     const trail = racers[racers.length - 1].result.total;
     const deviation = Math.abs(lead - trail) / Math.max(lead, 1);
     const tie = racers.some((racer, index) => index > 0 && racer.result.total === racers[index - 1].result.total);
-    if (deviation < cfg.deviationRange.min || deviation > cfg.deviationRange.max || (!cfg.allowSpeedTieGeneration && tie)) return buildRound(modeKey);
+    if (!cfg.allowSpeedTieGeneration && tie) return rerolls < 99 ? buildRound(modeKey, rerolls + 1) : null;
+    if (rerolls < 99 && (deviation < cfg.deviationRange.min || deviation > cfg.deviationRange.max)) return buildRound(modeKey, rerolls + 1);
     return { racers, mods: { trickRoom, tailwindSide }, cfg };
   }
 
@@ -235,7 +234,8 @@ function SpeedCheckGame({ mode, onModeChange }) {
   };
 
   if (!round || !metaScope) {
-    return <section className="speed-check"><p className="empty-state">Loading Speed Check...</p></section>;
+    return <section className="speed-check"><p className="empty-state">{scopeError || loadError ? 'Could not load Speed Check.'
+      : monthUsage && pokemonStatsData ? 'No rounds available for this scope.' : 'Loading Speed Check...'}</p></section>;
   }
 
   return <section className="speed-check">

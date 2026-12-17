@@ -1,11 +1,14 @@
 import React from 'react';
 import { SideNav } from './SideNav';
+import { MetaScopeProvider } from '../../hooks/MetaScopeContext';
 
 export function AppShell({ children }) {
   return (
-    <main className="app-shell">
-      <SideNav />
-      {children}
-    </main>
+    <MetaScopeProvider>
+      <main className="app-shell">
+        <SideNav />
+        {children}
+      </main>
+    </MetaScopeProvider>
   );
 }

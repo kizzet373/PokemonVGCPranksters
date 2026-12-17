@@ -194,14 +194,7 @@
     margin-top: 0;
   }
 
-  .teams__controls .scope-picker {
-    grid-column: 1 / -1;
-    justify-self: start;
-    width: 100%;
-  }
-
   .teams__controls > .teams-size-select {
-    grid-row: 2;
     min-height: 42px;
     padding-inline: 6px;
     gap: 4px;
@@ -219,7 +212,6 @@
   .teams-sort-controls {
     display: grid;
     grid-column: 2;
-    grid-row: 2;
     grid-template-columns: minmax(0, 1fr) max-content;
     align-items: end;
     gap: 8px;

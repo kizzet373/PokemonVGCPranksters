@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { TYPE_CHECK_CONFIG, TYPE_MULTIPLIER_OPTIONS } from '../../config/typeCheckConfig';
-import { defaultMetaScope } from '../../data/metaScopes';
-import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadRawDocument, loadUsageReport } from '../../data/reportDataClient';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 import { getTypeIcon } from '../../utils/assets';
 import { formatPascalCase, formatScopeLabel } from '../../utils/format';
 import { multiplierFor, typeList } from '../../utils/typeMatchups';
@@ -113,15 +113,17 @@ function HellTypeRow({ disabled, guess, onStep, result, type }) {
 
 export function TypeCheckView() {
   const { params, updateParams } = useViewParams();
+  const { activeScope, error } = useMetaScope();
   const requested = params.get('mode');
   const mode = Object.hasOwn(TYPE_CHECK_CONFIG, requested) ? requested : 'easy';
-  return <TypeCheckGame key={mode} mode={mode} onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
+  return <TypeCheckGame key={`${mode}:${activeScope?.id}`} mode={mode} metaScope={activeScope} scopeError={error}
+    onModeChange={(next) => updateParams({ mode: next === 'easy' ? null : next })} />;
 }
 
-function TypeCheckGame({ mode, onModeChange }) {
+function TypeCheckGame({ mode, onModeChange, metaScope, scopeError }) {
   const [monthUsage, setMonthUsage] = useState(null);
   const [pokemonStatsData, setPokemonStatsData] = useState(null);
-  const [metaScope, setMetaScope] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [round, setRound] = useState(null);
   const [selected, setSelected] = useState(1);
   const [matrixGuesses, setMatrixGuesses] = useState(() => Object.fromEntries(typeList.map((type) => [type, 1])));
@@ -134,27 +136,23 @@ function TypeCheckGame({ mode, onModeChange }) {
   );
 
   useEffect(() => {
+    if (!metaScope) return;
     let ignored = false;
 
     Promise.all([
-      loadUsageIndex().then((index) => {
-        const scope = defaultMetaScope(index.scopes);
-
-        return Promise.all([scope, loadUsageReport(scope, 'pokemon', { separateMegas: true })]);
-      }),
+      loadUsageReport(metaScope, 'pokemon', { separateMegas: true }),
       loadRawDocument('pokemon_stats'),
-    ]).then(([[scope, usage], statsData]) => {
+    ]).then(([usage, statsData]) => {
       if (!ignored) {
-        setMetaScope(scope);
         setMonthUsage(usage);
         setPokemonStatsData(statsData);
       }
-    });
+    }).catch(() => { if (!ignored) setLoadError(true); });
 
     return () => {
       ignored = true;
     };
-  }, []);
+  }, [metaScope]);
 
   useEffect(() => {
     if (monthUsage && pokemonStatsData && !round) {
@@ -202,7 +200,8 @@ function TypeCheckGame({ mode, onModeChange }) {
   const canSubmit = true;
 
   if (!round || !metaScope) {
-    return <section className="speed-check type-check"><p className="empty-state">Loading Type Check...</p></section>;
+    return <section className="speed-check type-check"><p className="empty-state">{scopeError || loadError ? 'Could not load Type Check.'
+      : monthUsage && pokemonStatsData ? 'No rounds available for this scope.' : 'Loading Type Check...'}</p></section>;
   }
 
   return <section className="speed-check type-check">

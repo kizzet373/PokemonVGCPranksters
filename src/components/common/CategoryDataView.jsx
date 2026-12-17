@@ -1,35 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Boxes } from 'lucide-react';
 import { Metric } from '.';
-import { MetaScopePicker } from './MetaScopePicker';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 import { useViewParams } from '../../hooks/useViewParams';
-import { resolveViewScope } from '../../data/viewParams';
 
-export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadScopeOptions, loadStats, renderTable }) {
+export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadStats, renderTable }) {
   const { params, updateParams } = useViewParams();
-  const [{ scopes, defaultScopeId, error: scopeError }, setScopeConfig] = useState({ scopes: [] });
+  const { activeScope, error: scopeError } = useMetaScope();
   const [report, setReport] = useState(null);
-  const requestedScope = params.get('scope');
-  const activeScope = resolveViewScope(scopes, requestedScope, defaultScopeId);
   const currentReport = report && report.scope === activeScope && report.loader === loadStats ? report : null;
   const stats = currentReport?.stats;
   const loadError = scopeError || currentReport?.error;
   const search = params.get('q') ?? '';
   const setSearch = (q) => updateParams({ q, pick: null, searchKind: null, scope: activeScope?.id }, { replace: true });
-
-  useEffect(() => {
-    if (activeScope && !requestedScope) updateParams({ scope: activeScope.id }, { replace: true });
-  }, [activeScope, requestedScope, updateParams]);
-
-  useEffect(() => {
-    let ignored = false;
-    loadScopeOptions().then((config) => {
-      if (!ignored) setScopeConfig(config);
-    }).catch(() => {
-      if (!ignored) setScopeConfig({ scopes: [], error: true });
-    });
-    return () => { ignored = true; };
-  }, [loadScopeOptions]);
 
   useEffect(() => {
     if (!activeScope) return;
@@ -44,7 +27,7 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
 
   const rows = useMemo(() => getRows(stats), [getRows, stats]);
   const metrics = useMemo(
-    () => (activeScope ? getMetrics({ activeScope, rows, stats }) : []),
+    () => (activeScope ? getMetrics({ activeScope: stats?.totals ? { ...activeScope, totals: stats.totals } : activeScope, rows, stats }) : []),
     [activeScope, getMetrics, rows, stats],
   );
 
@@ -55,8 +38,6 @@ export function CategoryDataView({ getMetrics, getRows, icon: Icon, label, loadS
           <Icon size={34} aria-hidden="true" />
           {label}
         </h1>
-        <MetaScopePicker scopes={scopes} activeScope={activeScope} onChange={(scope) =>
-          updateParams({ scope, q: null, pick: null, searchKind: null, detail: null, tab: null, player: null, format: null })} />
       </header>
 
       <dl className="metrics-strip" aria-label="Metagame totals">

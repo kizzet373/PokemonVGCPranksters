@@ -3,13 +3,12 @@ import { BarChart3, Calculator, ChevronDown, ChevronRight, X } from 'lucide-reac
 import { toID } from '../../vendor/champions-calc';
 import { calculateChampionsDamage, championsDamageGeneration as generation, defaultBattleModifiers, getChampionsDamageStats,
   getDamageRollTotals, statusOptions, terrainOptions, weatherOptions } from '../../data/championsDamage';
-import { defaultMetaScope } from '../../data/metaScopes';
 import { getLearnsetMoveIds } from '../../data/championsLearnsets';
 import { rankCalcMoveOptions } from '../../data/calcMoveOptions';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { customNatureOptions, defaultChampionsSpread, emptyStatPoints } from '../../data/defaultChampionsSpread';
 import { readSetTransfer, readTransferScope, resolveTransferredSpread, resolveTransferScope, resolveTransferSpecies, spreadOriginLabels, transferSpreadEntry } from '../../data/setTransfer';
-import { loadChampionsSpreads, loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadChampionsSpreads, loadRawDocument, loadScopeMoveUsage, loadUsageReport } from '../../data/reportDataClient';
 import { RankPill } from '../common/RankPill';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { NativeDialog } from '../common/NativeDialog';
@@ -19,6 +18,7 @@ import { getAdjustedCalcStats } from '../../utils/championStats';
 import { formatPascalCase } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { useViewParams } from '../../hooks/useViewParams';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 
 const CHAMPIONS_MAX_STAT_POINTS = 32;
 const CHAMPIONS_TOTAL_STAT_POINTS = 66;
@@ -125,10 +125,7 @@ function initializeDamageCalcData({
   itemById = new Map(itemOptions.map((item) => [item.id, item]));
 }
 
-async function loadDamageCalcData() {
-  const usageIndex = await loadUsageIndex();
-  const defaultScope = defaultMetaScope(usageIndex.scopes);
-  const fullScope = usageIndex.scopes.find((scope) => scope.id === 'full') ?? defaultScope;
+async function loadDamageCalcData(scope, fullScope) {
   const [
     fullPokemonUsageStats,
     recentPokemonStats,
@@ -138,22 +135,21 @@ async function loadDamageCalcData() {
     spreads,
   ] = await Promise.all([
     loadUsageReport(fullScope, 'pokemon', { separateMegas: true }),
-    loadUsageReport(defaultScope, 'pokemon', { separateMegas: true }),
+    loadUsageReport(scope, 'pokemon', { separateMegas: true }),
     loadRawDocument('pokemon_stats'),
-    loadRawDocument('calc_move_usage').catch(() => null),
+    loadScopeMoveUsage(scope).catch(() => null),
     loadRawDocument('champions_learnsets'),
-    loadChampionsSpreads(defaultScope).catch(() => null),
+    loadChampionsSpreads(scope).catch(() => null),
   ]);
 
-  initializeDamageCalcData({
+  return {
     fullPokemonUsageStats,
     recentPokemonStats,
     pokemonStatsData,
-    moveUsage: moveUsage?.scopeId === defaultScope.id ? moveUsage.species : {},
+    moveUsage: moveUsage?.species ?? {},
     learnsets,
     spreads,
-  });
-  return usageIndex.scopes;
+  };
 }
 
 const defaultBoosts = Object.fromEntries(boostStats.map((stat) => [stat, 0]));
@@ -1723,8 +1719,10 @@ function calculateMoveResult(attacker, defender, field, moveName) {
 
 export function DamageCalcView() {
   const { params, updateParams, openDetails, closeDetails } = useViewParams();
-  const [defaults, setDefaults] = useState(null);
-  const [loadError, setLoadError] = useState(null);
+  const { activeScope, scopes, error: scopeError } = useMetaScope();
+  const [data, setData] = useState(null);
+  const defaults = data?.scope === activeScope ? data?.defaults : null;
+  const loadError = scopeError || (data?.scope === activeScope && data?.error);
   const [transferResult, setTransferResult] = useState(null);
   const [activePanel, setActivePanel] = useState(0);
   const pokemonTrack = useRef(null);
@@ -1732,7 +1730,7 @@ export function DamageCalcView() {
   const secondSet = params.get('p2');
   const detail = params.get('detail');
   const rawTransfer = params.get('set');
-  const ready = defaults && (!rawTransfer || transferResult?.raw === rawTransfer);
+  const ready = defaults && (!rawTransfer || (transferResult?.raw === rawTransfer && transferResult.defaults === defaults));
   const pokemonOne = useMemo(() => ready ? readSharedPokemon(firstSet, (rawTransfer && transferResult?.config) || defaults.pokemon[0]) : null,
     [defaults, firstSet, rawTransfer, ready, transferResult]);
   const pokemonTwo = useMemo(() => ready ? readSharedPokemon(secondSet, defaults.pokemon[1]) : null, [defaults, ready, secondSet]);
@@ -1742,41 +1740,43 @@ export function DamageCalcView() {
     terrain: terrainOptions.includes(terrain) ? terrain : '',
     weather: weatherOptions.includes(weather) ? weather : '',
   };
-  const pokemonOneMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonOne?.species), [pokemonOne?.species]);
-  const pokemonTwoMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonTwo?.species), [pokemonTwo?.species]);
+  const pokemonOneMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonOne?.species), [pokemonOne?.species, defaults]);
+  const pokemonTwoMoveOptions = useMemo(() => getMoveOptionsForSpecies(pokemonTwo?.species), [pokemonTwo?.species, defaults]);
 
   useEffect(() => {
+    if (!activeScope) return;
     let ignored = false;
 
-    loadDamageCalcData()
-      .then((scopes) => {
+    loadDamageCalcData(activeScope, scopes.find(({ id }) => id === 'full') ?? activeScope)
+      .then((nextData) => {
         if (ignored) {
           return;
         }
 
-        setDefaults({ scopes, pokemon: getDefaultPokemonConfigs() });
+        initializeDamageCalcData(nextData);
+        setData({ scope: activeScope, defaults: { pokemon: getDefaultPokemonConfigs() } });
       })
       .catch((error) => {
         if (!ignored) {
-          setLoadError(error);
+          setData({ scope: activeScope, error });
         }
       });
 
     return () => {
       ignored = true;
     };
-  }, []);
+  }, [activeScope, scopes]);
 
   useEffect(() => {
     if (!defaults || !rawTransfer) return;
     let ignored = false;
     const transfer = readSetTransfer(rawTransfer);
-    const scope = transfer && resolveTransferScope(defaults.scopes, transfer.scope);
+    const scope = transfer && (transfer.scope ? resolveTransferScope(scopes, transfer.scope) : activeScope);
     loadChampionsSpreads(scope).catch(() => null).then((reports) => {
-      if (!ignored) setTransferResult({ raw: rawTransfer, config: transfer && makeTransferredPokemon(transfer, reports) });
-    }).catch(() => { if (!ignored) setTransferResult({ raw: rawTransfer, config: null }); });
+      if (!ignored) setTransferResult({ defaults, raw: rawTransfer, config: transfer && makeTransferredPokemon(transfer, reports) });
+    }).catch(() => { if (!ignored) setTransferResult({ defaults, raw: rawTransfer, config: null }); });
     return () => { ignored = true; };
-  }, [defaults, rawTransfer]);
+  }, [activeScope, defaults, rawTransfer, scopes]);
 
   function updateField(fieldName, value) {
     updateParams({ set: null, [fieldName]: value, p1: firstSet ?? JSON.stringify(pokemonOne), p2: secondSet ?? JSON.stringify(pokemonTwo) }, { replace: true });

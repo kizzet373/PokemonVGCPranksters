@@ -3,10 +3,8 @@ import {
   loadPlayerIndex,
   loadPlayerReport,
   loadTournamentReport,
-  loadUsageIndex,
   loadUsageReport,
 } from '../../data/reportDataClient';
-import { defaultMetaScopeId, selectableMetaScopes } from '../../data/metaScopes';
 import { formatNumber, formatTournamentFormat, formatWholeNumber } from '../../utils/format';
 
 function buildUsageMetrics(label) {
@@ -39,34 +37,17 @@ function buildTournamentMetrics({ rows, stats, tournamentFormat }) {
   ];
 }
 
-async function loadUsageScopeOptions() {
-  const statsIndex = await loadUsageIndex();
-  const scopes = selectableMetaScopes(statsIndex.scopes);
-
-  return {
-    defaultScopeId: defaultMetaScopeId(scopes),
-    scopes,
-  };
-}
-
 function loadUsageStats(category) {
   return async (scope, { separateMegas = false } = {}) => {
     return loadUsageReport(scope, category, { separateMegas });
   };
 }
 
-async function loadPlayerScopeOptions() {
-  const index = await loadPlayerIndex();
-  const scopes = selectableMetaScopes(index.scopes);
-
-  return {
-    defaultScopeId: defaultMetaScopeId(scopes),
-    scopes,
-  };
-}
-
 async function loadPlayerStats(scope) {
-  return loadPlayerReport(scope);
+  const index = await loadPlayerIndex();
+  const playerScope = index.scopes.find(({ id }) => id === scope.id);
+  if (!playerScope) throw new Error('Missing player report for this scope');
+  return loadPlayerReport(playerScope);
 }
 
 async function loadTournamentStats(scope) {
@@ -84,7 +65,6 @@ function usageViewConfig(category) {
     ...config,
     getMetrics: buildUsageMetrics(config.label),
     getRows: getRows(config.dataKey),
-    loadScopeOptions: loadUsageScopeOptions,
     loadStats: loadUsageStats(category),
   };
 }
@@ -97,14 +77,12 @@ export const viewConfigs = {
     ...categoryConfig.players,
     getMetrics: buildPlayerMetrics,
     getRows: getRows(categoryConfig.players.dataKey),
-    loadScopeOptions: loadPlayerScopeOptions,
     loadStats: loadPlayerStats,
   },
   tournaments: {
     ...categoryConfig.tournaments,
     getMetrics: ({ rows, stats }) => buildTournamentMetrics({ rows, stats, tournamentFormat: stats?.tournamentFormat }),
     getRows: getRows(categoryConfig.tournaments.dataKey),
-    loadScopeOptions: loadUsageScopeOptions,
     loadStats: loadTournamentStats,
   },
 };

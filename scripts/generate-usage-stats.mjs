@@ -9,6 +9,8 @@ import { spreadSpeciesId, topSetSpreadKey } from '../src/data/championsSpreads.j
 import { defaultMetaScope } from '../src/data/metaScopes.js';
 import { addPokemonResults, createPokemonResults, serializePokemonResults } from './pokemon-results.mjs';
 import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
+import { withTournamentSpreads } from '../src/data/tournamentSpreads.js';
+import { countSpeedInvestment, serializeCommonSpeeds } from './common-speed-report.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -26,6 +28,7 @@ const categoryDirs = {
 const teamsDir = path.join(statsDir, 'teams');
 const pokemonSeparateMegasDir = path.join(statsDir, 'pokemon-separate-megas');
 const pokemonResultsDir = path.join(statsDir, 'pokemon-results');
+const commonSpeedDir = path.join(statsDir, 'common-speed');
 const tournamentSpreadsDir = path.join(dataDir, 'champions-spreads', 'tournament');
 const minDetailUsagePercent = 1;
 const teamComboLimit = 200;
@@ -801,6 +804,13 @@ async function writeCalcMoveUsage(scope, accumulator) {
 async function main() {
   const resultsOnly = process.argv.includes('--results-only');
   const teamsOnly = process.argv.includes('--teams-only');
+  const speedOnly = process.argv.includes('--speed-only');
+  const trackSpeed = !resultsOnly && !teamsOnly;
+  const speedScopes = new Map();
+  const publishedSpreads = trackSpeed ? (await readJson(path.join(dataDir, 'tournament-spreads.json')).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return {};
+  })).tournaments : null;
   const standingsIndex = await readJson(standingsIndexPath);
   const generatedAt = new Date().toISOString();
   const fullScope = fullReportScope;
@@ -819,6 +829,19 @@ async function main() {
 
     const tournamentStandings = await readJson(path.join(dataDir, indexEntry.file));
     const scopes = tournamentReportScopes(tournamentStandings.tournament);
+    if (trackSpeed) {
+      const counts = [fullScope, ...scopes].map(({ id }) => ensureMapEntry(speedScopes, id, () => new Map()));
+      for (const standing of filterMetricEligibleStandings(tournamentStandings.standings ?? [])) {
+        const { team } = withTournamentSpreads(standing, tournamentId, standing.placing, publishedSpreads);
+        for (const rawPokemon of team ?? []) {
+          const pokemon = separateMegaPokemon(normalizePokemon(rawPokemon));
+          for (const count of counts) countSpeedInvestment(count, {
+            ...pokemon, nature: rawPokemon.nature, statPoints: rawPokemon.statPoints,
+          });
+        }
+      }
+    }
+    if (speedOnly) continue;
     if (teamsOnly) {
       const options = { separateMegas: true, teamsOnly: true };
       addTournamentToAccumulator(fullSeparateMegas, tournamentStandings, options);
@@ -839,6 +862,16 @@ async function main() {
         { separateMegas: true, trackNatures: true });
     }
   }
+
+  if (trackSpeed) {
+    await mkdir(commonSpeedDir, { recursive: true });
+    await removeJsonFiles(commonSpeedDir);
+    for (const [scopeId, counts] of speedScopes) {
+      await writeFile(path.join(commonSpeedDir, statsFileName(scopeId)), `${JSON.stringify({ scopeId, species: serializeCommonSpeeds(counts) })}\n`);
+    }
+    console.log(`Generated common Speed investments for ${speedScopes.size} scopes.`);
+  }
+  if (speedOnly) return;
 
   if (teamsOnly) {
     await mkdir(teamsDir, { recursive: true });

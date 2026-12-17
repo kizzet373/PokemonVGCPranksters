@@ -76,6 +76,8 @@
 // Region: Mobile Layout
 @media (max-width: 700px) {
   .side-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     padding: 10px 12px;
     overflow: visible;
@@ -84,9 +86,10 @@
   .brand {
     flex: 1 1 auto;
     justify-content: flex-start;
+    justify-self: stretch;
     min-height: 40px;
     min-width: 0;
-    margin-right: auto;
+    overflow: hidden;
   }
 
   .brand__text {
@@ -112,6 +115,8 @@
   }
 
   .category-nav {
+    grid-column: 2;
+    grid-row: 1;
     flex: 0 0 auto;
     gap: 2px;
     margin-left: auto;
@@ -184,12 +189,8 @@
     padding-inline: 8px 24px;
   }
 
-  .workspace-header:has(.scope-picker) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .workspace-header .scope-picker {
+  .side-rail > .scope-picker {
+    grid-column: 1 / -1;
     justify-self: start;
   }
 

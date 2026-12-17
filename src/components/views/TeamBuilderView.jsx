@@ -2,39 +2,37 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Crosshair, Gauge, LayoutGrid, Pencil, Plus, Search, Shield, Swords, Trash2, X } from 'lucide-react';
 import { toID } from '@smogon/calc';
 import { loadChampionsDescriptions } from '../../data/championsDescriptions';
-import { defaultMetaScope } from '../../data/metaScopes';
-import { loadChampionsSpreads, loadRawDocument, loadStandings, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadChampionsSpreads, loadRawDocument, loadScopeMoveUsage, loadStandings, loadUsageReport } from '../../data/reportDataClient';
 import { spreadStats } from '../../data/championsSpreads';
 import {
   buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeScoutedOpponent, makeTeam, makeTransferredMember, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
   natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
-import { formatMonth, formatPascalCase, formatTournamentFormat } from '../../utils/format';
+import { formatPascalCase, formatScopeLabel } from '../../utils/format';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { SpreadOrigin } from '../common/SetTransferActions';
 import { readSetTransfer, resolveTransferScope } from '../../data/setTransfer';
 import { useViewParams } from '../../hooks/useViewParams';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 import { TeamSpeedBenchmark } from './TeamSpeedBenchmark';
 import { TeamDamageBenchmark } from './TeamDamageBenchmark';
 import { TeamMatchupPrep } from './TeamMatchupPrep';
 import { cleanPrepPlans, makePrepPlan, prepStandingKey, readStandingReference, resolvePrepStanding } from '../../data/matchupPrep';
 
-async function loadCatalog() {
+async function loadCatalog(scope, scopes) {
   const descriptionsRequest = loadChampionsDescriptions();
-  const index = await loadUsageIndex();
-  const scope = defaultMetaScope(index.scopes);
-  const full = index.scopes.find((entry) => entry.id === 'full') ?? scope;
+  const full = scopes.find((entry) => entry.id === 'full') ?? scope;
   const [learnsets, usage, itemUsage, moveUsage, spreads, pokemon, mega, descriptions] = await Promise.all([
     loadRawDocument('champions_learnsets'), loadUsageReport(scope, 'pokemon', { separateMegas: true }),
-    loadUsageReport(full, 'items'), loadRawDocument('calc_move_usage').catch(() => null),
+    loadUsageReport(full, 'items'), loadScopeMoveUsage(scope).catch(() => null),
     loadChampionsSpreads(scope).catch(() => null), loadRawDocument('pokemon_stats'), loadRawDocument('champions_mega_metadata'),
     descriptionsRequest,
   ]);
   return {
-    ...buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage: moveUsage?.scopeId === scope.id ? moveUsage : null,
+    ...buildTeamCatalog({ learnsets, usage, itemUsage, moveUsage,
       spreads, pokemonStats: { ...pokemon, mega }, metaScope: scope }),
-    scopes: index.scopes,
+    scopes,
     moveStats: descriptions?.moveStats,
   };
 }
@@ -376,7 +374,7 @@ function WorstMatchups({ slots, catalog }) {
   const matchups = useMemo(() => getWorstMatchups(slots, catalog), [slots, catalog]);
   const visibleMatchups = expanded ? matchups : matchups.slice(0, matchupPreviewSize);
   const scope = catalog.metaScope;
-  const scopeLabel = scope?.month ? `${formatMonth(scope.month)} Reg ${formatTournamentFormat(scope.format)}` : 'Full';
+  const scopeLabel = scope ? formatScopeLabel(scope) : '';
 
   return <section className="tb-coverage tb-matchups" aria-labelledby="tb-matchups-title">
     <header className="tb-matchups__head">
@@ -417,13 +415,15 @@ function WorstMatchups({ slots, catalog }) {
 
 export function TeamBuilderView() {
   const { params, updateParams } = useViewParams();
+  const { activeScope, scopes, error: scopeError } = useMetaScope();
   const rawTransfer = params.get('set');
   const scout = params.get('scout');
   const isPrep = params.get('view') === 'prep' || Boolean(scout);
   const [library, setLibrary] = useState(initialLibrary);
   const [storageError, setStorageError] = useState(false);
-  const [catalog, setCatalog] = useState(null);
-  const [catalogError, setCatalogError] = useState(false);
+  const [report, setReport] = useState(null);
+  const catalog = report?.scope === activeScope ? report?.catalog : null;
+  const catalogError = scopeError || (report?.scope === activeScope && report?.error);
   const [slot, setSlot] = useState(0);
   const [dialog, setDialog] = useState('');
   const [transferResult, setTransferResult] = useState(null);
@@ -434,21 +434,23 @@ export function TeamBuilderView() {
   const filled = team.slots.filter(Boolean).length;
 
   useEffect(() => {
+    if (!activeScope) return;
     let ignore = false;
-    loadCatalog().then((data) => { if (!ignore) setCatalog(data); }).catch(() => { if (!ignore) setCatalogError(true); });
+    loadCatalog(activeScope, scopes).then((data) => { if (!ignore) setReport({ scope: activeScope, catalog: data }); })
+      .catch(() => { if (!ignore) setReport({ scope: activeScope, error: true }); });
     return () => { ignore = true; };
-  }, []);
+  }, [activeScope, scopes]);
 
   useEffect(() => {
     if (!catalog || !rawTransfer) return;
     let ignored = false;
     const transfer = readSetTransfer(rawTransfer);
-    const scope = transfer && resolveTransferScope(catalog.scopes, transfer.scope);
+    const scope = transfer && (transfer.scope ? resolveTransferScope(scopes, transfer.scope) : activeScope);
     loadChampionsSpreads(scope).catch(() => null).then((reports) => {
       if (!ignored) setTransferResult({ raw: rawTransfer, member: transfer && makeTransferredMember(catalog, transfer, reports) });
     }).catch(() => { if (!ignored) setTransferResult({ raw: rawTransfer, member: null }); });
     return () => { ignored = true; };
-  }, [catalog, rawTransfer]);
+  }, [activeScope, catalog, rawTransfer, scopes]);
 
   useEffect(() => {
     if (library.storageBlocked) return;

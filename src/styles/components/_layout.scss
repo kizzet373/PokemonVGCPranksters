@@ -213,6 +213,12 @@
   &:focus-visible { outline: 2px solid #85bfff; outline-offset: 2px; }
 }
 
+.side-rail > .scope-picker {
+  flex: 0 0 auto;
+
+  .scope-picker__trigger { width: 100%; }
+}
+
 .scope-dialog {
   width: min(380px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);

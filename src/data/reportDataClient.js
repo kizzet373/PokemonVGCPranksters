@@ -35,6 +35,32 @@ export async function loadUsageIndex() {
   return fetchJson('usage-stats/index.json', 'usage index');
 }
 
+export async function loadScopeMoveUsage(scope) {
+  const published = await loadRawDocument('calc_move_usage').catch(() => null);
+  if (published?.scopeId === scope.id) return published;
+  const { pokemon } = await loadUsageReport(scope, 'pokemon', { separateMegas: true });
+  const species = Object.fromEntries(pokemon.map((entry) => {
+    const counts = new Map();
+    for (const set of entry.topSets ?? []) {
+      for (const move of set.attacks ?? []) {
+        const id = move.replace(/[^a-z0-9]/g, '');
+        counts.set(id, (counts.get(id) ?? 0) + set.count);
+      }
+    }
+    return [entry.id.replace(/[^a-z0-9]/g, ''), [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([id]) => id)];
+  }));
+  return { scopeId: scope.id, species };
+}
+
+export async function loadCommonSpeedReport(scope) {
+  const [report, reference] = await Promise.all([
+    fetchJson(`usage-stats/common-speed/${safeFileSegment(scope.id)}.json`, 'common Speed investments').catch(() => null),
+    scope.format ? loadChampionsSpreads(scope).catch(() => null) : null,
+  ]);
+  if (!report && !reference) throw new Error('No common Speed report for this scope');
+  return { ...report, reference };
+}
+
 export async function loadChampionsSpreads(scope) {
   const activeScope = isAllFormatsScope(scope) ? defaultMetaScope((await loadUsageIndex()).scopes) : scope;
   if (!activeScope?.format) return {};

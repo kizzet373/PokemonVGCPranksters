@@ -3,6 +3,7 @@ import { Calculator, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { setTransferLabel, spreadOriginLabels } from '../../data/setTransfer';
 import { formatPascalCase, formatScopeLabel } from '../../utils/format';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 
 export function SpreadOrigin({ origin, scope }) {
   const label = spreadOriginLabels[origin];
@@ -13,7 +14,8 @@ export function SpreadOrigin({ origin, scope }) {
 }
 
 export function SetTransferActions({ transfer, compact = false }) {
-  const search = `?${new URLSearchParams({ set: JSON.stringify(transfer) })}`;
+  const { activeScope } = useMetaScope();
+  const search = `?${new URLSearchParams({ ...(activeScope && { scope: activeScope.id }), set: JSON.stringify(transfer) })}`;
   const name = formatPascalCase(transfer.name ?? transfer.species);
   return <div className={`set-transfer${compact ? ' set-transfer--compact' : ''}`}>
     <small>{setTransferLabel(transfer)}</small>

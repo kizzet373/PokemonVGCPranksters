@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { BarChart3, ChevronDown } from 'lucide-react';
 import { categoryConfig } from '../../config/categories';
-import { loadUsageIndex } from '../../data/reportDataClient';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
+import { MetaScopePicker } from '../common/MetaScopePicker';
 import { formatNumber } from '../../utils/format';
 
 const navEntries = Object.entries(categoryConfig).map(([path, config]) => ({
@@ -34,13 +35,14 @@ function NavIconGraphic({ item, size = 18 }) {
 }
 
 function NavItem({ item, role }) {
+  const { activeScope } = useMetaScope();
   return (
     <NavLink
       aria-label={item.label}
       className={({ isActive }) => (isActive ? 'nav-button nav-button--active' : 'nav-button')}
       key={item.path}
       role={role}
-      to={item.path}
+      to={{ pathname: item.path, search: activeScope ? `?scope=${activeScope.id}` : '' }}
     >
       <NavIconGraphic item={item} />
       <span>{item.label}</span>
@@ -62,27 +64,12 @@ function NavSection({ items, label }) {
 }
 
 export function SideNav() {
-  const [totalGames, setTotalGames] = useState(null);
+  const { scopes, activeScope, changeScope } = useMetaScope();
+  const totalGames = scopes.find(({ id }) => id === 'full')?.totals.totalGamesPlayed;
   const [isUtilityMenuOpen, setIsUtilityMenuOpen] = useState(false);
   const utilityMenuRef = useRef(null);
   const location = useLocation();
   const hasActiveUtility = utilitySections.some((section) => section.items.some((item) => item.path === location.pathname));
-
-  useEffect(() => {
-    let ignored = false;
-
-    loadUsageIndex().then((statsIndex) => {
-      const fullScope = statsIndex.scopes.find((scope) => scope.id === 'full') ?? statsIndex.scopes[0];
-
-      if (!ignored) {
-        setTotalGames(fullScope?.totals.totalGamesPlayed ?? null);
-      }
-    });
-
-    return () => {
-      ignored = true;
-    };
-  }, []);
 
   useEffect(() => {
     setIsUtilityMenuOpen(false);
@@ -110,13 +97,15 @@ export function SideNav() {
 
   return (
     <aside className="side-rail" aria-label="Data category">
-      <NavLink className="brand" to="/pokemon">
+      <NavLink className="brand" to={{ pathname: '/pokemon', search: activeScope ? `?scope=${activeScope.id}` : '' }}>
         <span className="brand__mark" aria-hidden="true">VGC Pranksters</span>
         <span className="brand__text">
           <strong>VGC Pranksters</strong>
           <small>Metagame lab</small>
         </span>
       </NavLink>
+
+      <MetaScopePicker scopes={scopes} activeScope={activeScope} onChange={changeScope} />
 
       <nav className="category-nav">
         {primaryNavItems.map((item) => <NavItem item={item} key={item.path} />)}
@@ -156,7 +145,7 @@ export function SideNav() {
       <div className="rail-stat">
         <BarChart3 size={20} aria-hidden="true" />
         <span>
-          <strong>{totalGames === null ? '...' : formatNumber(totalGames)}</strong>
+          <strong>{totalGames == null ? '...' : formatNumber(totalGames)}</strong>
           <small>Total Games Recorded</small>
         </span>
       </div>

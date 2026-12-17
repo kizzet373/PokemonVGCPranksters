@@ -1,19 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Gauge, Search } from 'lucide-react';
-import { defaultMetaScope } from '../../data/metaScopes';
 import { formKey } from '../../data/pokemonSearch';
-import { resolveViewScope } from '../../data/viewParams';
+import { championsTierSpeed, commonSpeedProfile } from '../../data/speedTierProfiles';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 import { useViewParams } from '../../hooks/useViewParams';
-import { loadRawDocument, loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadCommonSpeedReport, loadRawDocument, loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
-import { formatMonth, formatNumber, formatPascalCase, formatTournamentFormat } from '../../utils/format';
+import { formatNumber, formatPascalCase } from '../../utils/format';
 
-const LEVEL = 50;
-const MAX_SPEED_EV = 252;
-const MIN_SPEED_EV = 0;
-const MAX_IV = 31;
-const SPEED_NATURE_MODIFIER = 1.1;
-const MIN_SPEED_NATURE_MODIFIER = 0.9;
 const MIN_SPEED_BASE_THRESHOLD = 90;
 const MIN_TEAM_ENTRIES = 20;
 const TOP_SPEED_MODIFIER_LIMIT = 5;
@@ -46,13 +40,6 @@ const speedAbilityModifiers = new Map([
 
 function toId(value) {
   return String(value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
-
-function getSpeed(baseSpeed, speedEv, natureModifier = 1) {
-  const evContribution = Math.floor(speedEv / 4);
-  const raw = Math.floor(((2 * baseSpeed + MAX_IV + evContribution) * LEVEL) / 100) + 5;
-
-  return Math.floor(raw * natureModifier);
 }
 
 function applySpeedModifiers(speed, modifiers) {
@@ -117,7 +104,7 @@ function getSpeedVariantUsagePercent(pokemon, itemOption, abilityOption, speedIt
     .reduce((total, record) => total + getRecordPokemonUsagePercent(record, pokemonCount), 0);
 }
 
-function makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById) {
+function makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById, commonReport) {
   const entries = [];
 
   for (const pokemon of pokemonUsageStats?.pokemon ?? []) {
@@ -127,6 +114,8 @@ function makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById) {
     if (!Number.isFinite(baseSpeed) || (pokemon.count ?? 0) < MIN_TEAM_ENTRIES) {
       continue;
     }
+    const common = commonReport && commonSpeedProfile(commonReport, pokemon, speciesStats?.pokeApiName);
+    if (commonReport && !common) continue;
 
     const seenVariantKeys = new Set();
     const itemOptions = [null, ...topRelevantSpeedItems(pokemon)];
@@ -152,17 +141,17 @@ function makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById) {
           continue;
         }
 
-        const speedProfiles = [
-          { key: 'neutral', label: '', natureModifier: 1, speedEv: MAX_SPEED_EV },
-          { key: 'speed-nature', label: 'Speed Nature', natureModifier: SPEED_NATURE_MODIFIER, speedEv: MAX_SPEED_EV },
+        const speedProfiles = common ? [common] : [
+          { key: 'neutral', label: '', nature: 'Serious', points: 32 },
+          { key: 'speed-nature', label: 'Speed Nature', nature: 'Timid', points: 32 },
         ];
 
-        if (baseSpeed <= MIN_SPEED_BASE_THRESHOLD && toId(itemOption?.name) !== 'choicescarf' && !hasSpeedBoostingAbility) {
+        if (!common && baseSpeed <= MIN_SPEED_BASE_THRESHOLD && toId(itemOption?.name) !== 'choicescarf' && !hasSpeedBoostingAbility) {
           speedProfiles.push({
             key: 'min-speed',
             label: 'Min Speed',
-            natureModifier: MIN_SPEED_NATURE_MODIFIER,
-            speedEv: MIN_SPEED_EV,
+            nature: 'Brave',
+            points: 0,
           });
         }
 
@@ -173,10 +162,11 @@ function makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById) {
             key: `${pokemon.id}:${variantKey}:${speedProfile.key}`,
             pokemon,
             speed: applySpeedModifiers(
-              getSpeed(baseSpeed, speedProfile.speedEv, speedProfile.natureModifier),
+              championsTierSpeed(baseSpeed, speedProfile),
               [itemOption?.modifier, abilityOption?.modifier].filter(Boolean),
             ),
             speedLabel: speedProfile.label,
+            source: speedProfile.source,
             usage: pokemon.count ?? 0,
           });
         }
@@ -233,6 +223,7 @@ function SpeedTierEntry({ entry }) {
           {entry.speedLabel ? (
             <span className="speed-tier-entry__detail">{entry.speedLabel}</span>
           ) : null}
+          {entry.source && <span className="speed-tier-entry__detail">{entry.source}</span>}
         </span>
       ) : null}
     </li>
@@ -240,12 +231,13 @@ function SpeedTierEntry({ entry }) {
 }
 
 export function SpeedTiersView() {
-  const [pokemonUsageStats, setPokemonUsageStats] = useState(null);
-  const [pokemonStatsData, setPokemonStatsData] = useState(null);
-  const [scope, setScope] = useState(null);
-  const [loadError, setLoadError] = useState(false);
+  const { activeScope: scope, error: scopeError } = useMetaScope();
+  const [report, setReport] = useState(null);
+  const [common, setCommon] = useState(null);
   const { params, updateParams } = useViewParams();
-  const requestedScope = params.get('scope');
+  const mode = params.get('speed') === 'common' ? 'common' : 'max';
+  const { pokemonUsageStats, pokemonStatsData, error: reportError } = (report?.scope === scope ? report : null) ?? {};
+  const commonReport = common?.scope === scope ? common.report : null;
   const search = params.get('q') ?? '';
   const listRef = useRef(null);
   const query = formKey(search);
@@ -254,10 +246,10 @@ export function SpeedTiersView() {
     [pokemonStatsData],
   );
   const entries = useMemo(
-    () => (pokemonUsageStats && pokemonStatsData
-      ? makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById)
+    () => (pokemonUsageStats && pokemonStatsData && (mode === 'max' || commonReport)
+      ? makeSpeedTierEntries(pokemonUsageStats, pokemonStatsById, mode === 'common' ? commonReport : null)
       : []),
-    [pokemonStatsById, pokemonStatsData, pokemonUsageStats],
+    [pokemonStatsById, pokemonStatsData, pokemonUsageStats, mode, commonReport],
   );
   const visibleTiers = useMemo(() => {
     const matches = query ? entries.filter(({ pokemon }) =>
@@ -266,35 +258,38 @@ export function SpeedTiersView() {
   }, [entries, query]);
 
   useEffect(() => {
+    if (!scope) return;
     let ignored = false;
 
     Promise.all([
-      loadUsageIndex().then(async (index) => {
-        const scope = resolveViewScope(index.scopes, requestedScope, defaultMetaScope(index.scopes)?.id);
-        if (!scope) throw new Error('No meta scope available');
-        return { scope, usageStats: await loadUsageReport(scope, 'pokemon', { separateMegas: true }) };
-      }),
+      loadUsageReport(scope, 'pokemon', { separateMegas: true }),
       loadRawDocument('pokemon_stats'),
-    ]).then(([{ scope, usageStats }, statsData]) => {
-      if (!ignored) {
-        setScope(scope);
-        setPokemonUsageStats(usageStats);
-        setPokemonStatsData(statsData);
-      }
+    ]).then(([pokemonUsageStats, pokemonStatsData]) => {
+      if (!ignored) setReport({ scope, pokemonUsageStats, pokemonStatsData });
     }).catch(() => {
-      if (!ignored) setLoadError(true);
+      if (!ignored) setReport({ scope, error: true });
     });
 
     return () => {
       ignored = true;
     };
-  }, [requestedScope]);
+  }, [scope]);
+
+  useEffect(() => {
+    if (!scope || mode !== 'common') return;
+    let ignored = false;
+    loadCommonSpeedReport(scope).then((report) => {
+      if (!ignored) setCommon({ scope, report });
+    }).catch(() => { if (!ignored) setCommon({ scope, error: true }); });
+    return () => { ignored = true; };
+  }, [mode, scope]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
-  }, [query]);
+  }, [query, mode, scope]);
 
-  const isReady = Boolean(pokemonUsageStats && pokemonStatsData);
+  const loadError = scopeError || reportError || (mode === 'common' && common?.scope === scope && common?.error);
+  const isReady = Boolean(pokemonUsageStats && pokemonStatsData && (mode === 'max' || commonReport));
 
   return (
     <section className="workspace speed-tiers-workspace">
@@ -304,12 +299,12 @@ export function SpeedTiersView() {
             <Gauge size={34} aria-hidden="true" />
             Speed Tiers
           </h1>
-          {scope && <p className="speed-tiers__scope">
-            {scope.month ? formatMonth(scope.month) : 'Full'}
-            {scope.format ? ` · Reg ${formatTournamentFormat(scope.format)}` : ' · All Regulations'}
-          </p>}
         </div>
         <div className="speed-tiers__controls">
+          <div className="speed-tiers__mode" role="group" aria-label="Speed investment">
+            <button type="button" aria-pressed={mode === 'max'} onClick={() => updateParams({ speed: null })}>Max Speed</button>
+            <button type="button" aria-pressed={mode === 'common'} onClick={() => updateParams({ speed: 'common' })}>Common Speed</button>
+          </div>
           <label className="search-box">
             <Search size={17} aria-hidden="true" />
             <input type="search" aria-label="Search Pokemon" placeholder="Search Pokemon" value={search}
@@ -325,7 +320,8 @@ export function SpeedTiersView() {
       <div className="speed-tiers" ref={listRef}>
         {loadError ? <p className="empty-state">Could not load Speed Tiers.</p> : !isReady
           ? <p className="empty-state">Loading speed tiers...</p> : visibleTiers.count === 0
-            ? <p className="empty-state">{query ? 'No matching Pokemon.' : 'No speed tier entries.'}</p> : null}
+            ? <p className="empty-state">{mode === 'common' ? 'No published Speed investments for these results.'
+              : query ? 'No matching Pokemon.' : 'No speed tier entries.'}</p> : null}
         {visibleTiers.groups.map((group) => (
           <section className="speed-tier-block" key={group.speed} aria-label={`Speed ${group.speed}`}>
             <strong className="speed-tier-block__speed">{formatNumber(group.speed)}</strong>

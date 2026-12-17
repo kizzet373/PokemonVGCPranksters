@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, UsersRound } from 'lucide-react';
 import { categoryConfig } from '../../config/categories';
-import { defaultMetaScopeId, selectableMetaScopes } from '../../data/metaScopes';
-import { loadUsageIndex, loadUsageReport } from '../../data/reportDataClient';
+import { loadUsageReport } from '../../data/reportDataClient';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
-import { MetaScopePicker } from '../common/MetaScopePicker';
 import { Metric } from '../common/Metric';
 import { PokemonSetsModal } from '../modals/PokemonSetsModal';
 import { formatNumber, formatPascalCase, formatPercent } from '../../utils/format';
-import { readViewSort, resolveViewScope } from '../../data/viewParams';
+import { readViewSort } from '../../data/viewParams';
 import { useViewParams } from '../../hooks/useViewParams';
+import { useMetaScope } from '../../hooks/MetaScopeContext';
 
 const teamSizes = [2, 3, 4, 5, 6];
 const teamSortOptions = [
@@ -75,7 +74,7 @@ function TeamRow({ combo, rank, onOpenPokemon }) {
 
 export function TeamsView() {
   const { params, updateParams, openDetails, closeDetails } = useViewParams();
-  const [{ scopes: scopeOptions, defaultScopeId, error: scopeError }, setScopeConfig] = useState({ scopes: [] });
+  const { activeScope, error: scopeError } = useMetaScope();
   const teamSize = teamSizes.find((size) => String(size) === params.get('size')) ?? 6;
   const setTeamSize = (size) => updateParams({ size, scope: activeScope?.id });
   const [report, setReport] = useState(null);
@@ -83,7 +82,6 @@ export function TeamsView() {
   const sort = readViewSort(params, teamSortOptions, { id: 'usagePercent', desc: true });
   const setSort = ({ id, desc }) => updateParams({ sort: id, dir: desc ? 'desc' : 'asc', scope: activeScope?.id });
   const tableBodyRef = useRef(null);
-  const activeScope = resolveViewScope(scopeOptions, params.get('scope'), defaultScopeId);
   const detail = params.get('detail');
   const hasPokemonDetails = Boolean(detail);
   const scopedPokemon = pokemonReport?.scope === activeScope ? pokemonReport : null;
@@ -120,25 +118,6 @@ export function TeamsView() {
   useEffect(() => {
     tableBodyRef.current?.scrollTo({ top: 0 });
   }, [activeScope, sort.id, sort.desc, teamSize]);
-
-  useEffect(() => {
-    let ignored = false;
-
-    loadUsageIndex().then((index) => {
-      if (ignored) {
-        return;
-      }
-
-      const scopes = selectableMetaScopes(index.scopes);
-      const defaultScopeId = defaultMetaScopeId(scopes);
-
-      setScopeConfig({ scopes, defaultScopeId });
-    }).catch(() => { if (!ignored) setScopeConfig({ scopes: [], error: true }); });
-
-    return () => {
-      ignored = true;
-    };
-  }, []);
 
   useEffect(() => {
     let ignored = false;
@@ -185,7 +164,6 @@ export function TeamsView() {
       </dl>
 
       <div className="teams__controls">
-        <MetaScopePicker scopes={scopeOptions} activeScope={activeScope} onChange={(scope) => updateParams({ scope, detail: null, tab: null })} />
         <label className="teams-size-select">
           <span>Pokemon #</span>
           <select value={teamSize} onChange={(event) => setTeamSize(Number(event.target.value))}>
