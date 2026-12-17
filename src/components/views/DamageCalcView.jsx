@@ -975,6 +975,7 @@ function SearchableField({
   onChange,
   options,
   placeholder = 'Type to search',
+  selectOnFocus = false,
   style,
   value,
 }) {
@@ -1056,7 +1057,8 @@ function SearchableField({
     setIsFiltering(false);
   }
 
-  function handleFocus() {
+  function handleFocus(event) {
+    if (selectOnFocus) event.currentTarget.select();
     setIsOpen(true);
     setIsFiltering(false);
   }
@@ -1076,7 +1078,9 @@ function SearchableField({
         id={id}
         onBlur={handleBlur}
         onChange={handleInputChange}
-        onClick={handleFocus}
+        onClick={(event) => {
+          if (!selectOnFocus || !isFiltering) handleFocus(event);
+        }}
         onFocus={handleFocus}
         placeholder={placeholder}
         role="combobox"
@@ -1186,6 +1190,7 @@ function PokemonSearchRow({ config, id, onSpeciesChange }) {
         onChange={onSpeciesChange}
         options={speciesOptions.map((option) => option.name)}
         placeholder="Pokemon"
+        selectOnFocus
         style={{ '--pokemon-name-length': nameLength }}
         value={config.species}
       />
