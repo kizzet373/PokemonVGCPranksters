@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T10:28:02.398Z",
+  "generatedAt": "2026-12-19T09:58:14.341Z",
   "scope": {
     "id": "2026-12-m-b",
     "label": "December 2026 Reg M-B",
@@ -20,15 +20,46 @@
     "metricEligibility": "Metric calculations exclude standings marked invalid because required data could not be resolved, plus standings where the player dropped on game 1."
   },
   "totals": {
-    "tournaments": 2,
-    "standings": 25,
+    "tournaments": 3,
+    "standings": 31,
     "excludedGameOneDrops": 4,
     "excludedInvalidStandings": 1,
-    "players": 0,
-    "totalGamesPlayed": 122,
-    "averageTournamentSize": 15,
-    "indexedTournaments": 1615,
-    "indexedStandings": 89290
+    "players": 2,
+    "totalGamesPlayed": 140,
+    "averageTournamentSize": 12,
+    "indexedTournaments": 1620,
+    "indexedStandings": 89677
   },
-  "players": []
+  "players": [
+    {
+      "rank": 1,
+      "id": "basildyl",
+      "name": "dylan e",
+      "country": "us",
+      "pranksterElo": 2438,
+      "tournaments": 2,
+      "averageSize": 5,
+      "record": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    },
+    {
+      "rank": 2,
+      "id": "raventually",
+      "name": "raventually",
+      "country": null,
+      "pranksterElo": 2375,
+      "tournaments": 2,
+      "averageSize": 5,
+      "record": {
+        "wins": 4,
+        "losses": 2,
+        "ties": 0,
+        "winRate": 66.6667
+      }
+    }
+  ]
 }
