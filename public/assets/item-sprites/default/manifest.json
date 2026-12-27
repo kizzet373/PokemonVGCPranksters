@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "https://pokeapi.co/api/v2/item/{name}",
   "sprite": "sprites.default",
-  "requested": 511,
-  "requestedLookups": 447,
+  "requested": 512,
+  "requestedLookups": 448,
   "downloaded": 235,
   "skipped": [
     {
@@ -1489,6 +1489,13 @@
         "without item"
       ],
       "lookupName": "without-item",
+      "reason": "item not found"
+    },
+    {
+      "requestedNames": [
+        "x"
+      ],
+      "lookupName": "x",
       "reason": "item not found"
     }
   ],
