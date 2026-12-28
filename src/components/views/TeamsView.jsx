@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, UsersRound } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, SlidersHorizontal, UsersRound, X } from 'lucide-react';
 import { categoryConfig } from '../../config/categories';
-import { loadUsageReport } from '../../data/reportDataClient';
+import { loadTeamFilterPokemon, loadTeamFilterReport, loadUsageReport } from '../../data/reportDataClient';
+import { filterTeamCompositions, readTeamPokemonFilter, teamCompositionLimit } from '../../data/teamCompositionFilters';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { RankPill } from '../common/RankPill';
 import { Metric } from '../common/Metric';
@@ -10,6 +11,7 @@ import { formatNumber, formatPascalCase, formatPercent } from '../../utils/forma
 import { readViewSort } from '../../data/viewParams';
 import { useViewParams } from '../../hooks/useViewParams';
 import { useMetaScope } from '../../hooks/MetaScopeContext';
+import { TeamPokemonFilter } from './TeamPokemonFilter';
 
 const teamSizes = [2, 3, 4, 5, 6];
 const teamSortOptions = [
@@ -75,9 +77,14 @@ function TeamRow({ combo, rank, onOpenPokemon }) {
 export function TeamsView() {
   const { params, updateParams, openDetails, closeDetails } = useViewParams();
   const { activeScope, error: scopeError } = useMetaScope();
-  const teamSize = teamSizes.find((size) => String(size) === params.get('size')) ?? 6;
+  const rawFilter = params.get('pokemon');
+  const requiredPokemon = useMemo(() => readTeamPokemonFilter(rawFilter), [rawFilter]);
+  const teamSize = Math.max(requiredPokemon.length, teamSizes.find((size) => String(size) === params.get('size')) ?? 6);
   const setTeamSize = (size) => updateParams({ size, scope: activeScope?.id });
   const [report, setReport] = useState(null);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterOptions, setFilterOptions] = useState(null);
+  const [filterReport, setFilterReport] = useState(null);
   const [pokemonReport, setPokemonReport] = useState(null);
   const sort = readViewSort(params, teamSortOptions, { id: 'usagePercent', desc: true });
   const setSort = ({ id, desc }) => updateParams({ sort: id, dir: desc ? 'desc' : 'asc', scope: activeScope?.id });
@@ -92,7 +99,22 @@ export function TeamsView() {
   const currentReport = report?.scope === activeScope ? report : null;
   const stats = currentReport?.stats;
   const sizeStats = stats?.teamSizes?.find((entry) => entry.size === teamSize);
-  const combos = sizeStats?.combos;
+  const currentFilterReport = filterReport?.scope === activeScope && filterReport?.size === teamSize ? filterReport : null;
+  const filterData = currentFilterReport?.data;
+  const isFiltered = requiredPokemon.length > 0;
+  const currentFilterOptions = filterOptions?.scope === activeScope ? filterOptions : null;
+  const availablePokemon = useMemo(() => currentFilterOptions?.pokemon?.filter(({ maxSize }) => maxSize >= teamSize),
+    [currentFilterOptions, teamSize]);
+  const filterResults = useMemo(() => isFiltered && filterData
+    ? filterTeamCompositions(filterData, requiredPokemon, stats?.totals.recordsWithTeams) : null,
+  [filterData, isFiltered, requiredPokemon, stats]);
+  const combos = isFiltered ? filterResults?.combos : sizeStats?.combos;
+  const compositionCount = isFiltered ? filterResults?.count : sizeStats?.compositionCount;
+  const uniquePokemonCount = isFiltered ? filterResults?.uniquePokemonCount : sizeStats?.uniquePokemonCount;
+  const isReady = stats && (!isFiltered || filterResults);
+  const setPokemonFilter = (ids) => {
+    updateParams({ pokemon: ids.join(','), scope: activeScope?.id, detail: null, tab: null }, { state: null });
+  };
   const activeSortOption = teamSortOptions.find((option) => option.id === sort.id) ?? teamSortOptions[0];
   const sortedCombos = useMemo(
     () =>
@@ -117,7 +139,25 @@ export function TeamsView() {
 
   useEffect(() => {
     tableBodyRef.current?.scrollTo({ top: 0 });
-  }, [activeScope, sort.id, sort.desc, teamSize]);
+  }, [activeScope, sort.id, sort.desc, teamSize, rawFilter]);
+
+  useEffect(() => {
+    if (!activeScope || !isFiltered) return;
+    let ignored = false;
+    loadTeamFilterReport(activeScope, teamSize).then((data) => {
+      if (!ignored) setFilterReport({ scope: activeScope, size: teamSize, data });
+    }).catch(() => { if (!ignored) setFilterReport({ scope: activeScope, size: teamSize, error: true }); });
+    return () => { ignored = true; };
+  }, [activeScope, isFiltered, teamSize]);
+
+  useEffect(() => {
+    if (!activeScope || !filterOpen) return;
+    let ignored = false;
+    loadTeamFilterPokemon(activeScope).then((pokemon) => {
+      if (!ignored) setFilterOptions({ scope: activeScope, pokemon });
+    }).catch(() => { if (!ignored) setFilterOptions({ scope: activeScope, error: true }); });
+    return () => { ignored = true; };
+  }, [activeScope, filterOpen]);
 
   useEffect(() => {
     let ignored = false;
@@ -159,8 +199,8 @@ export function TeamsView() {
       <dl className="metrics-strip" aria-label="Team composition totals">
         <Metric label="Tournaments" value={formatNumber(activeScope?.totals?.tournaments)} />
         <Metric label="Teams" value={formatNumber(activeScope?.totals?.recordsWithTeams)} />
-        <Metric label="Team Compositions" value={sizeStats?.compositionCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.compositionCount)} />
-        <Metric label="Unique Pokemon" value={sizeStats?.uniquePokemonCount == null ? (stats ? 'N/A' : '...') : formatNumber(sizeStats.uniquePokemonCount)} />
+        <Metric label="Team Compositions" value={compositionCount == null ? '...' : formatNumber(compositionCount)} />
+        <Metric label="Unique Pokemon" value={uniquePokemonCount == null ? '...' : formatNumber(uniquePokemonCount)} />
       </dl>
 
       <div className="teams__controls">
@@ -168,7 +208,7 @@ export function TeamsView() {
           <span>Pokemon #</span>
           <select value={teamSize} onChange={(event) => setTeamSize(Number(event.target.value))}>
             {teamSizes.map((size) => (
-              <option value={size} key={size}>
+              <option value={size} key={size} disabled={size < requiredPokemon.length}>
                 {size}
               </option>
             ))}
@@ -194,6 +234,17 @@ export function TeamsView() {
             {sort.desc ? <ArrowDown size={17} aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
             <span>{sort.desc ? 'Desc' : 'Asc'}</span>
           </button>
+        </div>
+        <div className="teams-filter">
+          <button className="pokemon-filter-button" type="button" aria-haspopup="dialog" disabled={!activeScope}
+            onClick={(event) => { event.currentTarget.focus(); setFilterOpen(true); }}>
+            <SlidersHorizontal size={16} aria-hidden="true" />Filter Pokemon{isFiltered && <strong>{requiredPokemon.length}</strong>}
+          </button>
+          {isFiltered && <button className="icon-button teams-filter__clear" type="button" aria-label="Clear Pokemon filters"
+            title="Clear Pokemon filters" onClick={() => setPokemonFilter([])}><X size={16} aria-hidden="true" /></button>}
+          {filterResults && <small role="status">
+            {filterResults.count > teamCompositionLimit ? `${teamCompositionLimit} of ` : ''}{formatNumber(filterResults.count)} {filterResults.count === 1 ? 'match' : 'matches'}
+          </small>}
         </div>
       </div>
 
@@ -223,14 +274,18 @@ export function TeamsView() {
         {pokemonStatus && <p className="table-detail-unavailable teams-table__detail-status" role="status">{pokemonStatus}{(scopeError || scopedPokemon) &&
           <> <button type="button" onClick={closeDetails}>Dismiss</button></>}</p>}
         <div className="teams-table__body" ref={tableBodyRef}>
-          {stats ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} onOpenPokemon={openPokemon} />) : (
-            <p className="teams-table__message" role="status">{scopeError || currentReport?.error ? 'Could not load teams.' : 'Loading teams...'}</p>
+          {isReady ? sortedCombos.map((combo, index) => <TeamRow combo={combo} rank={index + 1} key={`${teamSize}-${combo.rank}`} onOpenPokemon={openPokemon} />) : (
+            <p className="teams-table__message" role="status">{scopeError || currentReport?.error ? 'Could not load teams.'
+              : isFiltered && currentFilterReport?.error ? 'Could not load filtered teams.' : 'Loading teams...'}</p>
           )}
-          {stats && !sortedCombos.length ? <p className="empty-state">No team compositions found</p> : null}
+          {isReady && !sortedCombos.length ? <p className="teams-table__message" role="status">{isFiltered ? 'No team compositions match all selected Pokemon.' : 'No team compositions found.'}</p> : null}
         </div>
       </section>
       {selectedPokemon && <PokemonSetsModal key={`${activeScope.id}:${detail}`} pokemon={selectedPokemon}
         pokemonEntries={scopedPokemon.entries} scope={activeScope} separateMegas onClose={closeDetails} />}
+      {filterOpen && <TeamPokemonFilter pokemon={availablePokemon} selection={requiredPokemon} teamSize={teamSize}
+        loading={!currentFilterOptions} error={currentFilterOptions?.error} onClose={() => setFilterOpen(false)}
+        onApply={(ids) => { setPokemonFilter(ids); setFilterOpen(false); }} />}
     </section>
   );
 }

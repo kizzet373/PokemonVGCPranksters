@@ -61,6 +61,14 @@ export async function loadCommonSpeedReport(scope) {
   return { ...report, reference };
 }
 
+export function loadTeamFilterReport(scope, size) {
+  return fetchJson(`usage-stats/team-filters/${safeFileSegment(scope.id)}/${size}.json`, 'team composition filters', false);
+}
+
+export function loadTeamFilterPokemon(scope) {
+  return fetchJson(`usage-stats/team-filters/${safeFileSegment(scope.id)}/pokemon.json`, 'team filter Pokemon', false);
+}
+
 export async function loadChampionsSpreads(scope) {
   const activeScope = isAllFormatsScope(scope) ? defaultMetaScope((await loadUsageIndex()).scopes) : scope;
   if (!activeScope?.format) return {};

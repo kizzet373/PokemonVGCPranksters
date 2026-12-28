@@ -11,6 +11,7 @@ import { addPokemonResults, createPokemonResults, serializePokemonResults } from
 import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
 import { withTournamentSpreads } from '../src/data/tournamentSpreads.js';
 import { countSpeedInvestment, serializeCommonSpeeds } from './common-speed-report.mjs';
+import { teamCompositionLimit as teamComboLimit } from '../src/data/teamCompositionFilters.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -26,12 +27,12 @@ const categoryDirs = {
   moves: path.join(statsDir, 'moves'),
 };
 const teamsDir = path.join(statsDir, 'teams');
+const teamFiltersDir = path.join(statsDir, 'team-filters');
 const pokemonSeparateMegasDir = path.join(statsDir, 'pokemon-separate-megas');
 const pokemonResultsDir = path.join(statsDir, 'pokemon-results');
 const commonSpeedDir = path.join(statsDir, 'common-speed');
 const tournamentSpreadsDir = path.join(dataDir, 'champions-spreads', 'tournament');
 const minDetailUsagePercent = 1;
-const teamComboLimit = 200;
 const generation = Generations.get(9);
 const validNatures = new Set([...generation.natures].map(({ id }) => id));
 const megaStoneAliases = new Map([
@@ -529,18 +530,17 @@ function addTournamentToAccumulator(accumulator, tournamentStandings, { separate
   }
 }
 
-function serializeTeamSize(size, comboMap, teamCount) {
+function serializeTeamSize(size, combinations, teamCount) {
   const pokemonIds = new Set();
-  for (const combo of comboMap.values()) {
+  for (const combo of combinations) {
     for (const { id } of combo.pokemon) pokemonIds.add(id);
   }
 
   return {
     size,
-    compositionCount: comboMap.size,
+    compositionCount: combinations.length,
     uniquePokemonCount: pokemonIds.size,
-    combos: [...comboMap.values()]
-      .sort((a, b) => b.count - a.count || (winRate(b.record) ?? -1) - (winRate(a.record) ?? -1))
+    combos: combinations
       .slice(0, teamComboLimit)
       .map((combo, index) => ({
         rank: index + 1,
@@ -552,7 +552,7 @@ function serializeTeamSize(size, comboMap, teamCount) {
   };
 }
 
-function serializeTeamStats({ accumulator, generatedAt, scope, standingsIndex }) {
+function serializeTeamStats({ accumulator, generatedAt, scope, standingsIndex, rankedSizes }) {
   const { totals } = accumulator;
 
   return {
@@ -573,8 +573,7 @@ function serializeTeamStats({ accumulator, generatedAt, scope, standingsIndex })
         compositionCounts: 'Composition and unique Pokemon counts include all combinations before the display limit.',
       },
     }),
-    teamSizes: [...accumulator.teamCombos.entries()]
-      .map(([size, comboMap]) => serializeTeamSize(size, comboMap, totals.recordsWithTeams)),
+    teamSizes: rankedSizes.map(([size, combos]) => serializeTeamSize(size, combos, totals.recordsWithTeams)),
   };
 }
 
@@ -755,8 +754,29 @@ async function writeSeparateMegaStats(stats) {
   await writeFile(path.join(pokemonSeparateMegasDir, statsFileName(stats.scope.id)), `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
 }
 
-async function writeTeamStats(stats) {
-  await writeFile(path.join(teamsDir, statsFileName(stats.scope.id)), `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
+async function writeTeamStats(input) {
+  const { accumulator, scope } = input;
+  const rankedSizes = [...accumulator.teamCombos].map(([size, combos]) => [size, [...combos.values()]
+    .sort((a, b) => b.count - a.count || (winRate(b.record) ?? -1) - (winRate(a.record) ?? -1))]);
+  const stats = serializeTeamStats({ ...input, rankedSizes });
+  await writeFile(path.join(teamsDir, statsFileName(scope.id)), `${JSON.stringify(stats, null, 2)}\n`, 'utf8');
+  const directory = path.join(teamFiltersDir, scope.id);
+  await mkdir(directory, { recursive: true });
+  const catalog = new Map();
+  for (const [size, combos] of rankedSizes) {
+    const pokemon = [];
+    const indexById = new Map();
+    const rows = combos.map((combo) => [combo.count, winRate(combo.record), ...combo.pokemon.map((entry) => {
+      if (!indexById.has(entry.id)) {
+        indexById.set(entry.id, pokemon.length);
+        pokemon.push(entry);
+        catalog.set(entry.id, { ...entry, maxSize: size });
+      }
+      return indexById.get(entry.id);
+    })]);
+    await writeFile(path.join(directory, `${size}.json`), `${JSON.stringify({ pokemon, rows })}\n`, 'utf8');
+  }
+  await writeFile(path.join(directory, 'pokemon.json'), `${JSON.stringify([...catalog.values()])}\n`, 'utf8');
 }
 
 async function writeTournamentNatures(scopeStats, ...reports) {
@@ -879,7 +899,7 @@ async function main() {
       { scope: fullScope, accumulator: fullSeparateMegas },
       ...scopedSeparateMegaAccumulators.values(),
     ]) {
-      await writeTeamStats(serializeTeamStats({ scope, accumulator, generatedAt, standingsIndex }));
+      await writeTeamStats({ scope, accumulator, generatedAt, standingsIndex });
     }
     console.log(`Generated team stats for ${scopedSeparateMegaAccumulators.size + 1} scopes.`);
     return;
@@ -930,12 +950,12 @@ async function main() {
       separateMegas: 'Pokemon holding a real mega stone are reported as their matching Mega species in this file.',
     },
   });
-  await writeTeamStats(serializeTeamStats({
+  await writeTeamStats({
     accumulator: fullSeparateMegas,
     generatedAt,
     scope: fullScope,
     standingsIndex,
-  }));
+  });
   await rm(legacyOutputPath, { force: true });
 
   const scopedStats = [];
@@ -966,12 +986,12 @@ async function main() {
     });
     await writeTournamentNatures(scopeStats.pokemon,
       [scopeStats.pokemon, accumulator], [separatedScopeStats.pokemon, separateMegaEntry.accumulator]);
-    await writeTeamStats(serializeTeamStats({
+    await writeTeamStats({
       accumulator: separateMegaEntry.accumulator,
       generatedAt,
       scope,
       standingsIndex,
-    }));
+    });
     scopedStats.push(scopeStats);
   }
 
