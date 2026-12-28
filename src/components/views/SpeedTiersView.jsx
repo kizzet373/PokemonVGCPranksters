@@ -223,7 +223,9 @@ function SpeedTierEntry({ entry }) {
           {entry.speedLabel ? (
             <span className="speed-tier-entry__detail">{entry.speedLabel}</span>
           ) : null}
-          {entry.source && <span className="speed-tier-entry__detail">{entry.source}</span>}
+          {entry.source && !entry.source.startsWith('Ranked spread') && (
+            <span className="speed-tier-entry__detail">{entry.source}</span>
+          )}
         </span>
       ) : null}
     </li>
