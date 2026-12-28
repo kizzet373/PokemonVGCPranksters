@@ -69,7 +69,7 @@ export const categoryConfig = {
     icon: LayoutGrid,
   },
   teams: {
-    label: 'Teams',
+    label: 'Meta Teams',
     icon: UsersRound,
     dataKey: 'teams',
     empty: 'No teams found',
