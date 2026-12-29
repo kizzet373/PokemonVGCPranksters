@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +9,10 @@ const tournamentsPath = path.join(rootDir, 'public', 'data', 'regulation-m-a-tou
 const outputDir = path.join(rootDir, 'public', 'assets', 'item-sprites', 'default');
 const manifestPath = path.join(outputDir, 'manifest.json');
 const endpoint = 'https://pokeapi.co/api/v2/item';
+
+function isTemporaryResponse(response) {
+  return response.status === 429 || response.status >= 500;
+}
 
 const itemNames = [
   'black-belt',
@@ -131,24 +135,26 @@ const itemNames = [
 ];
 
 async function fetchJson(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
 
   if (response.status === 404) {
     return null;
   }
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+    throw Object.assign(new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`),
+      { temporary: isTemporaryResponse(response), rateLimited: response.status === 429 });
   }
 
   return response.json();
 }
 
 async function downloadFile(url, pathname) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
 
   if (!response.ok) {
-    throw new Error(`Failed to download ${url}: ${response.status} ${response.statusText}`);
+    throw Object.assign(new Error(`Failed to download ${url}: ${response.status} ${response.statusText}`),
+      { temporary: isTemporaryResponse(response) || response.status === 404, rateLimited: response.status === 429 });
   }
 
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -239,8 +245,11 @@ function lookupNameForItem(name) {
 
 async function main() {
   const usedItemNames = await collectUsedItemNames();
-  await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
+  const previous = await readJsonIfExists(manifestPath);
+  const cached = new Map(Object.values(previous?.items ?? {}).map((item) => [item.lookupName, item]));
+  const missing = new Map((previous?.skipped ?? []).filter(({ reason }) =>
+    reason === 'item not found' || reason === 'missing sprites.default').map(({ lookupName, reason }) => [lookupName, reason]));
 
   const requestedNamesByLookupName = new Map();
 
@@ -271,32 +280,38 @@ async function main() {
     items: {},
   };
 
+  let deferDownloads = false;
+  const refreshMissing = process.argv.includes('--refresh-missing');
   for (const [lookupName, requestedNames] of [...requestedNamesByLookupName.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const item = await fetchJson(`${endpoint}/${lookupName}`);
     const requestedNameList = [...requestedNames].sort((a, b) => a.localeCompare(b));
-
-    if (!item) {
-      manifest.skipped.push({
-        requestedNames: requestedNameList,
-        lookupName,
-        reason: 'item not found',
-      });
-      continue;
-    }
-
-    const spriteUrl = item.sprites?.default;
-
-    if (!spriteUrl) {
-      manifest.skipped.push({
-        requestedNames: requestedNameList,
-        lookupName,
-        reason: 'missing sprites.default',
-      });
-      continue;
-    }
-
+    const skip = (reason) => manifest.skipped.push({ requestedNames: requestedNameList, lookupName, reason });
     const fileName = `${lookupName}.png`;
-    await downloadFile(spriteUrl, path.join(outputDir, fileName));
+    const outputPath = path.join(outputDir, fileName);
+    let item = cached.get(lookupName);
+    if (!item || !await access(outputPath).then(() => true, () => false)) {
+      if (!item && missing.has(lookupName) && !refreshMissing) {
+        skip(missing.get(lookupName));
+        continue;
+      }
+      if (deferDownloads) {
+        skip('sprite deferred after rate limit');
+        continue;
+      }
+      try {
+        const data = item ? null : await fetchJson(`${endpoint}/${lookupName}`);
+        if (!item && !data) { skip('item not found'); continue; }
+        const source = item?.source ?? data?.sprites?.default;
+        if (!source) { skip('missing sprites.default'); continue; }
+        await downloadFile(source, outputPath);
+        item = { id: item?.id ?? data.id, name: item?.name ?? data.name, source };
+      } catch (error) {
+        if (!error.temporary && !['TimeoutError', 'TypeError'].includes(error.name)) throw error;
+        console.warn(error.message);
+        skip('sprite download unavailable; will retry');
+        deferDownloads ||= Boolean(error.rateLimited);
+        continue;
+      }
+    }
 
     for (const requestedName of requestedNames) {
       manifest.items[requestedName] = {
@@ -305,7 +320,7 @@ async function main() {
         requestedName,
         lookupName,
         file: `assets/item-sprites/default/${fileName}`,
-        source: spriteUrl,
+        source: item.source,
       };
     }
 

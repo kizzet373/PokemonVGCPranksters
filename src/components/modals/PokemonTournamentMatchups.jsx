@@ -43,7 +43,7 @@ export default function PokemonTournamentMatchups({ pokemonId, scopeId, separate
     <header>
       <h3>Opposing Team Matchups</h3>
       <small>{formatNumber(report.matches)} matches across {formatNumber(report.tournaments)} tournaments with usable pairings</small>
-      <p>Opponents are limited to the top {report.opponentLimit} Pokemon by usage in this scope. Winrates compare registered teams, not the four Pokemon brought. Ties do not affect winrate. Each matchup needs at least {report.minimumDecidedMatches} decided matches.</p>
+      <p>Opponents include all meta Pokemon in this scope. Winrates compare registered teams, not the four Pokemon brought. Ties do not affect winrate. Each matchup needs at least {report.minimumDecidedMatches} decided matches.</p>
     </header>
     {matchups ? <div className="pokemon-tournament-matchups__lists">
       <MatchupList rows={matchups.best} names={report.pokemon} title="Best Matchups" />

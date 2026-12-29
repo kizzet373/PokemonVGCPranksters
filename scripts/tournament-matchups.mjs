@@ -53,7 +53,7 @@ export function createMatchupCounts() {
   return { tournaments: 0, matches: 0, pairs: new Map() };
 }
 
-export function countRosterMatchups(counts, matches, subjectIds, opponentIds) {
+export function countRosterMatchups(counts, matches, metaIds) {
   if (!matches.length) return;
   counts.tournaments += 1;
   counts.matches += matches.length;
@@ -61,11 +61,11 @@ export function countRosterMatchups(counts, matches, subjectIds, opponentIds) {
     const shared = new Set(a.filter(({ id }) => b.some((other) => other.id === id)).map(({ id }) => id));
     for (const [roster, opposing, outcome] of [[a, b, result], [b, a, -result]]) {
       for (const { id } of roster) {
-        if (!subjectIds.has(id)) continue;
+        if (!metaIds.has(id)) continue;
         if (!counts.pairs.has(id)) counts.pairs.set(id, new Map());
         const matchups = counts.pairs.get(id);
         for (const { id: opponent } of opposing) {
-          if (id === opponent || !opponentIds.has(opponent) || (shared.has(id) && shared.has(opponent))) continue;
+          if (id === opponent || !metaIds.has(opponent) || (shared.has(id) && shared.has(opponent))) continue;
           if (!matchups.has(opponent)) matchups.set(opponent, [0, 0, 0]);
           matchups.get(opponent)[outcome === 1 ? 0 : outcome === -1 ? 1 : 2] += 1;
         }
@@ -75,8 +75,7 @@ export function countRosterMatchups(counts, matches, subjectIds, opponentIds) {
 }
 
 export const minimumDecidedMatches = 5;
-export const matchupOpponentLimit = 50;
-const matchupLimit = 20;
+const matchupLimit = 30;
 const rate = ([, wins, losses]) => wins / (wins + losses);
 const sample = ([, wins, losses]) => wins + losses;
 
@@ -95,5 +94,5 @@ export function serializeMatchupCounts({ tournaments, matches, pairs }, names) {
   const displayed = new Set(Object.values(species)
     .flatMap(({ best, worst }) => [...best, ...worst].map(([id]) => id)));
   const pokemon = Object.fromEntries([...displayed].sort().map((id) => [id, names.get(id)]));
-  return { tournaments, matches, minimumDecidedMatches, opponentLimit: matchupOpponentLimit, pokemon, species };
+  return { tournaments, matches, minimumDecidedMatches, pokemon, species };
 }

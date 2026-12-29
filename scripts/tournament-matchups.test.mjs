@@ -23,7 +23,7 @@ test('pairings ignore byes and double losses, and exclude teams omitted from met
   assert.deepEqual(entries[0][0], team('basculegion', 'rillaboom'));
   const counts = createMatchupCounts();
   const ids = new Set(['basculegion', 'incineroar', 'rillaboom']);
-  countRosterMatchups(counts, entries, ids, ids);
+  countRosterMatchups(counts, entries, ids);
   assert.deepEqual(counts.pairs.get('basculegion').get('incineroar'), [1, 0, 1]);
   assert.deepEqual(counts.pairs.get('incineroar').get('basculegion'), [0, 1, 1]);
   assert.ok(!counts.pairs.get('rillaboom').has('rillaboom'));
@@ -33,17 +33,16 @@ test('pairings ignore byes and double losses, and exclude teams omitted from met
 test('a shared pair on both rosters is not counted as both a win and a loss for itself', () => {
   const counts = createMatchupCounts();
   const ids = new Set(['a', 'b', 'c', 'd']);
-  countRosterMatchups(counts, [[team('a', 'b', 'c'), team('a', 'b', 'd'), 1]], ids, ids);
+  countRosterMatchups(counts, [[team('a', 'b', 'c'), team('a', 'b', 'd'), 1]], ids);
   assert.ok(!counts.pairs.get('a').has('b'));
   assert.deepEqual(counts.pairs.get('a').get('d'), [1, 0, 0]);
 });
 
-test('a Pokemon outside the top 50 can be the subject but never an opponent', () => {
+test('a Pokemon outside the top 50 can be both a subject and an opponent', () => {
   const counts = createMatchupCounts();
-  countRosterMatchups(counts, [[team('rank-51'), team('rank-50', 'rank-52'), 1]],
-    new Set(['rank-50', 'rank-51', 'rank-52']), new Set(['rank-50']));
-  assert.deepEqual([...counts.pairs.get('rank-51')], [['rank-50', [1, 0, 0]]]);
-  assert.equal(counts.pairs.get('rank-50').size, 0);
+  countRosterMatchups(counts, [[team('rank-51'), team('rank-50', 'rank-52'), 1]], new Set(['rank-50', 'rank-51', 'rank-52']));
+  assert.deepEqual(counts.pairs.get('rank-51').get('rank-52'), [1, 0, 0]);
+  assert.deepEqual(counts.pairs.get('rank-50').get('rank-51'), [0, 1, 0]);
 });
 
 test('in-person rounds must agree in both directions and count only once', () => {
@@ -56,15 +55,15 @@ test('in-person rounds must agree in both directions and count only once', () =>
 
 test('reports cap the rankings, skip low samples, and do not repeat opponents across lists', () => {
   const counts = createMatchupCounts();
-  const pairs = new Map(Array.from({ length: 45 }, (_, i) => [`opponent-${i}`, [i, 44 - i, 2]]));
+  const pairs = new Map(Array.from({ length: 65 }, (_, i) => [`opponent-${i}`, [i, 64 - i, 2]]));
   pairs.set('too-few', [4, 0, 8]);
   counts.pairs.set('self', pairs);
   const { species } = serializeMatchupCounts(counts, new Map());
-  assert.equal(species.self.best.length, 20);
-  assert.equal(species.self.worst.length, 20);
-  assert.equal(species.self.best[0][0], 'opponent-44');
+  assert.equal(species.self.best.length, 30);
+  assert.equal(species.self.worst.length, 30);
+  assert.equal(species.self.best[0][0], 'opponent-64');
   assert.equal(species.self.worst[0][0], 'opponent-0');
-  assert.equal(new Set([...species.self.best, ...species.self.worst].map(([id]) => id)).size, 40);
+  assert.equal(new Set([...species.self.best, ...species.self.worst].map(([id]) => id)).size, 60);
 });
 
 test('every selectable scope has a report, and regulation coverage rolls up to Full', () => {
@@ -73,6 +72,7 @@ test('every selectable scope has a report, and regulation coverage rolls up to F
   const { scopes } = json('index.json');
   const reports = scopes.map(({ id }) => [id, json(`matchups/${id}.json`)]);
   for (const mode of ['split', 'grouped']) {
+    let includesBeyondTop50 = false;
     const full = reports.find(([id]) => id === 'full')[1][mode];
     assert.ok(full.matches > 0 && full.species.incineroar);
     assert.equal(full.matches, reports.filter(([id]) => id.startsWith('full-'))
@@ -80,11 +80,15 @@ test('every selectable scope has a report, and regulation coverage rolls up to F
     for (const [id, report] of reports) {
       const files = scopes.find((scope) => scope.id === id).files;
       const usage = json((mode === 'split' ? files.pokemonSeparateMegas : files.pokemon).replace('usage-stats/', ''));
-      const eligible = new Set(usage.pokemon.slice(0, 50).map((pokemon) => pokemon.id));
-      assert.equal(report[mode].opponentLimit, 50);
+      const eligible = new Set(usage.pokemon.filter(({ count }) => count >= 10).map(({ id }) => id));
+      const top50 = new Set([...eligible].slice(0, 50));
       for (const { best, worst } of Object.values(report[mode].species)) {
-        assert.ok([...best, ...worst].every(([opponent]) => eligible.has(opponent)), `${id} ${mode}`);
+        assert.ok(best.length <= 30 && worst.length <= 30, `${id} ${mode}`);
+        const rows = [...best, ...worst];
+        assert.ok(rows.every(([opponent]) => eligible.has(opponent)), `${id} ${mode}`);
+        includesBeyondTop50 ||= rows.some(([opponent]) => !top50.has(opponent));
       }
     }
+    assert.ok(includesBeyondTop50, mode);
   }
 });
