@@ -1090,9 +1090,11 @@ async function writeMatchupReports(index) {
     }
   }
   await mkdir(matchupDir, { recursive: true });
-  for (const [id, [grouped, split]] of scopes) {
+  for (const { id, totals } of index.scopes) {
+    const [grouped, split] = scopes.get(id);
     const report = { grouped: serializeMatchupCounts(grouped.counts, grouped.names),
       split: serializeMatchupCounts(split.counts, split.names) };
+    for (const mode of Object.values(report)) mode.totalTournaments = totals.tournaments;
     await writeFile(path.join(matchupDir, statsFileName(id)), `${JSON.stringify(report)}\n`);
   }
   console.log(`Generated tournament matchups for ${scopes.size} meta scopes.`);

@@ -1,5 +1,25 @@
 import { isMetricEligibleStanding } from './metric-filters.mjs';
 
+export function* pairingSyncQueue(buckets, preferredScopeId) {
+  const preferred = [...(buckets.get(preferredScopeId) ?? [])].sort((a, b) => b.players - a.players);
+  const other = new Map(buckets);
+  other.delete(preferredScopeId);
+  let nextPreferred = 0;
+  while (nextPreferred < preferred.length || other.size) {
+    if (nextPreferred < preferred.length) {
+      yield* preferred.slice(nextPreferred, nextPreferred + 3);
+      nextPreferred += 3;
+    }
+    if (other.size) {
+      const [key, candidates] = other.entries().next().value;
+      other.delete(key);
+      const [first, ...rest] = candidates;
+      if (rest.length) other.set(key, rest);
+      yield first;
+    }
+  }
+}
+
 export function packLimitlessPairings(pairings) {
   return pairings.flatMap(({ player1, player2, winner }) => {
     if (!player1 || !player2 || player1 === player2) return [];

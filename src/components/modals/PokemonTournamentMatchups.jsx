@@ -42,7 +42,8 @@ export default function PokemonTournamentMatchups({ pokemonId, scopeId, separate
   return <div className="pokemon-tournament-matchups">
     <header>
       <h3>Opposing Team Matchups</h3>
-      <small>{formatNumber(report.matches)} matches across {formatNumber(report.tournaments)} tournaments with usable pairings</small>
+      <small>{formatNumber(report.matches)} matches from {formatNumber(report.tournaments)}
+        {report.totalTournaments != null && ` of ${formatNumber(report.totalTournaments)}`} tournaments in this scope</small>
       <p>Opponents include all meta Pokemon in this scope. Winrates compare registered teams, not the four Pokemon brought. Ties do not affect winrate. Each matchup needs at least {report.minimumDecidedMatches} decided matches.</p>
     </header>
     {matchups ? <div className="pokemon-tournament-matchups__lists">

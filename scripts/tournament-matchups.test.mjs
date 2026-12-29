@@ -1,10 +1,23 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { countRosterMatchups, createMatchupCounts, packLimitlessPairings, rosterMatchResults, serializeMatchupCounts } from './tournament-matchups.mjs';
+import { countRosterMatchups, createMatchupCounts, packLimitlessPairings, pairingSyncQueue, rosterMatchResults, serializeMatchupCounts } from './tournament-matchups.mjs';
 
 const team = (...ids) => ids.map((id) => ({ id }));
 const unchanged = (pokemon) => pokemon;
+
+test('pairing sync prioritizes larger events in the current scope without starving older scopes', () => {
+  const buckets = new Map([
+    ['older', [{ id: 'older-1' }, { id: 'older-2' }]],
+    ['active', [{ id: 'small', players: 8 }, { id: 'largest', players: 100 },
+      { id: 'large', players: 80 }, { id: 'medium', players: 50 }]],
+    ['other', [{ id: 'other-1' }]],
+  ]);
+  assert.deepEqual([...pairingSyncQueue(buckets, 'active')].map(({ id }) => id),
+    ['largest', 'large', 'medium', 'older-1', 'small', 'other-1', 'older-2']);
+  assert.deepEqual([...pairingSyncQueue(buckets, 'empty')].map(({ id }) => id),
+    ['older-1', 'small', 'other-1', 'older-2', 'largest', 'large', 'medium']);
+});
 
 test('pairings ignore byes and double losses, and exclude teams omitted from metric reporting', () => {
   const matches = packLimitlessPairings([
@@ -78,7 +91,9 @@ test('every selectable scope has a report, and regulation coverage rolls up to F
     assert.equal(full.matches, reports.filter(([id]) => id.startsWith('full-'))
       .reduce((sum, [, report]) => sum + report[mode].matches, 0));
     for (const [id, report] of reports) {
-      const files = scopes.find((scope) => scope.id === id).files;
+      const { files, totals } = scopes.find((scope) => scope.id === id);
+      assert.equal(report[mode].totalTournaments, totals.tournaments, `${id} ${mode}`);
+      assert.ok(report[mode].tournaments <= report[mode].totalTournaments, `${id} ${mode}`);
       const usage = json((mode === 'split' ? files.pokemonSeparateMegas : files.pokemon).replace('usage-stats/', ''));
       const eligible = new Set(usage.pokemon.filter(({ count }) => count >= 10).map(({ id }) => id));
       const top50 = new Set([...eligible].slice(0, 50));
