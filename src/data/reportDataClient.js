@@ -182,6 +182,11 @@ export async function loadPokemonResults(scopeId, pokemonId, separateMegas) {
   });
 }
 
+export async function loadPokemonMatchups(scopeId, separateMegas) {
+  const report = await fetchJson(`usage-stats/matchups/${safeFileSegment(scopeId)}.json`, 'Pokemon matchups', false);
+  return separateMegas ? report.split : report.grouped;
+}
+
 export async function loadRawDocument(documentType) {
   const fetchedDocuments = {
     pokemon_stats: 'pokemon-stats.json',

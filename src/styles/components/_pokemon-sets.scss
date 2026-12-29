@@ -96,7 +96,7 @@
 @media (max-width: 480px) {
   .pokemon-modal-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
 
     button {
@@ -105,14 +105,54 @@
       font-size: 0.74rem;
       white-space: nowrap;
 
-      svg { flex: none; width: 13px; height: 13px; }
+      svg { display: none; }
     }
   }
 }
 
 @media (max-width: 375px) {
-  .pokemon-modal-tabs button { font-size: 0.7rem; }
-  .pokemon-modal-tabs button svg { display: none; }
+  .pokemon-modal-tabs button { font-size: 0.66rem; gap: 2px; }
+}
+
+.pokemon-tournament-matchups {
+  display: grid;
+  gap: 12px;
+
+  h3, p { margin: 0; }
+  h3 { font-size: 0.94rem; color: #eaf4ff; }
+  > header { display: grid; gap: 5px; }
+  > header p, small { color: #a9bfd5; font-size: 0.75rem; }
+}
+
+.pokemon-tournament-matchups__lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pokemon-matchup-list {
+  header, li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; }
+  header { border-bottom: 1px solid #456789; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { min-height: 40px; border-bottom: 1px solid #263f5f; font-size: 0.84rem; }
+  .name-with-sprite { min-width: 0; }
+  .name-with-sprite__label { overflow-wrap: anywhere; white-space: normal; }
+  .name-with-sprite__image { width: 26px; height: 26px; }
+}
+
+.pokemon-matchup-list__record {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  [data-result='positive'] { color: #97ead0; }
+  [data-result='negative'] { color: #ffabb2; }
+}
+
+@media (max-width: 540px) {
+  .pokemon-tournament-matchups__lists { grid-template-columns: 1fr; }
 }
 
 .pokemon-results,

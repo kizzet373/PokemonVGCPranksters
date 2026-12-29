@@ -12,6 +12,7 @@ import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
 import { withTournamentSpreads } from '../src/data/tournamentSpreads.js';
 import { countSpeedInvestment, serializeCommonSpeeds } from './common-speed-report.mjs';
 import { teamCompositionLimit as teamComboLimit } from '../src/data/teamCompositionFilters.js';
+import { countRosterMatchups, createMatchupCounts, rosterMatchResults, serializeMatchupCounts } from './tournament-matchups.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -31,6 +32,7 @@ const teamFiltersDir = path.join(statsDir, 'team-filters');
 const pokemonSeparateMegasDir = path.join(statsDir, 'pokemon-separate-megas');
 const pokemonResultsDir = path.join(statsDir, 'pokemon-results');
 const commonSpeedDir = path.join(statsDir, 'common-speed');
+const matchupDir = path.join(statsDir, 'matchups');
 const tournamentSpreadsDir = path.join(dataDir, 'champions-spreads', 'tournament');
 const minDetailUsagePercent = 1;
 const generation = Generations.get(9);
@@ -822,6 +824,10 @@ async function writeCalcMoveUsage(scope, accumulator) {
 }
 
 async function main() {
+  if (process.argv.includes('--matchups-only')) {
+    await writeMatchupReports(await readJson(path.join(statsDir, 'index.json')));
+    return;
+  }
   const resultsOnly = process.argv.includes('--results-only');
   const teamsOnly = process.argv.includes('--teams-only');
   const speedOnly = process.argv.includes('--speed-only');
@@ -1052,6 +1058,44 @@ async function main() {
   const calcScope = defaultMetaScope(statsIndex.scopes);
   await writeCalcMoveUsage(calcScope, scopedSeparateMegaAccumulators.get(calcScope.id)?.accumulator ?? fullSeparateMegas);
   console.log(`Generated full usage stats and ${scopeEntries.length} regulation scopes.`);
+}
+
+async function writeMatchupReports(index) {
+  const scopes = new Map();
+  for (const scope of index.scopes) {
+    const formats = await Promise.all([scope.files.pokemon, scope.files.pokemonSeparateMegas].map(async (file) => {
+      const report = await readJson(path.join(dataDir, file));
+      const names = new Map(report.pokemon.filter(({ count }) => count >= 10).map(({ id, name }) => [id, name]));
+      return { names, ids: new Set(names.keys()), counts: createMatchupCounts() };
+    }));
+    scopes.set(scope.id, formats);
+  }
+  const pairingsDir = path.join(dataDir, 'tournament-pairings');
+  const pairingsFiles = new Set(await readdir(pairingsDir).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return [];
+  }));
+  const indexFile = await readJson(standingsIndexPath);
+  for (const tournamentId of indexFile.tournamentOrder) {
+    const entry = indexFile.byTournamentId[tournamentId];
+    if (!entry?.file) continue;
+    const pairingFile = statsFileName(tournamentId);
+    if (!pairingsFiles.has(pairingFile) && /^[a-f\d]{24}$/.test(tournamentId)) continue;
+    const { tournament, standings } = await readJson(path.join(dataDir, entry.file));
+    const pairings = pairingsFiles.has(pairingFile) ? await readJson(path.join(pairingsDir, pairingFile)) : null;
+    const formats = [rosterMatchResults(standings, pairings, normalizePokemon),
+      rosterMatchResults(standings, pairings, (pokemon) => separateMegaPokemon(normalizePokemon(pokemon)))];
+    for (const { id } of [fullReportScope, ...tournamentReportScopes(tournament)]) {
+      scopes.get(id)?.forEach(({ ids, counts }, i) => countRosterMatchups(counts, formats[i], ids));
+    }
+  }
+  await mkdir(matchupDir, { recursive: true });
+  for (const [id, [grouped, split]] of scopes) {
+    const report = { grouped: serializeMatchupCounts(grouped.counts, grouped.names),
+      split: serializeMatchupCounts(split.counts, split.names) };
+    await writeFile(path.join(matchupDir, statsFileName(id)), `${JSON.stringify(report)}\n`);
+  }
+  console.log(`Generated tournament matchups for ${scopes.size} meta scopes.`);
 }
 
 main().catch((error) => {

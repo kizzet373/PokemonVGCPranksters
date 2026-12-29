@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Grid3X3, LayoutList, Trophy } from 'lucide-react';
+import { BookOpen, Grid3X3, LayoutList, Swords, Trophy } from 'lucide-react';
 import { getObservedSpread, spreadStats } from '../../data/championsSpreads';
 import { formKey, indexPokemonStats, learnableMovesForRow } from '../../data/pokemonSearch';
 import { loadChampionsSpreads, loadRawDocument } from '../../data/reportDataClient';
@@ -25,10 +25,12 @@ import { SetTransferActions } from '../common/SetTransferActions';
 const PokemonLearnset = lazy(() => import('./PokemonLearnset'));
 const PokemonTopResults = lazy(() => import('./PokemonTopResults'));
 const PokemonTypeChart = lazy(() => import('./PokemonTypeChart'));
+const PokemonTournamentMatchups = lazy(() => import('./PokemonTournamentMatchups'));
 const modalTabs = [
   { id: 'overview', label: 'Overview', Icon: LayoutList },
   { id: 'learnset', label: 'Learnset', Icon: BookOpen },
   { id: 'type-chart', label: 'Type Chart', Icon: Grid3X3 },
+  { id: 'matchup', label: 'Matchup', Icon: Swords },
   { id: 'top-results', label: 'Top Results', Icon: Trophy },
 ];
 
@@ -212,6 +214,10 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
       </> : tab === 'type-chart' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading matchups...</p>}>
           <PokemonTypeChart types={types} pokemon={meta} opponents={pokemonEntries} statsByName={statsByName} />
+        </Suspense>
+      ) : tab === 'matchup' ? (
+        <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading tournament matchups...</p>}>
+          <PokemonTournamentMatchups pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} />
         </Suspense>
       ) : tab === 'top-results' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading results...</p>}>
