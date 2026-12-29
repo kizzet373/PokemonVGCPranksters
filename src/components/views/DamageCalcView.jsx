@@ -966,7 +966,7 @@ function SelectField({ id, label, onChange, options, value, description }) {
   );
 }
 
-function normalizeSearchOption(option, getOptionLabel, getOptionValue) {
+function normalizeSearchOption(option, getOptionLabel, getOptionValue, getOptionType) {
   const value = getOptionValue(option);
   const label = getOptionLabel(option);
 
@@ -975,6 +975,7 @@ function normalizeSearchOption(option, getOptionLabel, getOptionValue) {
     label: label || 'None',
     value: value ?? '',
     isPopular: option?.isPopular,
+    type: getOptionType?.(option),
   };
 }
 
@@ -982,6 +983,7 @@ function SearchableField({
   allowEmpty = true,
   className = '',
   getOptionLabel = (option) => option || 'None',
+  getOptionType,
   getOptionValue = (option) => option,
   id,
   isLabelHidden = false,
@@ -993,8 +995,8 @@ function SearchableField({
   value,
 }) {
   const normalizedOptions = useMemo(
-    () => options.map((option) => normalizeSearchOption(option, getOptionLabel, getOptionValue)),
-    [getOptionLabel, getOptionValue, options],
+    () => options.map((option) => normalizeSearchOption(option, getOptionLabel, getOptionValue, getOptionType)),
+    [getOptionLabel, getOptionType, getOptionValue, options],
   );
   const selectedOption = normalizedOptions.find((option) => (
     option.value === value || (option.value && value && toID(option.value) === toID(value))
@@ -1113,7 +1115,10 @@ function SearchableField({
               role="option"
               type="button"
             >
-              {option.label}
+              {option.type ? <span className="damage-calc-search-option__typed">
+                <MoveTypeIcon type={option.type} />
+                <span>{option.label}</span>
+              </span> : option.label}
             </button>
           )) : (
             <span className="damage-calc-search-option damage-calc-search-option--empty">No matches</span>
@@ -1341,6 +1346,7 @@ function MoveDamageControl({ id, index, moveOptionsForSpecies, onMoveChange, res
         <SearchableField
           className="damage-calc-move-search"
           getOptionLabel={(move) => getMoveDisplayName(move.name)}
+          getOptionType={(move) => getMoveRecord(move.name)?.type}
           getOptionValue={(move) => move.name}
           id={`${id}-move-${index + 1}`}
           isLabelHidden

@@ -353,6 +353,15 @@
   cursor: default;
 }
 
+.damage-calc-search-option__typed {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  .damage-calc-move-type-icon { flex: none; }
+  > span { min-width: 0; overflow-wrap: anywhere; }
+}
+
 .damage-calc-move-total {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1386,6 +1395,15 @@
 
   .damage-calc-move-picker {
     gap: 4px;
+    position: relative;
+  }
+
+  .damage-calc-move-search {
+    position: static;
+  }
+
+  .damage-calc-move-search .damage-calc-search-option {
+    padding-inline: 7px;
   }
 
   .damage-calc-move-type-icon {
