@@ -22,7 +22,8 @@ test('pairings ignore byes and double losses, and exclude teams omitted from met
   assert.equal(entries.length, 2);
   assert.deepEqual(entries[0][0], team('basculegion', 'rillaboom'));
   const counts = createMatchupCounts();
-  countRosterMatchups(counts, entries, new Set(['basculegion', 'incineroar', 'rillaboom']));
+  const ids = new Set(['basculegion', 'incineroar', 'rillaboom']);
+  countRosterMatchups(counts, entries, ids, ids);
   assert.deepEqual(counts.pairs.get('basculegion').get('incineroar'), [1, 0, 1]);
   assert.deepEqual(counts.pairs.get('incineroar').get('basculegion'), [0, 1, 1]);
   assert.ok(!counts.pairs.get('rillaboom').has('rillaboom'));
@@ -31,9 +32,18 @@ test('pairings ignore byes and double losses, and exclude teams omitted from met
 
 test('a shared pair on both rosters is not counted as both a win and a loss for itself', () => {
   const counts = createMatchupCounts();
-  countRosterMatchups(counts, [[team('a', 'b', 'c'), team('a', 'b', 'd'), 1]], new Set(['a', 'b', 'c', 'd']));
+  const ids = new Set(['a', 'b', 'c', 'd']);
+  countRosterMatchups(counts, [[team('a', 'b', 'c'), team('a', 'b', 'd'), 1]], ids, ids);
   assert.ok(!counts.pairs.get('a').has('b'));
   assert.deepEqual(counts.pairs.get('a').get('d'), [1, 0, 0]);
+});
+
+test('a Pokemon outside the top 50 can be the subject but never an opponent', () => {
+  const counts = createMatchupCounts();
+  countRosterMatchups(counts, [[team('rank-51'), team('rank-50', 'rank-52'), 1]],
+    new Set(['rank-50', 'rank-51', 'rank-52']), new Set(['rank-50']));
+  assert.deepEqual([...counts.pairs.get('rank-51')], [['rank-50', [1, 0, 0]]]);
+  assert.equal(counts.pairs.get('rank-50').size, 0);
 });
 
 test('in-person rounds must agree in both directions and count only once', () => {
@@ -67,5 +77,14 @@ test('every selectable scope has a report, and regulation coverage rolls up to F
     assert.ok(full.matches > 0 && full.species.incineroar);
     assert.equal(full.matches, reports.filter(([id]) => id.startsWith('full-'))
       .reduce((sum, [, report]) => sum + report[mode].matches, 0));
+    for (const [id, report] of reports) {
+      const files = scopes.find((scope) => scope.id === id).files;
+      const usage = json((mode === 'split' ? files.pokemonSeparateMegas : files.pokemon).replace('usage-stats/', ''));
+      const eligible = new Set(usage.pokemon.slice(0, 50).map((pokemon) => pokemon.id));
+      assert.equal(report[mode].opponentLimit, 50);
+      for (const { best, worst } of Object.values(report[mode].species)) {
+        assert.ok([...best, ...worst].every(([opponent]) => eligible.has(opponent)), `${id} ${mode}`);
+      }
+    }
   }
 });

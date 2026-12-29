@@ -12,7 +12,7 @@ import { fullReportScope, tournamentReportScopes } from './report-scopes.mjs';
 import { withTournamentSpreads } from '../src/data/tournamentSpreads.js';
 import { countSpeedInvestment, serializeCommonSpeeds } from './common-speed-report.mjs';
 import { teamCompositionLimit as teamComboLimit } from '../src/data/teamCompositionFilters.js';
-import { countRosterMatchups, createMatchupCounts, rosterMatchResults, serializeMatchupCounts } from './tournament-matchups.mjs';
+import { countRosterMatchups, createMatchupCounts, matchupOpponentLimit, rosterMatchResults, serializeMatchupCounts } from './tournament-matchups.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -1065,8 +1065,9 @@ async function writeMatchupReports(index) {
   for (const scope of index.scopes) {
     const formats = await Promise.all([scope.files.pokemon, scope.files.pokemonSeparateMegas].map(async (file) => {
       const report = await readJson(path.join(dataDir, file));
-      const names = new Map(report.pokemon.filter(({ count }) => count >= 10).map(({ id, name }) => [id, name]));
-      return { names, ids: new Set(names.keys()), counts: createMatchupCounts() };
+      const names = new Map(report.pokemon.map(({ id, name }) => [id, name]));
+      const opponents = new Set(report.pokemon.slice(0, matchupOpponentLimit).map(({ id }) => id));
+      return { names, ids: new Set(names.keys()), opponents, counts: createMatchupCounts() };
     }));
     scopes.set(scope.id, formats);
   }
@@ -1086,7 +1087,7 @@ async function writeMatchupReports(index) {
     const formats = [rosterMatchResults(standings, pairings, normalizePokemon),
       rosterMatchResults(standings, pairings, (pokemon) => separateMegaPokemon(normalizePokemon(pokemon)))];
     for (const { id } of [fullReportScope, ...tournamentReportScopes(tournament)]) {
-      scopes.get(id)?.forEach(({ ids, counts }, i) => countRosterMatchups(counts, formats[i], ids));
+      scopes.get(id)?.forEach(({ ids, opponents, counts }, i) => countRosterMatchups(counts, formats[i], ids, opponents));
     }
   }
   await mkdir(matchupDir, { recursive: true });
