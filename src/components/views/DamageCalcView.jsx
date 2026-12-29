@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, Calculator, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { BarChart3, Calculator, ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
 import { toID } from '../../vendor/champions-calc';
 import { calculateChampionsDamage, championsDamageGeneration as generation, defaultBattleModifiers, getChampionsDamageStats,
   getDamageRollTotals, statusOptions, terrainOptions, weatherOptions } from '../../data/championsDamage';
@@ -19,6 +19,8 @@ import { formatPascalCase } from '../../utils/format';
 import { NameWithSprite } from '../common/NameWithSprite';
 import { useViewParams } from '../../hooks/useViewParams';
 import { useMetaScope } from '../../hooks/MetaScopeContext';
+import { DamageCalcAddTeamDialog } from '../common/DamageCalcAddTeamDialog';
+import { makeDamageCalcMember } from '../../data/teamBuilder';
 
 const CHAMPIONS_MAX_STAT_POINTS = 32;
 const CHAMPIONS_TOTAL_STAT_POINTS = 66;
@@ -937,18 +939,30 @@ function makeDefensiveMetaMatchup(config, metaEntries) {
   };
 }
 
-function SelectField({ id, label, onChange, options, value }) {
+const weatherDescriptions = {
+  '': 'No weather effects are active.',
+  Sun: 'Fire-type moves deal 50% more damage and Water-type moves deal half damage. Pokemon cannot freeze.',
+  Rain: 'Water-type moves deal 50% more damage and Fire-type moves deal half damage.',
+  Sand: 'Rock-type Pokemon gain 50% Special Defense. At the end of each turn, Pokemon without a Rock, Ground, or Steel type lose 1/16 of their maximum HP unless protected from sandstorm damage.',
+  Snow: 'Ice-type Pokemon gain 50% Defense. Snow does not cause end-of-turn damage.',
+};
+
+function SelectField({ id, label, onChange, options, value, description }) {
   return (
-    <label className="damage-calc-field" htmlFor={id}>
-      <span>{label}</span>
-      <select id={id} onChange={(event) => onChange(event.target.value)} value={value}>
-        {options.map((option) => (
-          <option key={option || 'none'} value={option}>
-            {option || 'None'}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className={description ? 'damage-calc-weather-picker' : undefined}>
+      <label className="damage-calc-field" htmlFor={id}>
+        <span>{label}</span>
+        <select id={id} onChange={(event) => onChange(event.target.value)} value={value}>
+          {options.map((option) => (
+            <option key={option || 'none'} value={option}>
+              {option || 'None'}
+            </option>
+          ))}
+        </select>
+      </label>
+      {description && <ChampionsDescription kind="weather" name={value || 'none'} label={value ? (value === 'Sand' ? 'Sandstorm' : value) : 'No weather'}
+        content={<span>{description}</span>} />}
+    </div>
   );
 }
 
@@ -1522,8 +1536,23 @@ function MetaAnalysisModal({ config, field, onClose }) {
 }
 
 function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, opponent, analysisOpen, onOpenAnalysis, onCloseAnalysis }) {
+  const { activeScope } = useMetaScope();
+  const [teamMember, setTeamMember] = useState(null);
+  const [teamStatus, setTeamStatus] = useState(null);
   const abilityOptions = getAbilitiesForSpecies(config.species);
   const itemOptionsForSpecies = getItemOptionsForSpecies(config.species);
+
+  function openTeamPicker(event) {
+    event.currentTarget.focus({ preventScroll: true });
+    setTeamStatus(null);
+    try {
+      const member = makeDamageCalcMember(config, getSpeciesRecord(config.species)?.calcName, activeScope);
+      if (!member) throw new Error('Unsupported Pokemon');
+      setTeamMember(member);
+    } catch {
+      setTeamStatus({ error: true, text: 'This set could not be added to Team Builder.' });
+    }
+  }
 
   function updateField(field, value) {
     onChange((current) => {
@@ -1631,13 +1660,25 @@ function PokemonPanel({ config, field, id, moveOptionsForSpecies, onChange, oppo
 
       <hr className="damage-calc-divider" />
 
-      <button className="damage-calc-meta-button" aria-haspopup="dialog" type="button" onClick={(event) => {
-        event.currentTarget.focus({ preventScroll: true });
-        onOpenAnalysis();
-      }}>
-        <BarChart3 size={16} aria-hidden="true" />
-        Meta Analysis
-      </button>
+      <div className="damage-calc-card-actions">
+        <button className="damage-calc-meta-button" aria-haspopup="dialog" type="button" onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          onOpenAnalysis();
+        }}>
+          <BarChart3 size={16} aria-hidden="true" />
+          Meta Analysis
+        </button>
+        <button className="damage-calc-meta-button damage-calc-add-team-button" aria-haspopup="dialog" type="button"
+          aria-label={`Add ${config.species} to Team`} onClick={openTeamPicker}>
+          <Plus size={16} aria-hidden="true" />Add to Team
+        </button>
+      </div>
+      {teamStatus && <p className="damage-calc-team-status" role={teamStatus.error ? 'alert' : 'status'}>{teamStatus.text}</p>}
+      {teamMember && <DamageCalcAddTeamDialog member={teamMember} name={config.species} itemChanged={toID(teamMember.item) !== toID(config.item)}
+        onClose={() => setTeamMember(null)} onSave={(team) => {
+          setTeamStatus({ text: `Added ${config.species} to ${team}.` });
+          setTeamMember(null);
+        }} />}
 
       {analysisOpen ? (
         <MetaAnalysisModal config={config} field={field} onClose={onCloseAnalysis} />
@@ -1833,7 +1874,7 @@ export function DamageCalcView() {
           {rawTransfer && !transferResult?.config && <p className="set-transfer__warning" role="status">This set could not be loaded in Damage Calc.</p>}
           <div className="damage-calc__field-controls" role="group" aria-label="Battlefield">
             <SelectField id="damage-calc-weather" label="Weather" onChange={(value) => updateField('weather', value)}
-              options={weatherOptions} value={field.weather} />
+              options={weatherOptions} value={field.weather} description={weatherDescriptions[field.weather]} />
             <SelectField id="damage-calc-terrain" label="Terrain" onChange={(value) => updateField('terrain', value)}
               options={terrainOptions} value={field.terrain} />
           </div>

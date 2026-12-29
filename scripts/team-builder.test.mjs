@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildTeamCatalog, exportShowdown, getMemberStats, getWorstMatchups, importTeams, makeMember, makeTeam, makeTransferredMember, readLibrary, storageKey, teamBackup, teamCoverage } from '../src/data/teamBuilder.js';
+import { buildTeamCatalog, exportShowdown, getMemberStats, getWorstMatchups, importTeams, makeDamageCalcMember, makeMember, makeTeam, makeTransferredMember, readLibrary, saveDamageCalcMember, storageKey, teamBackup, teamCoverage, writeLibrary } from '../src/data/teamBuilder.js';
 
 const catalog = buildTeamCatalog({
   learnsets: { species: { raichu: [0], raichumegay: 'raichu', rillaboom: [0, 1], indeedeef: [0] }, moves: ['protect', 'woodhammer'] },
@@ -38,6 +38,49 @@ test('transferred Mega keeps its reported base ability and its published spread 
   assert.equal(member.spreadOrigin, 'published');
   assert.equal(member.points.spa, 32);
   assert.deepEqual(importTeams(teamBackup([makeTeam('Imported', [member])]), catalog)[0].slots[0], member);
+});
+
+test('Damage Calc sets save into the selected team without changing battle settings or other teams', () => {
+  const stored = new Map();
+  const storage = { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, value) };
+  const active = makeTeam('Active');
+  const target = makeTeam('Destination', [makeMember(catalog, catalog.byId.get('rillaboom'))]);
+  writeLibrary(storage, { teams: [active, target], active: active.id });
+  const member = makeDamageCalcMember({
+    ability: 'Static', item: '', moves: ['Protect', '', 'Thunderbolt', ''], nature: 'Timid',
+    statPoints: { spa: 32, spe: 32 }, boosts: { spe: 2 }, battleModifiers: { status: 'brn' },
+  }, 'Raichu', { id: 'full' });
+  assert.equal(member.item, '');
+  assert.equal(member.ability, 'Static');
+  assert.equal(member.nature, 'Timid');
+  assert.equal(member.points.spe, 32);
+  assert.equal(member.spreadOrigin, 'edited');
+  assert.equal(member.boosts, undefined);
+  assert.equal(member.battleModifiers, undefined);
+  saveDamageCalcMember(storage, target.id, member, 'Raichu');
+  const saved = readLibrary(storage);
+  assert.equal(saved.active, active.id);
+  assert.deepEqual(saved.teams[0], active);
+  assert.deepEqual(saved.teams[1].slots[0], target.slots[0]);
+  assert.deepEqual(saved.teams[1].slots[1], member);
+  const before = stored.get(storageKey);
+  const mega = makeDamageCalcMember({ ...member, ability: 'No Guard', statPoints: member.points }, 'Raichu-Mega-Y');
+  assert.equal(mega.species, 'raichumegay');
+  assert.equal(mega.item, 'Raichunite Y');
+  assert.equal(mega.ability, '');
+  assert.throws(() => saveDamageCalcMember(storage, target.id, mega, 'Mega Raichu Y'), /duplicate species/i);
+  assert.throws(() => saveDamageCalcMember(storage, 'missing', member, 'Raichu'), /no longer available/i);
+  assert.equal(stored.get(storageKey), before);
+  assert.equal(saveDamageCalcMember(storage, '', mega, 'Mega Raichu Y').slots[0].species, mega.species);
+});
+
+test('Damage Calc does not overwrite a full or unreadable saved team', () => {
+  const member = makeDamageCalcMember({ item: '', moves: [], statPoints: {}, nature: 'Serious' }, 'Raichu');
+  const full = makeTeam('Full', Array(6).fill(member));
+  const storage = { getItem: () => JSON.stringify({ version: 1, teams: [full], active: full.id }),
+    setItem: () => assert.fail('Full teams must not be overwritten') };
+  assert.throws(() => saveDamageCalcMember(storage, full.id, member, 'Raichu'), /full/i);
+  assert.throws(() => saveDamageCalcMember({ ...storage, getItem: () => '{' }, '', member, 'Raichu'));
 });
 
 test('Showdown text round-trips an estimated HP-boosting Champions nature', () => {

@@ -18,6 +18,8 @@ export { getChampionsBaseStats, maxPerStat, maxPoints, totalPoints } from './cha
 export const matchupOpponentLimit = 50;
 export const statLabels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
 export const generation = Generations.get(9);
+const megaStonesBySpecies = new Map([...generation.items].flatMap((item) =>
+  Object.values(item.megaStone ?? {}).map((name) => [toID(name), item])));
 export const natures = [...generation.natures, ...customNatureOptions].sort((a, b) => a.name.localeCompare(b.name));
 const blankPoints = () => Object.fromEntries(spreadStats.map((stat) => [stat, 0]));
 const asText = (value, max = 100) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -55,6 +57,51 @@ export function readLibrary(storage) {
   const saved = JSON.parse(raw);
   if (saved.version !== 1 || !Array.isArray(saved.teams) || !saved.teams.length) throw new Error('Saved teams could not be read.');
   return { teams: saved.teams.map((team) => cleanTeam(team, asText(team.id))), active: asText(saved.active) };
+}
+
+export function writeLibrary(storage, { teams, active }) {
+  const saved = JSON.stringify({ version: 1, teams, active });
+  if (storage.getItem(storageKey) !== saved) storage.setItem(storageKey, saved);
+}
+
+export function makeDamageCalcMember(config, calcName, scope) {
+  const { species, item } = resolveTransferSpecies({ species: calcName, item: config.item },
+    (name) => generation.species.get(toID(name)), generation);
+  if (!species || species.isNonstandard) return null;
+  const megaStone = megaStonesBySpecies.get(species.id);
+  const ability = megaStone && Object.values(species.abilities ?? {}).some((name) => toID(name) === toID(config.ability))
+    ? '' : config.ability;
+  return cleanMember({
+    ...config, species: species.id, item: megaStone ? megaStone.name : item?.name ?? config.item, ability,
+    points: config.statPoints, spreadOrigin: config.spreadOrigin ?? 'edited', spreadScope: config.spreadScope ?? scope,
+  });
+}
+
+function speciesClauseKey(id) {
+  const species = generation.species.get(toID(id));
+  return toID(species?.baseSpecies ?? species?.name ?? id);
+}
+
+export function teamDestinationBlocker(team, member) {
+  if (team.slots.every(Boolean)) return 'Full';
+  if (team.slots.some((entry) => entry && speciesClauseKey(entry.species) === speciesClauseKey(member.species))) {
+    return 'Duplicate species';
+  }
+  return '';
+}
+
+export function saveDamageCalcMember(storage, teamId, member, name) {
+  const { teams, active } = readLibrary(storage) ?? { teams: [], active: '' };
+  const clean = cleanMember(member);
+  const target = teamId ? teams.find(({ id }) => id === teamId) : makeTeam(`${name.slice(0, 59)} Team`);
+  if (!target) throw new Error('That team is no longer available.');
+  const blocker = teamDestinationBlocker(target, clean);
+  if (blocker) throw new Error(`Cannot add to ${target.name}: ${blocker.toLowerCase()}.`);
+  const slot = target.slots.indexOf(null);
+  const next = { ...target, slots: target.slots.map((entry, index) => index === slot ? clean : entry) };
+  writeLibrary(storage, { teams: teamId ? teams.map((team) => team.id === teamId ? next : team) : [...teams, next],
+    active: active || next.id });
+  return next;
 }
 
 export function getMemberStats(species, member) {

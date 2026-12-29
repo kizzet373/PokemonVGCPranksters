@@ -588,12 +588,45 @@
   }
 }
 
+.damage-calc-weather-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px;
+
+  > .champions-description { margin-bottom: 5px; }
+}
+
+.damage-calc-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.damage-calc-team-status {
+  margin: 0;
+  color: #9fe8d6;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+
+  &[role='alert'] { color: #ffc3c5; }
+}
+
+.damage-calc-add-team-dialog {
+  width: min(420px, calc(100% - 24px));
+
+  .tb-actions { justify-content: flex-end; }
+  p { margin: 0; }
+  .tb-field select { min-width: 0; width: 100%; }
+}
+
 .damage-calc-meta-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   width: 100%;
+  padding-inline: 5px;
   min-height: 38px;
   border: 1px solid #5b8fcb;
   border-radius: $radius-sm;
@@ -618,6 +651,14 @@
     outline: none;
     transform: translateY(-1px);
   }
+}
+
+.damage-calc-meta-button.damage-calc-add-team-button {
+  border-color: #3b5c7c;
+  background: #102b45;
+  box-shadow: none;
+
+  &:hover, &:focus-visible { border-color: #8fc4ff; background: #1c466d; }
 }
 
 .damage-calc-modal__card {

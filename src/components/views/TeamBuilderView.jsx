@@ -6,7 +6,7 @@ import { loadChampionsSpreads, loadRawDocument, loadScopeMoveUsage, loadStanding
 import { spreadStats } from '../../data/championsSpreads';
 import {
   buildTeamCatalog, exportShowdown, generation, getMemberStats, getWorstMatchups, importTeams, makeMember, makeScoutedOpponent, makeTeam, makeTransferredMember, matchupOpponentLimit, maxPerStat, maxPoints, moveOptions,
-  natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints,
+  natures, readLibrary, statLabels, storageKey, teamBackup, teamCoverage, totalPoints, writeLibrary,
 } from '../../data/teamBuilder';
 import { getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { formatPascalCase, formatScopeLabel } from '../../utils/format';
@@ -455,10 +455,22 @@ export function TeamBuilderView() {
   useEffect(() => {
     if (library.storageBlocked) return;
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ version: 1, teams: library.teams, active: library.active }));
+      writeLibrary(window.localStorage, library);
       setStorageError(false);
     } catch { setStorageError(true); }
   }, [library]);
+
+  useEffect(() => {
+    function readSavedTeams(event) {
+      if (event.key !== storageKey || !event.newValue) return;
+      try {
+        const saved = readLibrary(window.localStorage);
+        if (saved) setLibrary(saved);
+      } catch { setStorageError(true); }
+    }
+    window.addEventListener('storage', readSavedTeams);
+    return () => window.removeEventListener('storage', readSavedTeams);
+  }, []);
 
   useEffect(() => {
     if (!catalog || !scout) return;
