@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T12:55:50.622Z",
+  "generatedAt": "2026-12-29T12:14:00.291Z",
   "source": {
     "usageFile": "public/data/usage-stats/pokemon/full.json",
     "standingsIndexFile": "public/data/standings-index.json",
@@ -2271,6 +2271,29 @@
       }
     },
     {
+      "name": "regieleki",
+      "pokeApiId": 894,
+      "pokeApiName": "regieleki",
+      "typing": [
+        "electric"
+      ],
+      "abilities": [
+        {
+          "name": "transistor",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 50,
+        "specialAttack": 100,
+        "specialDefense": 50,
+        "speed": 200
+      }
+    },
+    {
       "name": "lycanroc dusk",
       "pokeApiId": 10152,
       "pokeApiName": "lycanroc-dusk",
@@ -2320,29 +2343,6 @@
         "specialAttack": 81,
         "specialDefense": 70,
         "speed": 123
-      }
-    },
-    {
-      "name": "regieleki",
-      "pokeApiId": 894,
-      "pokeApiName": "regieleki",
-      "typing": [
-        "electric"
-      ],
-      "abilities": [
-        {
-          "name": "transistor",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 80,
-        "attack": 100,
-        "defense": 50,
-        "specialAttack": 100,
-        "specialDefense": 50,
-        "speed": 200
       }
     },
     {
@@ -2479,30 +2479,6 @@
       }
     },
     {
-      "name": "hisuian zoroark",
-      "pokeApiId": 10239,
-      "pokeApiName": "zoroark-hisui",
-      "typing": [
-        "normal",
-        "ghost"
-      ],
-      "abilities": [
-        {
-          "name": "illusion",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 55,
-        "attack": 100,
-        "defense": 60,
-        "specialAttack": 125,
-        "specialDefense": 60,
-        "speed": 110
-      }
-    },
-    {
       "name": "mimikyu",
       "pokeApiId": 778,
       "pokeApiName": "mimikyu-disguised",
@@ -2524,6 +2500,30 @@
         "specialAttack": 50,
         "specialDefense": 105,
         "speed": 96
+      }
+    },
+    {
+      "name": "hisuian zoroark",
+      "pokeApiId": 10239,
+      "pokeApiName": "zoroark-hisui",
+      "typing": [
+        "normal",
+        "ghost"
+      ],
+      "abilities": [
+        {
+          "name": "illusion",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 55,
+        "attack": 100,
+        "defense": 60,
+        "specialAttack": 125,
+        "specialDefense": 60,
+        "speed": 110
       }
     },
     {
@@ -3773,6 +3773,39 @@
       }
     },
     {
+      "name": "dondozo",
+      "pokeApiId": 977,
+      "pokeApiName": "dondozo",
+      "typing": [
+        "water"
+      ],
+      "abilities": [
+        {
+          "name": "unaware",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "oblivious",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "water-veil",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 150,
+        "attack": 100,
+        "defense": 115,
+        "specialAttack": 65,
+        "specialDefense": 65,
+        "speed": 35
+      }
+    },
+    {
       "name": "landorus [incarnate forme]",
       "pokeApiId": 645,
       "pokeApiName": "landorus-incarnate",
@@ -3802,30 +3835,6 @@
       }
     },
     {
-      "name": "brute bonnet",
-      "pokeApiId": 986,
-      "pokeApiName": "brute-bonnet",
-      "typing": [
-        "grass",
-        "dark"
-      ],
-      "abilities": [
-        {
-          "name": "protosynthesis",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 111,
-        "attack": 127,
-        "defense": 99,
-        "specialAttack": 79,
-        "specialDefense": 99,
-        "speed": 55
-      }
-    },
-    {
       "name": "latias",
       "pokeApiId": 380,
       "pokeApiName": "latias",
@@ -3847,6 +3856,30 @@
         "specialAttack": 110,
         "specialDefense": 130,
         "speed": 110
+      }
+    },
+    {
+      "name": "brute bonnet",
+      "pokeApiId": 986,
+      "pokeApiName": "brute-bonnet",
+      "typing": [
+        "grass",
+        "dark"
+      ],
+      "abilities": [
+        {
+          "name": "protosynthesis",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 111,
+        "attack": 127,
+        "defense": 99,
+        "specialAttack": 79,
+        "specialDefense": 99,
+        "speed": 55
       }
     },
     {
@@ -3909,39 +3942,6 @@
         "specialAttack": 100,
         "specialDefense": 80,
         "speed": 95
-      }
-    },
-    {
-      "name": "dondozo",
-      "pokeApiId": 977,
-      "pokeApiName": "dondozo",
-      "typing": [
-        "water"
-      ],
-      "abilities": [
-        {
-          "name": "unaware",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "oblivious",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "water-veil",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 150,
-        "attack": 100,
-        "defense": 115,
-        "specialAttack": 65,
-        "specialDefense": 65,
-        "speed": 35
       }
     },
     {
@@ -4901,40 +4901,6 @@
       }
     },
     {
-      "name": "rhyperior",
-      "pokeApiId": 464,
-      "pokeApiName": "rhyperior",
-      "typing": [
-        "ground",
-        "rock"
-      ],
-      "abilities": [
-        {
-          "name": "lightning-rod",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "solid-rock",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "reckless",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 115,
-        "attack": 140,
-        "defense": 130,
-        "specialAttack": 55,
-        "specialDefense": 55,
-        "speed": 40
-      }
-    },
-    {
       "name": "malamar",
       "pokeApiId": 687,
       "pokeApiName": "malamar",
@@ -4966,6 +4932,40 @@
         "specialAttack": 68,
         "specialDefense": 75,
         "speed": 73
+      }
+    },
+    {
+      "name": "rhyperior",
+      "pokeApiId": 464,
+      "pokeApiName": "rhyperior",
+      "typing": [
+        "ground",
+        "rock"
+      ],
+      "abilities": [
+        {
+          "name": "lightning-rod",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "solid-rock",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "reckless",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 115,
+        "attack": 140,
+        "defense": 130,
+        "specialAttack": 55,
+        "specialDefense": 55,
+        "speed": 40
       }
     },
     {
@@ -5502,6 +5502,30 @@
       }
     },
     {
+      "name": "terrakion",
+      "pokeApiId": 639,
+      "pokeApiName": "terrakion",
+      "typing": [
+        "rock",
+        "fighting"
+      ],
+      "abilities": [
+        {
+          "name": "justified",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 91,
+        "attack": 129,
+        "defense": 90,
+        "specialAttack": 72,
+        "specialDefense": 90,
+        "speed": 108
+      }
+    },
+    {
       "name": "zacian",
       "pokeApiId": 888,
       "pokeApiName": "zacian",
@@ -5553,53 +5577,6 @@
       }
     },
     {
-      "name": "terrakion",
-      "pokeApiId": 639,
-      "pokeApiName": "terrakion",
-      "typing": [
-        "rock",
-        "fighting"
-      ],
-      "abilities": [
-        {
-          "name": "justified",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 91,
-        "attack": 129,
-        "defense": 90,
-        "specialAttack": 72,
-        "specialDefense": 90,
-        "speed": 108
-      }
-    },
-    {
-      "name": "cofagrigus",
-      "pokeApiId": 563,
-      "pokeApiName": "cofagrigus",
-      "typing": [
-        "ghost"
-      ],
-      "abilities": [
-        {
-          "name": "mummy",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 58,
-        "attack": 50,
-        "defense": 145,
-        "specialAttack": 95,
-        "specialDefense": 105,
-        "speed": 30
-      }
-    },
-    {
       "name": "infernape",
       "pokeApiId": 392,
       "pokeApiName": "infernape",
@@ -5626,6 +5603,29 @@
         "specialAttack": 104,
         "specialDefense": 71,
         "speed": 108
+      }
+    },
+    {
+      "name": "cofagrigus",
+      "pokeApiId": 563,
+      "pokeApiName": "cofagrigus",
+      "typing": [
+        "ghost"
+      ],
+      "abilities": [
+        {
+          "name": "mummy",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 58,
+        "attack": 50,
+        "defense": 145,
+        "specialAttack": 95,
+        "specialDefense": 105,
+        "speed": 30
       }
     },
     {
@@ -5881,6 +5881,35 @@
       }
     },
     {
+      "name": "tatsugiri droopy form",
+      "pokeApiId": 10258,
+      "pokeApiName": "tatsugiri-droopy",
+      "typing": [
+        "dragon",
+        "water"
+      ],
+      "abilities": [
+        {
+          "name": "commander",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "storm-drain",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 68,
+        "attack": 50,
+        "defense": 60,
+        "specialAttack": 120,
+        "specialDefense": 95,
+        "speed": 82
+      }
+    },
+    {
       "name": "quaquaval",
       "pokeApiId": 914,
       "pokeApiName": "quaquaval",
@@ -5997,35 +6026,6 @@
       }
     },
     {
-      "name": "tatsugiri droopy form",
-      "pokeApiId": 10258,
-      "pokeApiName": "tatsugiri-droopy",
-      "typing": [
-        "dragon",
-        "water"
-      ],
-      "abilities": [
-        {
-          "name": "commander",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "storm-drain",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 68,
-        "attack": 50,
-        "defense": 60,
-        "specialAttack": 120,
-        "specialDefense": 95,
-        "speed": 82
-      }
-    },
-    {
       "name": "toxtricity",
       "pokeApiId": 849,
       "pokeApiName": "toxtricity-amped",
@@ -6060,30 +6060,6 @@
       }
     },
     {
-      "name": "iron bundle",
-      "pokeApiId": 991,
-      "pokeApiName": "iron-bundle",
-      "typing": [
-        "ice",
-        "water"
-      ],
-      "abilities": [
-        {
-          "name": "quark-drive",
-          "isHidden": false,
-          "slot": 1
-        }
-      ],
-      "baseStats": {
-        "hp": 56,
-        "attack": 80,
-        "defense": 114,
-        "specialAttack": 124,
-        "specialDefense": 60,
-        "speed": 136
-      }
-    },
-    {
       "name": "scolipede",
       "pokeApiId": 545,
       "pokeApiName": "scolipede",
@@ -6115,6 +6091,30 @@
         "specialAttack": 55,
         "specialDefense": 69,
         "speed": 112
+      }
+    },
+    {
+      "name": "iron bundle",
+      "pokeApiId": 991,
+      "pokeApiName": "iron-bundle",
+      "typing": [
+        "ice",
+        "water"
+      ],
+      "abilities": [
+        {
+          "name": "quark-drive",
+          "isHidden": false,
+          "slot": 1
+        }
+      ],
+      "baseStats": {
+        "hp": 56,
+        "attack": 80,
+        "defense": 114,
+        "specialAttack": 124,
+        "specialDefense": 60,
+        "speed": 136
       }
     },
     {
@@ -6240,6 +6240,40 @@
       }
     },
     {
+      "name": "flamigo",
+      "pokeApiId": 973,
+      "pokeApiName": "flamigo",
+      "typing": [
+        "flying",
+        "fighting"
+      ],
+      "abilities": [
+        {
+          "name": "scrappy",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "tangled-feet",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "costar",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 82,
+        "attack": 115,
+        "defense": 74,
+        "specialAttack": 75,
+        "specialDefense": 64,
+        "speed": 90
+      }
+    },
+    {
       "name": "ogerpon [wellspring mask]",
       "pokeApiId": 10273,
       "pokeApiName": "ogerpon-wellspring-mask",
@@ -6293,37 +6327,32 @@
       }
     },
     {
-      "name": "flamigo",
-      "pokeApiId": 973,
-      "pokeApiName": "flamigo",
+      "name": "aurorus",
+      "pokeApiId": 699,
+      "pokeApiName": "aurorus",
       "typing": [
-        "flying",
-        "fighting"
+        "rock",
+        "ice"
       ],
       "abilities": [
         {
-          "name": "scrappy",
+          "name": "refrigerate",
           "isHidden": false,
           "slot": 1
         },
         {
-          "name": "tangled-feet",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "costar",
+          "name": "snow-warning",
           "isHidden": true,
           "slot": 3
         }
       ],
       "baseStats": {
-        "hp": 82,
-        "attack": 115,
-        "defense": 74,
-        "specialAttack": 75,
-        "specialDefense": 64,
-        "speed": 90
+        "hp": 123,
+        "attack": 77,
+        "defense": 72,
+        "specialAttack": 99,
+        "specialDefense": 92,
+        "speed": 58
       }
     },
     {
@@ -6353,6 +6382,34 @@
         "specialAttack": 92,
         "specialDefense": 108,
         "speed": 35
+      }
+    },
+    {
+      "name": "zangoose",
+      "pokeApiId": 335,
+      "pokeApiName": "zangoose",
+      "typing": [
+        "normal"
+      ],
+      "abilities": [
+        {
+          "name": "immunity",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "toxic-boost",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 73,
+        "attack": 115,
+        "defense": 60,
+        "specialAttack": 60,
+        "specialDefense": 60,
+        "speed": 90
       }
     },
     {
@@ -6387,63 +6444,6 @@
         "specialAttack": 105,
         "specialDefense": 75,
         "speed": 65
-      }
-    },
-    {
-      "name": "zangoose",
-      "pokeApiId": 335,
-      "pokeApiName": "zangoose",
-      "typing": [
-        "normal"
-      ],
-      "abilities": [
-        {
-          "name": "immunity",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "toxic-boost",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 73,
-        "attack": 115,
-        "defense": 60,
-        "specialAttack": 60,
-        "specialDefense": 60,
-        "speed": 90
-      }
-    },
-    {
-      "name": "aurorus",
-      "pokeApiId": 699,
-      "pokeApiName": "aurorus",
-      "typing": [
-        "rock",
-        "ice"
-      ],
-      "abilities": [
-        {
-          "name": "refrigerate",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "snow-warning",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 123,
-        "attack": 77,
-        "defense": 72,
-        "specialAttack": 99,
-        "specialDefense": 92,
-        "speed": 58
       }
     },
     {
@@ -6629,6 +6629,34 @@
       }
     },
     {
+      "name": "regice",
+      "pokeApiId": 378,
+      "pokeApiName": "regice",
+      "typing": [
+        "ice"
+      ],
+      "abilities": [
+        {
+          "name": "clear-body",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "ice-body",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 50,
+        "defense": 100,
+        "specialAttack": 100,
+        "specialDefense": 200,
+        "speed": 50
+      }
+    },
+    {
       "name": "reuniclus",
       "pokeApiId": 579,
       "pokeApiName": "reuniclus",
@@ -6688,34 +6716,6 @@
         "specialAttack": 75,
         "specialDefense": 85,
         "speed": 56
-      }
-    },
-    {
-      "name": "regice",
-      "pokeApiId": 378,
-      "pokeApiName": "regice",
-      "typing": [
-        "ice"
-      ],
-      "abilities": [
-        {
-          "name": "clear-body",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "ice-body",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 80,
-        "attack": 50,
-        "defense": 100,
-        "specialAttack": 100,
-        "specialDefense": 200,
-        "speed": 50
       }
     },
     {
@@ -6842,6 +6842,34 @@
       }
     },
     {
+      "name": "registeel",
+      "pokeApiId": 379,
+      "pokeApiName": "registeel",
+      "typing": [
+        "steel"
+      ],
+      "abilities": [
+        {
+          "name": "clear-body",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "light-metal",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 75,
+        "defense": 150,
+        "specialAttack": 75,
+        "specialDefense": 150,
+        "speed": 50
+      }
+    },
+    {
       "name": "alolan raichu",
       "pokeApiId": 10100,
       "pokeApiName": "raichu-alola",
@@ -6897,34 +6925,6 @@
         "specialAttack": 60,
         "specialDefense": 70,
         "speed": 40
-      }
-    },
-    {
-      "name": "registeel",
-      "pokeApiId": 379,
-      "pokeApiName": "registeel",
-      "typing": [
-        "steel"
-      ],
-      "abilities": [
-        {
-          "name": "clear-body",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "light-metal",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 80,
-        "attack": 75,
-        "defense": 150,
-        "specialAttack": 75,
-        "specialDefense": 150,
-        "speed": 50
       }
     },
     {
@@ -7023,40 +7023,6 @@
       }
     },
     {
-      "name": "barbaracle",
-      "pokeApiId": 689,
-      "pokeApiName": "barbaracle",
-      "typing": [
-        "rock",
-        "water"
-      ],
-      "abilities": [
-        {
-          "name": "tough-claws",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "sniper",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "pickpocket",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 72,
-        "attack": 105,
-        "defense": 115,
-        "specialAttack": 54,
-        "specialDefense": 86,
-        "speed": 68
-      }
-    },
-    {
       "name": "mr. mime",
       "pokeApiId": 122,
       "pokeApiName": "mr-mime",
@@ -7088,6 +7054,40 @@
         "specialAttack": 100,
         "specialDefense": 120,
         "speed": 90
+      }
+    },
+    {
+      "name": "barbaracle",
+      "pokeApiId": 689,
+      "pokeApiName": "barbaracle",
+      "typing": [
+        "rock",
+        "water"
+      ],
+      "abilities": [
+        {
+          "name": "tough-claws",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "sniper",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "pickpocket",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 72,
+        "attack": 105,
+        "defense": 115,
+        "specialAttack": 54,
+        "specialDefense": 86,
+        "speed": 68
       }
     },
     {
@@ -8137,35 +8137,6 @@
       }
     },
     {
-      "name": "decidueye",
-      "pokeApiId": 724,
-      "pokeApiName": "decidueye",
-      "typing": [
-        "grass",
-        "ghost"
-      ],
-      "abilities": [
-        {
-          "name": "overgrow",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "long-reach",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 78,
-        "attack": 107,
-        "defense": 75,
-        "specialAttack": 100,
-        "specialDefense": 100,
-        "speed": 70
-      }
-    },
-    {
       "name": "emolga",
       "pokeApiId": 587,
       "pokeApiName": "emolga",
@@ -8192,6 +8163,35 @@
         "specialAttack": 75,
         "specialDefense": 60,
         "speed": 103
+      }
+    },
+    {
+      "name": "decidueye",
+      "pokeApiId": 724,
+      "pokeApiName": "decidueye",
+      "typing": [
+        "grass",
+        "ghost"
+      ],
+      "abilities": [
+        {
+          "name": "overgrow",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "long-reach",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 78,
+        "attack": 107,
+        "defense": 75,
+        "specialAttack": 100,
+        "specialDefense": 100,
+        "speed": 70
       }
     },
     {
@@ -8259,6 +8259,40 @@
         "specialAttack": 85,
         "specialDefense": 50,
         "speed": 45
+      }
+    },
+    {
+      "name": "appletun",
+      "pokeApiId": 842,
+      "pokeApiName": "appletun",
+      "typing": [
+        "grass",
+        "dragon"
+      ],
+      "abilities": [
+        {
+          "name": "ripen",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "gluttony",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "thick-fat",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 110,
+        "attack": 85,
+        "defense": 80,
+        "specialAttack": 100,
+        "specialDefense": 80,
+        "speed": 30
       }
     },
     {
@@ -8355,40 +8389,6 @@
         "specialAttack": 73,
         "specialDefense": 83,
         "speed": 55
-      }
-    },
-    {
-      "name": "appletun",
-      "pokeApiId": 842,
-      "pokeApiName": "appletun",
-      "typing": [
-        "grass",
-        "dragon"
-      ],
-      "abilities": [
-        {
-          "name": "ripen",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "gluttony",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "thick-fat",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 110,
-        "attack": 85,
-        "defense": 80,
-        "specialAttack": 100,
-        "specialDefense": 80,
-        "speed": 30
       }
     },
     {
@@ -9261,6 +9261,39 @@
       }
     },
     {
+      "name": "garbodor",
+      "pokeApiId": 569,
+      "pokeApiName": "garbodor",
+      "typing": [
+        "poison"
+      ],
+      "abilities": [
+        {
+          "name": "stench",
+          "isHidden": false,
+          "slot": 1
+        },
+        {
+          "name": "weak-armor",
+          "isHidden": false,
+          "slot": 2
+        },
+        {
+          "name": "aftermath",
+          "isHidden": true,
+          "slot": 3
+        }
+      ],
+      "baseStats": {
+        "hp": 80,
+        "attack": 95,
+        "defense": 82,
+        "specialAttack": 60,
+        "specialDefense": 82,
+        "speed": 75
+      }
+    },
+    {
       "name": "polteageist",
       "pokeApiId": 855,
       "pokeApiName": "polteageist",
@@ -9362,39 +9395,6 @@
         "specialAttack": 65,
         "specialDefense": 90,
         "speed": 102
-      }
-    },
-    {
-      "name": "garbodor",
-      "pokeApiId": 569,
-      "pokeApiName": "garbodor",
-      "typing": [
-        "poison"
-      ],
-      "abilities": [
-        {
-          "name": "stench",
-          "isHidden": false,
-          "slot": 1
-        },
-        {
-          "name": "weak-armor",
-          "isHidden": false,
-          "slot": 2
-        },
-        {
-          "name": "aftermath",
-          "isHidden": true,
-          "slot": 3
-        }
-      ],
-      "baseStats": {
-        "hp": 80,
-        "attack": 95,
-        "defense": 82,
-        "specialAttack": 60,
-        "specialDefense": 82,
-        "speed": 75
       }
     },
     {
