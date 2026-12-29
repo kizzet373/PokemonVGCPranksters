@@ -4,13 +4,14 @@ import { loadPokemonResults, loadStandings } from '../../data/reportDataClient';
 import { getPokemonSprite } from '../../utils/assets';
 import { formatDate, formatNumber, formatPascalCase, formatTournamentFormat, recordLabel } from '../../utils/format';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
+import { PokemonDetailsButton } from '../common/PokemonDetailsButton';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { makeSetTransfer } from '../../data/setTransfer';
 import { SetTransferActions } from '../common/SetTransferActions';
 import { ScoutTeamLink } from '../common/ScoutTeamLink';
 
-function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonId }) {
+function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonId, onOpenPokemon }) {
   const tournamentId = tournament.id;
   const [members, setMembers] = useState();
 
@@ -35,7 +36,8 @@ function ResultTeam({ tournament, standingIndex, player, placing, team, pokemonI
       const id = team[index];
       const label = resultPokemonName(id, name);
       return <li key={`${id}-${index}`} data-selected={id === pokemonId || undefined}>
-        <TournamentPokemonName pokemon={pokemon} id={id} label={label} />
+        <TournamentPokemonName pokemon={pokemon} id={id} label={label}
+          onOpen={id && id !== pokemonId ? () => onOpenPokemon(id) : undefined} />
         <TournamentPokemonLoadout item={item} ability={ability} />
         {attacks?.length > 0 && <div className="pokemon-result__moves">
           {attacks.map((move, i) => <ChampionsDescription key={`${move}-${i}`} kind="moves" name={move}>{formatPascalCase(move)}</ChampionsDescription>)}
@@ -51,7 +53,7 @@ function resultPokemonName(id, fallback) {
   return formatPascalCase(mega ? ['mega', mega[1], mega[2]].filter(Boolean).join(' ') : fallback ?? id);
 }
 
-function PokemonResult({ result: { tournament, standingIndex, placing, player, record, team }, pokemonId }) {
+function PokemonResult({ result: { tournament, standingIndex, placing, player, record, team }, pokemonId, onOpenPokemon }) {
   const [expanded, setExpanded] = useState(false);
   return <details className="pokemon-result" onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary>
@@ -65,18 +67,20 @@ function PokemonResult({ result: { tournament, standingIndex, placing, player, r
         {team.map((id, index) => {
           const label = resultPokemonName(id);
           const sprite = getPokemonSprite(id);
-          return <span key={`${id}-${index}`} data-selected={id === pokemonId || undefined} title={label}>
-            {sprite ? <img src={sprite} alt={label} loading="lazy" /> : <abbr title={label}>{label.slice(0, 3)}</abbr>}
-          </span>;
+          const content = sprite ? <img src={sprite} alt={label} loading="lazy" /> : <abbr title={label}>{label.slice(0, 3)}</abbr>;
+          const key = `${id}-${index}`;
+          return id && id !== pokemonId
+            ? <PokemonDetailsButton key={key} label={label} onOpen={() => onOpenPokemon(id)}>{content}</PokemonDetailsButton>
+            : <span key={key} data-selected={id === pokemonId || undefined} title={label}>{content}</span>;
         })}
       </span>
       <ChevronDown size={16} aria-hidden="true" className="pokemon-result__chevron" />
     </summary>
-    {expanded && <ResultTeam tournament={tournament} standingIndex={standingIndex} team={team} pokemonId={pokemonId} player={player} placing={placing} />}
+    {expanded && <ResultTeam tournament={tournament} standingIndex={standingIndex} team={team} pokemonId={pokemonId} player={player} placing={placing} onOpenPokemon={onOpenPokemon} />}
   </details>;
 }
 
-export default function PokemonTopResults({ pokemonId, scopeId, separateMegas }) {
+export default function PokemonTopResults({ pokemonId, scopeId, separateMegas, onOpenPokemon }) {
   const [data, setData] = useState();
 
   useEffect(() => {
@@ -95,7 +99,7 @@ export default function PokemonTopResults({ pokemonId, scopeId, separateMegas })
   return <ol className="pokemon-results" aria-label="Best tournament finishes">
     {data.map((result) => (
       <li key={`${result.tournament.id}-${result.standingIndex}`}>
-        <PokemonResult result={result} pokemonId={pokemonId} />
+        <PokemonResult result={result} pokemonId={pokemonId} onOpenPokemon={onOpenPokemon} />
       </li>
     ))}
   </ol>;

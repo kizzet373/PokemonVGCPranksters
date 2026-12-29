@@ -6,6 +6,7 @@ import { formKey } from '../../data/pokemonSearch';
 import { formatPascalCase } from '../../utils/format';
 import { ChampionsDescription } from '../common/ChampionsDescription';
 import { NameWithSprite } from '../common/NameWithSprite';
+import { PokemonDetailsButton } from '../common/PokemonDetailsButton';
 import { RankPill } from '../common/RankPill';
 import { EffectValue, TypeEffectivenessGroups, TypeMatchupGroups } from '../common/TypeMatchupGroups';
 
@@ -24,7 +25,7 @@ function MatchupHit({ label, hit }) {
   </div>;
 }
 
-export default function PokemonTypeChart({ types, pokemon, opponents, statsByName }) {
+export default function PokemonTypeChart({ types, pokemon, opponents, statsByName, onOpenPokemon }) {
   const [chosenMove, setChosenMove] = useState('');
   const { moves, attacks, matchups } = useMemo(() => {
     const moves = commonMoveset(pokemon);
@@ -70,7 +71,9 @@ export default function PokemonTypeChart({ types, pokemon, opponents, statsByNam
         {matchups.map(({ opponent, types, incoming, outgoing }, index) => <li key={opponent.id ?? opponent.name}>
           <div className="pokemon-modal-type-chart__opponent">
             <RankPill>{index + 1}</RankPill>
-            <NameWithSprite kind="pokemon" id={opponent.id} name={opponent.name}><strong>{formatPascalCase(opponent.name)}</strong></NameWithSprite>
+            <PokemonDetailsButton label={formatPascalCase(opponent.name)} onOpen={() => onOpenPokemon(opponent.id)}>
+              <NameWithSprite kind="pokemon" id={opponent.id} name={opponent.name}><strong>{formatPascalCase(opponent.name)}</strong></NameWithSprite>
+            </PokemonDetailsButton>
             <span className="pokemon-modal-type-chart__types">
               {types.map((type) => <img key={type} src={getTypeIcon(type)} alt={formatPascalCase(type)} title={formatPascalCase(type)} width="16" height="16" />)}
             </span>

@@ -160,6 +160,11 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
     document.getElementById(`${id}-panel`)?.scrollTo({ top: 0 });
   }
 
+  function openPokemon(pokemonId) {
+    if (!pokemonId || pokemonId === pokemon.id) return;
+    updateParams({ detail: pokemonId, scope: scope?.id, tab: null }, { replace: true });
+  }
+
   return createPortal(
     <ModalShell
       ariaLabel={`${title} details`}
@@ -213,15 +218,15 @@ export function PokemonSetsModal({ pokemon, pokemonEntries = [], scope, onClose,
         </>}
       </> : tab === 'type-chart' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading matchups...</p>}>
-          <PokemonTypeChart types={types} pokemon={meta} opponents={pokemonEntries} statsByName={statsByName} />
+          <PokemonTypeChart types={types} pokemon={meta} opponents={pokemonEntries} statsByName={statsByName} onOpenPokemon={openPokemon} />
         </Suspense>
       ) : tab === 'matchup' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading tournament matchups...</p>}>
-          <PokemonTournamentMatchups pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} />
+          <PokemonTournamentMatchups pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} onOpenPokemon={openPokemon} />
         </Suspense>
       ) : tab === 'top-results' ? (
         <Suspense fallback={<p className="pokemon-learnset__empty" role="status">Loading results...</p>}>
-          <PokemonTopResults pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} />
+          <PokemonTopResults pokemonId={meta?.id ?? pokemon.id} scopeId={scope?.id} separateMegas={separateMegas} onOpenPokemon={openPokemon} />
         </Suspense>
       ) : <Suspense fallback={<p className="pokemon-learnset__empty">Loading learnset...</p>}>
         <PokemonLearnset moveIds={moves} loading={learnsets === undefined} />
