@@ -13,12 +13,12 @@ export function SpreadOrigin({ origin, scope }) {
   return <p className="spread-origin" data-origin={origin}>{label}{scopeLabel && <small>{scopeLabel}</small>}</p>;
 }
 
-export function SetTransferActions({ transfer, compact = false }) {
+export function SetTransferActions({ transfer, compact = false, hideNatureOnlyLabel = false }) {
   const { activeScope } = useMetaScope();
   const search = `?${new URLSearchParams({ ...(activeScope && { scope: activeScope.id }), set: JSON.stringify(transfer) })}`;
   const name = formatPascalCase(transfer.name ?? transfer.species);
   return <div className={`set-transfer${compact ? ' set-transfer--compact' : ''}`}>
-    <small>{setTransferLabel(transfer)}</small>
+    {(!hideNatureOnlyLabel || transfer.points || !transfer.nature) && <small>{setTransferLabel(transfer)}</small>}
     <div className="set-transfer__actions">
       <Link to={{ pathname: '/damage-calc', search }} aria-label={`Open in Damage Calc: ${name}`} title="Open in Damage Calc"><Calculator size={14} aria-hidden="true" /><span>Open in Damage Calc</span></Link>
       <Link to={{ pathname: '/team-builder', search }} aria-label={`Add to Team Builder: ${name}`} title="Add to Team Builder"><Plus size={15} aria-hidden="true" /><span>Add to Team Builder</span></Link>

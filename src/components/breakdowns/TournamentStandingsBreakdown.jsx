@@ -120,7 +120,7 @@ export function TournamentStandingsBreakdown({ standings, tournament }) {
                         </React.Fragment>)}
                       </span>
                     ) : null}
-                    <SetTransferActions compact transfer={makeSetTransfer(pokemon, pokemon, { tournament, published: true })} />
+                    <SetTransferActions compact hideNatureOnlyLabel transfer={makeSetTransfer(pokemon, pokemon, { tournament, published: true })} />
                   </div>
                 ))}
               </div>}

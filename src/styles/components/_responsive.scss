@@ -434,8 +434,12 @@
     column-gap: 14px;
 
     .mobile-field--date strong { font-size: 0.76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .mobile-winner-name { display: grid; gap: 2px; }
-    .mobile-winner-name strong { font-size: 0.84rem; }
+    .winner-cell__identity strong { font-size: 0.84rem; }
+    .winner-cell__identity small { font-size: 0.66rem; }
+    .winner-cell { grid-template-columns: minmax(0, 1fr) max-content; gap: 6px; }
+    .winner-team-preview { gap: 4px; }
+    .winner-team-sprites { gap: 2px; }
+    .winner-team-sprites > * { flex-basis: 17px; width: 17px; height: 19px; }
   }
 
   .mobile-field {
@@ -523,6 +527,10 @@
 
   .mobile-card__fields--usage-detail .mobile-field--metric {
     grid-column: auto;
+  }
+
+  .mobile-card__fields--tournament .mobile-field--winnerTeam {
+    grid-column: 1 / -1;
   }
 
   .mobile-field--winnerTeam,
@@ -682,8 +690,7 @@
     height: 24px;
   }
 
-  .mobile-card__fields--pokemon .set-pill strong,
-  .mobile-winner-name strong {
+  .mobile-card__fields--pokemon .set-pill strong {
     overflow: visible;
     overflow-wrap: anywhere;
     text-overflow: clip;
@@ -694,8 +701,7 @@
     font-size: 0.76rem;
   }
 
-  .mobile-card__fields--pokemon .set-pill small,
-  .mobile-winner-name small {
+  .mobile-card__fields--pokemon .set-pill small {
     overflow: visible;
     font-size: 0.66rem;
     overflow-wrap: anywhere;
@@ -739,8 +745,6 @@
     > .name-with-sprite img { width: 19px; height: 19px; }
     > .name-with-sprite strong { font-size: 0.72rem; word-break: normal; overflow-wrap: normal; white-space: normal; }
   }
-
-  .mobile-field--winnerTeam { display: block; }
 
   .winner-team-toggle { width: 42px; height: 40px; }
 

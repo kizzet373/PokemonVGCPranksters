@@ -5,6 +5,8 @@ import { ChampionsDescription } from '../common/ChampionsDescription';
 import { TournamentPokemonLoadout } from '../common/TournamentPokemonLoadout';
 import { TournamentPokemonName } from '../common/TournamentPokemonName';
 import { FittedText } from '../common/FittedText';
+import { loadStandings } from '../../data/reportDataClient';
+import { firstPlacedStanding } from '../../data/tournamentWinner';
 import { getPokedexSprite, getPokemonSprite, getTypeIcon } from '../../utils/assets';
 import { formatCountryCode, formatNumber, formatPascalCase, formatPercent, recordLabel } from '../../utils/format';
 
@@ -79,21 +81,60 @@ export function TournamentCell({ row }) {
   return <strong>{formatPascalCase(row.original.name)}</strong>;
 }
 
-export function WinnerTeam({ team, tournament, expanded, onToggle }) {
-  const detailsId = React.useId();
-  if (!team?.length) {
-    return null;
-  }
+function WinnerTeamDetails({ tournamentId, summaryTeam }) {
+  const [details, setDetails] = React.useState();
 
+  React.useEffect(() => {
+    let ignore = false;
+    loadStandings(tournamentId).then((report) => {
+      const team = firstPlacedStanding(report?.standings)?.team;
+      if (!ignore) setDetails(team?.length ? team : null);
+    }).catch(() => { if (!ignore) setDetails(null); });
+    return () => { ignore = true; };
+  }, [tournamentId]);
+
+  return <>
+    {details === undefined && <p className="winner-team-status" role="status">Loading moves and natures...</p>}
+    {details === null && <p className="winner-team-status" role="status">Moves and natures unavailable.</p>}
+    <div className="winner-team">
+      {(details ?? summaryTeam).map((pokemon, index) => (
+        <span className="winner-pokemon" key={index}>
+          <TournamentPokemonName pokemon={pokemon} />
+          <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
+          {details && <>
+            <span className="winner-pokemon__nature">Nature: {formatPascalCase(pokemon.nature, 'Not recorded')}</span>
+            {pokemon.attacks?.length ? <span className="winner-pokemon__moves" aria-label="Moves">
+              {pokemon.attacks.map((move, moveIndex) => <NameWithSprite kind="moves" name={move} key={moveIndex}>
+                <ChampionsDescription kind="moves" name={move}>{formatPascalCase(move)}</ChampionsDescription>
+              </NameWithSprite>)}
+            </span> : <span className="winner-pokemon__nature">Moves not recorded</span>}
+          </>}
+        </span>
+      ))}
+    </div>
+  </>;
+}
+
+export function TournamentWinner({ tournament, expanded, onToggle }) {
+  const detailsId = React.useId();
+  const { winner } = tournament;
+  if (!winner) return <span className="muted">No winner data</span>;
+  const team = winner.team ?? [];
+  const name = formatPascalCase(winner.name);
+  const country = formatCountryCode(winner.country);
   return (
-    <div className="winner-team-disclosure">
-      <div className="winner-team-preview">
+    <div className="winner-cell">
+      <span className="winner-cell__identity">
+        <strong title={name}>{name}</strong>
+        <small title={country}>{country}</small>
+      </span>
+      {team.length > 0 && <div className="winner-team-preview">
         <div className="winner-team-sprites">
           {team.map((pokemon, index) => {
             const name = formatPascalCase(pokemon.name);
             const sprite = getPokemonSprite(pokemon.id ?? pokemon.name);
             return sprite ? <img key={index} src={sprite} alt={name} title={name} loading="lazy" /> : (
-              <span key={index} title={name}>{name}</span>
+              <span key={index} aria-label={name} title={name}>{name.slice(0, 2)}</span>
             );
           })}
         </div>
@@ -102,38 +143,17 @@ export function WinnerTeam({ team, tournament, expanded, onToggle }) {
           onClick={onToggle}>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
-      </div>
-      <div id={detailsId} hidden={!expanded}>
-        {expanded && <div className="winner-team">
-          {team.map((pokemon, index) => (
-            <span className="winner-pokemon" key={index}>
-              <TournamentPokemonName pokemon={pokemon} />
-              <TournamentPokemonLoadout item={pokemon.item} ability={pokemon.ability} />
-            </span>
-          ))}
-        </div>}
-      </div>
+      </div>}
+      {team.length > 0 && <div className="winner-team-details" id={detailsId} hidden={!expanded}>
+        {expanded && <WinnerTeamDetails key={tournament.id} tournamentId={tournament.id} summaryTeam={team} />}
+      </div>}
     </div>
   );
 }
 
 export function TournamentWinnerCell({ row, table }) {
   const tournament = row.original;
-  const winner = tournament.winner;
-
-  if (!winner) {
-    return <span className="muted">No winner data</span>;
-  }
-
-  return (
-    <div className="winner-cell">
-      <span>
-        <strong>{formatPascalCase(winner.name)}</strong>
-        <small>{formatCountryCode(winner.country)}</small>
-      </span>
-      <WinnerTeam team={winner.team} tournament={tournament} {...table.options.meta.winnerTeamProps(tournament)} />
-    </div>
-  );
+  return <TournamentWinner tournament={tournament} {...table.options.meta.winnerTeamProps(tournament)} />;
 }
 
 export function EloCell({ getValue }) {

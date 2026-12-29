@@ -13,7 +13,7 @@ import {
   formatWholeNumber,
   recordLabel,
 } from '../../utils/format';
-import { EloCell, TopSetsCell, TypeIcons, typingForPokemon, UsageCell, WinnerTeam, WinRateCell } from './tableCells';
+import { EloCell, TopSetsCell, TournamentWinner, TypeIcons, typingForPokemon, UsageCell, WinRateCell } from './tableCells';
 import { championStatLabels, championStatOrder } from '../../utils/championStats';
 import { getPokedexSprite } from '../../utils/assets';
 
@@ -112,21 +112,9 @@ function MobileTournamentCard({ row, rank, winnerTeamProps }) {
       <MobileMetric field="players" label="Size">
         <strong>{formatNumber(tournament.players)}</strong>
       </MobileMetric>
-      <MobileMetric field="winner" label="Winner">
-        {winner ? (
-          <span className="mobile-winner-name">
-            <strong>{formatPascalCase(winner.name)}</strong>
-            <small>{formatCountryCode(winner.country)}</small>
-          </span>
-        ) : (
-          <span className="muted">No winner data</span>
-        )}
+      <MobileMetric field={winner?.team?.length ? 'winnerTeam' : 'winner'} label="Winner">
+        <TournamentWinner tournament={tournament} {...winnerTeamProps} />
       </MobileMetric>
-      {winner?.team?.length ? (
-        <div className="mobile-field mobile-field--winnerTeam">
-          <WinnerTeam team={winner.team} tournament={tournament} {...winnerTeamProps} />
-        </div>
-      ) : null}
     </div>
   );
 }

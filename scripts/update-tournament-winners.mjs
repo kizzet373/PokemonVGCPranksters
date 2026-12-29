@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePokemon } from './pokemon-normalization.mjs';
+import { firstPlacedStanding } from '../src/data/tournamentWinner.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -26,11 +27,7 @@ async function readJson(pathname, fallback = null) {
 }
 
 function winnerFromStandings(tournamentStandings) {
-  const winner =
-    (tournamentStandings.standings ?? []).find((standing) => standing.placing === 1) ??
-    (tournamentStandings.standings ?? [])
-      .filter((standing) => Number.isFinite(standing.placing))
-      .sort((a, b) => a.placing - b.placing)[0];
+  const winner = firstPlacedStanding(tournamentStandings.standings);
 
   if (!winner) {
     return null;
