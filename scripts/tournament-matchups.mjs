@@ -94,7 +94,7 @@ export function countRosterMatchups(counts, matches, metaIds) {
   }
 }
 
-export const minimumDecidedMatches = 5;
+export const minimumDecidedMatches = 50;
 const matchupLimit = 30;
 const rate = ([, wins, losses]) => wins / (wins + losses);
 const sample = ([, wins, losses]) => wins + losses;

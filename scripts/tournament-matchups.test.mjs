@@ -79,6 +79,17 @@ test('reports cap the rankings, skip low samples, and do not repeat opponents ac
   assert.equal(new Set([...species.self.best, ...species.self.worst].map(([id]) => id)).size, 60);
 });
 
+test('a matchup needs 50 wins and losses combined; ties do not qualify it', () => {
+  const counts = createMatchupCounts();
+  counts.pairs.set('self', new Map([
+    ['at-minimum', [24, 26, 0]],
+    ['below-minimum', [25, 24, 10]],
+  ]));
+  const { species, minimumDecidedMatches } = serializeMatchupCounts(counts, new Map());
+  assert.equal(minimumDecidedMatches, 50);
+  assert.deepEqual(species.self, { best: [['at-minimum', 24, 26, 0]], worst: [] });
+});
+
 test('every selectable scope has a report, and regulation coverage rolls up to Full', () => {
   const data = new URL('../public/data/usage-stats/', import.meta.url);
   const json = (file) => JSON.parse(readFileSync(new URL(file, data), 'utf8'));
@@ -101,6 +112,7 @@ test('every selectable scope has a report, and regulation coverage rolls up to F
         assert.ok(best.length <= 30 && worst.length <= 30, `${id} ${mode}`);
         const rows = [...best, ...worst];
         assert.ok(rows.every(([opponent]) => eligible.has(opponent)), `${id} ${mode}`);
+        assert.ok(rows.every(([, wins, losses]) => wins + losses >= 50), `${id} ${mode}`);
         includesBeyondTop50 ||= rows.some(([opponent]) => !top50.has(opponent));
       }
     }
